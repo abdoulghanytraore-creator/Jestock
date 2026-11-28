@@ -1,0 +1,207 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ajouter un produit — JeStock</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b5447e27c25a46b8===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#800000',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FDF2F2',
+        'on-primary-container': '#5C0000',
+        'secondary': '#262626',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F5F5F5',
+        'on-secondary-container': '#262626',
+        'background': '#F5F5F5',
+        'on-background': '#262626',
+        'surface': '#FFFFFF',
+        'on-surface': '#262626',
+        'surface-variant': '#F5F5F5',
+        'on-surface-variant': '#494949',
+        'surface-container-low': '#FAFAFA',
+        'surface-container': '#F5F5F5',
+        'outline': '#807A7B',
+        'outline-variant': '#E1E2E4',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#E8F8EC',
+        'on-success-container': '#003916',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE5',
+        'on-warning-container': '#532200',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FFEDEA',
+        'on-danger-container': '#690005',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Oswald"', 'sans-serif'],
+        'headline': ['"Oswald"', 'sans-serif'],
+        'title': ['"Oswald"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Oswald:wght@500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- En-tête Task Flow -->
+    <header class="bg-surface text-on-surface border-b border-outline-variant">
+      <div class="max-w-4xl w-full mx-auto px-gutter-md lg:px-gutter-xl py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <div class="h-12 w-48 flex items-center justify-start overflow-hidden shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAw2LpJUiYADuz1XAtJFwhxWVGLBcdGIkXpg9JlVaHnsdVYb726wjnTUxyvXpS9bRB3d8Xn9n_HX6r8a-FRSEuXVeP3JBALIOlVgmmc2WdVuuPShELGayj1XcAhncLKcwuuzUjHA_HLuAdoxySl865KLJPROzzwv2JgnXWRIeRkzaU1aLd7Vt7GvGFHV3JcXG-ruJw9bsJxeyGil_o3lGEOqWy6BCvcMtC7X7eFRQVsalTxLD-73noB" alt="Logo JeStock" class="w-72 h-72 max-w-none object-contain -ml-7" data-stitch-original-src="c87ee68691a7fe5d===../../uploads/jestock_bgrmv2-a2d277.png">
+        </div>
+        <a href="{% url 'page' %}" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface text-secondary font-label text-label-lg hover:bg-secondary-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span>Retour au tableau de bord</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 p-gutter-md lg:p-gutter-xl max-w-2xl w-full mx-auto">
+      <div class="bg-surface border border-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+        <header class="flex items-center gap-gutter-md pb-gutter-md border-b border-outline-variant">
+          <div class="w-11 h-11 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">add_box</span>
+          </div>
+          <div>
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Ajouter un produit</h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Enregistrez un nouvel article dans votre catalogue.</p>
+          </div>
+        </header>
+
+        <form id="add-product-form" class="flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs sm:col-span-2">
+              <span class="font-label text-label-md text-on-surface">Nom du produit</span>
+              <input type="text" required placeholder="Ex. Riz parfumé 5 kg" class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Code article</span>
+              <input type="text" required placeholder="PRD-007" class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-mono text-mono-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Catégorie</span>
+              <select required class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+                <option value="alimentation">Alimentation</option>
+                <option value="boissons">Boissons</option>
+                <option value="hygiene">Hygiène &amp; Entretien</option>
+                <option value="vetements">Vêtements</option>
+                <option value="chaussures">Chaussures</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Prix d&#39;achat (FCFA)</span>
+              <input type="number" min="0" required placeholder="3 800" class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-body text-body-md text-on-surface tabular-nums placeholder:text-outline focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+            </label>
+
+            
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Quantité initiale</span>
+              <input type="number" min="0" required placeholder="20" class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-body text-body-md text-on-surface tabular-nums placeholder:text-outline focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Seuil d&#39;alerte</span>
+              <input type="number" min="0" required placeholder="8" class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-body text-body-md text-on-surface tabular-nums placeholder:text-outline focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+            </label>
+          </div>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">Fournisseur (optionnel)</span>
+            <input type="text" placeholder="Ex. Grossiste Central Dakar" class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </label>
+
+          <div class="pt-gutter-md border-t border-outline-variant flex flex-wrap items-center justify-end gap-gutter-sm">
+            <a href="../gestion-stock/GestionStock.html" class="inline-flex items-center justify-center px-gutter-md py-2.5 rounded border border-outline-variant bg-surface text-secondary font-label text-label-lg hover:bg-secondary-container">Annuler</a>
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+              <span data-design-text-token="label-lg">Enregistrer le produit</span>
+            </button>
+          </div>
+
+          <p id="product-feedback" class="hidden text-center font-body text-body-md text-success">Produit ajouté au stock avec succès.</p>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var form = document.getElementById('add-product-form');
+      var feedback = document.getElementById('product-feedback');
+      if (form && feedback) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          feedback.classList.remove('hidden');
+          form.reset();
+        });
+      }
+    })();
+  </script>
+
+
+
+</body></html>
