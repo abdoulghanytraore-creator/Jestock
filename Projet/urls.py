@@ -26,5 +26,13 @@ urlpatterns = [
     path('Deconn', views.Deconn, name='Deconn'),
     path('produit/', views.produit, name ='produit'),
     path('ajout/', views.ajout , name ='ajout'),
+    path('appro/', views.appro , name ='appro'),
+    path('vente/', views.vente , name ='vente'),
+    path('depense/', views.depense , name ='depense'),
+    path('caisse/', views.caisse , name ='caisse'),
+    path('parametre/', views.parametre , name ='parametre'),
+    path('paVente/', views.paVente , name ='paVente'),
+    path('fournisseur/', views.fournisseur , name ='fournisseur'),
+    path('historique/', views.historique , name ='historique'),
     path('admin/', admin.site.urls),
 ]

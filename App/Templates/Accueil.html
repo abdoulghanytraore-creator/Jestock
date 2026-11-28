@@ -194,31 +194,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </a>
             </li>
             <li>
-              <a href="#ventes" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
+              <a href="{% url 'paVente' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">point_of_sale</span>
                 <span data-design-text-token="body-md">Ventes</span>
               </a>
             </li>
             <li>
-              <a href="#caisse" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
+              <a href="{% url 'caisse' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_balance_wallet</span>
                 <span data-design-text-token="body-md">Caisse et dépenses</span>
               </a>
             </li>
             <li>
-              <a href="#fournisseurs" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
+              <a href="{% url 'fournisseur' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>
                 <span data-design-text-token="body-md">Fournisseurs</span>
               </a>
             </li>
             <li>
-              <a href="#rapports" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
+              <a href="{% url 'historique' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
                 <span data-design-text-token="body-md">Historique et rapports</span>
               </a>
             </li>
             <li>
-              <a href="#parametres" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
+              <a href="{% url 'parametre' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
                 <span data-design-text-token="body-md">Paramètres</span>
               </a>
@@ -372,34 +372,34 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Actions rapides -->
         <section aria-labelledby="quick-actions-title" class="flex flex-col gap-gutter-md">
           <h2 id="quick-actions-title" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Actions rapides</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+          <a href="{% url 'ajout' %}"><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
             <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col items-start gap-gutter-sm cursor-pointer transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary h-full">
               <div class="w-11 h-11 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add_box</span>
               </div>
-               <a href="{% url 'ajout' %}"><span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Ajouter un produit</span></a>
-            </div>
+               <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Ajouter un produit</span>
+            </div></a>
 
-            <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col items-start gap-gutter-sm cursor-pointer transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary h-full">
+            <a href="{% url 'vente' %}"><div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col items-start gap-gutter-sm cursor-pointer transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary h-full">
               <div class="w-11 h-11 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add_shopping_cart</span>
               </div>
               <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Nouvelle vente</span>
-            </div>
+            </div></a>
 
-            <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col items-start gap-gutter-sm cursor-pointer transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary h-full">
+            <a href="{% url 'appro' %}"><div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col items-start gap-gutter-sm cursor-pointer transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary h-full">
               <div class="w-11 h-11 rounded bg-secondary text-on-secondary flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-[22px]" aria-hidden="true">local_shipping</span>
               </div>
               <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Approvisionner le stock</span>
-            </div>
+            </div></a>
 
-            <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col items-start gap-gutter-sm cursor-pointer transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary h-full">
+            <a href="{% url 'depense' %}"><div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col items-start gap-gutter-sm cursor-pointer transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary h-full">
               <div class="w-11 h-11 rounded bg-danger-container text-on-danger-container flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-[22px]" aria-hidden="true">receipt</span>
               </div>
               <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Nouvelle dépense</span>
-            </div>
+            </div></a>
           </div>
         </section>
 

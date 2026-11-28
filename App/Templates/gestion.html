@@ -152,31 +152,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </a>
             </li>
             <li>
-              <a href="../nouvelle-vente/NouvelleVente.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
+              <a href="{% url 'paVente' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">point_of_sale</span>
                 <span data-design-text-token="body-md">Ventes</span>
               </a>
             </li>
             <li>
-              <a href="../nouvelle-depense/NouvelleDepense.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
+              <a href="{% url 'caisse' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_balance_wallet</span>
                 <span data-design-text-token="body-md">Caisse et dépenses</span>
               </a>
             </li>
             <li>
-              <a href="../approvisionnement/Approvisionnement.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
+              <a href="{% url 'fournisseur' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>
                 <span data-design-text-token="body-md">Fournisseurs</span>
               </a>
             </li>
             <li>
-              <a href="#rapports" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
+              <a href="{% url 'historique' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
                 <span data-design-text-token="body-md">Historique et rapports</span>
               </a>
             </li>
             <li>
-              <a href="#parametres" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
+              <a href="{% url 'parametre' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
                 <span data-design-text-token="body-md">Paramètres</span>
               </a>
@@ -199,7 +199,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>
             <span data-design-text-token="label-lg">Approvisionner</span>
           </a>
-          <a href="../ajout-produit/AjoutProduit.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary px-gutter-md py-gutter-sm min-h-[40px] rounded font-label text-label-lg transition-colors duration-state-change hover:bg-on-primary-container">
+          <a href="{% url 'ajout' %}" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary px-gutter-md py-gutter-sm min-h-[40px] rounded font-label text-label-lg transition-colors duration-state-change hover:bg-on-primary-container">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_box</span>
             <span data-design-text-token="label-lg">Ajouter un produit</span>
           </a>
