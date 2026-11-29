@@ -417,7 +417,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
 
             <footer class="pt-gutter-sm border-t border-outline-variant flex justify-end">
-              <a href="../gestion-stock/GestionStock.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm bg-surface text-secondary border border-outline-variant px-gutter-md py-gutter-sm min-h-[40px] rounded font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary-container">
+              <a href="{% url 'produit'%}" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm bg-surface text-secondary border border-outline-variant px-gutter-md py-gutter-sm min-h-[40px] rounded font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary-container">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
                 <span data-design-text-token="label-lg">Gérer le stock</span>
               </a>
@@ -473,7 +473,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
 
             <footer class="pt-gutter-sm border-t border-outline-variant flex justify-end">
-              <a href="../historique-rapports/HistoriqueRapports.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm bg-surface text-secondary border border-outline-variant px-gutter-md py-gutter-sm min-h-[40px] rounded font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary-container">
+              <a href="{% url 'historique'%}" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm bg-surface text-secondary border border-outline-variant px-gutter-md py-gutter-sm min-h-[40px] rounded font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary-container">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
                 <span data-design-text-token="label-lg">Voir l&#39;historique</span>
               </a>
