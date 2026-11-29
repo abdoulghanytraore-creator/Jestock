@@ -136,36 +136,41 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span data-design-text-token="body-md">Accueil</span>
               </a>
             </li>
+
             <li>
-              <a href="{% url 'produit'%}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
+              <a href="{% url 'produit' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
                 <span data-design-text-token="body-md">Gestion du stock</span>
               </a>
             </li>
             <li>
               <a href="{% url 'paVente' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">point_of_sale</span>
-                <span data-design-text-token="body-md">Ventes</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_cart</span>
+                <span data-design-text-token="body-md">Commandes</span>
               </a>
             </li>
+
             <li>
               <a href="{% url 'caisse' %}" aria-current="page" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_balance_wallet</span>
-                <span data-design-text-token="label-lg">Caisse et dépenses</span>
+                <span data-design-text-token="body-md">Caisse et dépenses</span>
               </a>
             </li>
+
             <li>
               <a href="{% url 'fournisseur' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>
                 <span data-design-text-token="body-md">Fournisseurs</span>
               </a>
             </li>
+
             <li>
               <a href="{% url 'historique' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
                 <span data-design-text-token="body-md">Historique et rapports</span>
               </a>
             </li>
+
             <li>
               <a href="{% url 'parametre' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
@@ -185,10 +190,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Suivi de la trésorerie et des sorties d&#39;argent du magasin.</p>
         </div>
 
-        <a href="../nouvelle-depense/NouvelleDepense.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary px-gutter-md py-gutter-sm min-h-[40px] rounded font-label text-label-lg transition-colors duration-state-change hover:bg-on-primary-container">
+        <button id="btn-cash-new-expense" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary px-gutter-md py-gutter-sm min-h-[40px] rounded font-label text-label-lg transition-colors duration-state-change hover:bg-on-primary-container">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt</span>
           <span data-design-text-token="label-lg">Nouvelle dépense</span>
-        </a>
+        </button>
       </section>
 
       <!-- Indicateurs clés -->
@@ -196,7 +201,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex items-start justify-between gap-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
             <p class="font-body text-body-md text-on-surface-variant">Solde de la caisse</p>
-            <p class="font-headline text-display-md text-on-surface tabular-nums">342 000 FCFA</p>
+            <p id="cash-balance-kpi" class="font-headline text-display-md text-on-surface tabular-nums">342 000 FCFA</p>
             <p class="font-body text-body-md text-on-surface-variant">Disponible immédiatement</p>
           </div>
           <div class="w-10 h-10 rounded bg-surface-container text-on-surface flex items-center justify-center shrink-0">
@@ -206,9 +211,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex items-start justify-between gap-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
-            <p class="font-body text-body-md text-on-surface-variant">Entrées du jour</p>
-            <p class="font-headline text-display-md text-success tabular-nums">+185 500 FCFA</p>
-            <p class="font-label text-label-md text-success">Encaissements ventes</p>
+            <p class="font-body text-body-md text-on-surface-variant">Entrées enregistrées</p>
+            <p id="cash-in-kpi" class="font-headline text-display-md text-success tabular-nums">+5 000 FCFA</p>
+            <p class="font-label text-label-md text-success">Commandes payées</p>
           </div>
           <div class="w-10 h-10 rounded bg-success-container text-on-success-container flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">trending_up</span>
@@ -218,8 +223,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex items-start justify-between gap-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
             <p class="font-body text-body-md text-on-surface-variant">Dépenses du jour</p>
-            <p class="font-headline text-display-md text-danger tabular-nums">-35 000 FCFA</p>
-            <p class="font-label text-label-md text-danger">3 sorties enregistrées</p>
+            <p id="cash-out-kpi" class="font-headline text-display-md text-danger tabular-nums">-35 000 FCFA</p>
+            <p id="cash-out-count" class="font-label text-label-md text-danger">3 sorties enregistrées</p>
           </div>
           <div class="w-10 h-10 rounded bg-danger-container text-on-danger-container flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">trending_down</span>
@@ -236,10 +241,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="md:col-span-4">
           <select id="expense-category" aria-label="Filtrer par catégorie" class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
             <option value="all">Toutes les catégories</option>
+            <option value="Transport">Transport</option>
+            <option value="Achat de matières premières">Achat de matières premières</option>
+            <option value="Électricité">Électricité</option>
+            <option value="Eau">Eau</option>
+            <option value="Loyer">Loyer</option>
             <option value="Électricité / Eau">Électricité / Eau</option>
             <option value="Transport &amp; livraison">Transport &amp; livraison</option>
-            <option value="Loyer">Loyer</option>
             <option value="Fournitures">Fournitures</option>
+            <option value="Autres">Autres</option>
           </select>
         </div>
       </section>
@@ -301,16 +311,161 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </main>
   </div>
 
+  <!-- Notification Toast -->
+  <div id="toast-notification" role="status" aria-live="polite" class="hidden fixed bottom-6 right-6 z-[60] flex items-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md border shadow-lg max-w-md">
+    <span id="toast-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+    <span id="toast-message" class="font-body text-body-md"></span>
+  </div>
+
+  <!-- Modale Nouvelle dépense -->
+  <div id="modal-new-expense" role="dialog" aria-modal="true" aria-labelledby="modal-expense-title" class="jestock-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-surface border border-outline-variant rounded-md shadow-xl w-full max-w-xl max-h-[921px] flex flex-col overflow-hidden" data-stitch-vh="max-h-[921px]===max-h-[90vh]">
+      <header class="px-gutter-lg py-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-md shrink-0">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded bg-danger-container text-on-danger-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt</span>
+          </div>
+          <h2 id="modal-expense-title" class="font-headline text-headline-sm text-on-surface">Nouvelle dépense</h2>
+        </div>
+        <button type="button" data-close-modal="modal-new-expense" aria-label="Fermer" class="w-9 h-9 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <form id="form-new-expense" class="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md">
+        <div id="expense-modal-error" data-modal-error class="hidden rounded border border-danger bg-danger-container px-gutter-md py-gutter-sm text-on-danger-container font-body text-body-md"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs sm:col-span-2">
+            <span class="font-label text-label-md text-on-surface">Libellé de la dépense *</span>
+            <input id="exp-label" type="text" required placeholder="Ex. Achat de sacs de riz ou Transport" class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">Catégorie de dépense *</span>
+            <select id="exp-category" required class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+              <option value="Transport">Transport</option>
+              <option value="Achat de matières premières">Achat de matières premières</option>
+              <option value="Électricité">Électricité</option>
+              <option value="Eau">Eau</option>
+              <option value="Loyer">Loyer</option>
+              <option value="Autres">Autres</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">Montant en FCFA *</span>
+            <input id="exp-amount" type="number" min="1" required placeholder="5000" class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">Date de la dépense</span>
+            <input id="exp-date" type="date" required class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">Mode de paiement</span>
+            <select id="exp-mode" required class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+              <option value="Caisse espèces">Caisse espèces</option>
+              <option value="Mobile Money">Mobile Money</option>
+              <option value="Virement">Virement</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface">Observation (facultative)</span>
+          <textarea id="exp-note" rows="2" placeholder="Précisions complémentaires..." class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"></textarea>
+        </label>
+
+        <footer class="pt-gutter-md border-t border-outline-variant flex flex-wrap items-center justify-end gap-gutter-sm">
+          <button type="button" data-close-modal="modal-new-expense" class="inline-flex items-center justify-center px-gutter-md py-2.5 rounded border border-outline-variant bg-surface text-secondary font-label text-label-lg hover:bg-secondary-container">Annuler</button>
+          <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">payments</span>
+            <span>Enregistrer la dépense</span>
+          </button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
   <script>
     (function () {
+      var STORE_KEY = 'jestock_app_state_v1';
+      var tbody = document.querySelector('tbody');
       var search = document.getElementById('expense-search');
       var cat = document.getElementById('expense-category');
-      var rows = Array.prototype.slice.call(document.querySelectorAll('.expense-row'));
+
+      function fmt(n) {
+        return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, function (m) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+        });
+      }
+
+      function loadState() {
+        var state = null;
+        try {
+          var raw = window.localStorage.getItem(STORE_KEY);
+          if (raw) state = JSON.parse(raw);
+        } catch (err) {}
+        if (!state || typeof state !== 'object') {
+          state = { products: [], orders: [], expenses: [], cashBalance: 342000 };
+        }
+        if (!Array.isArray(state.expenses)) state.expenses = [];
+        if (typeof state.cashBalance !== 'number') state.cashBalance = 342000;
+        return state;
+      }
+
+      function saveState(state) {
+        try {
+          window.localStorage.setItem(STORE_KEY, JSON.stringify(state));
+        } catch (err) {}
+      }
+
+      function renderExpenseRow(exp) {
+        var tr = document.createElement('tr');
+        tr.className = 'expense-row hover:bg-surface-container-low';
+        tr.setAttribute('data-category', exp.category);
+        tr.innerHTML =
+          '<td class="px-gutter-md py-3.5 font-mono text-mono-sm text-on-surface-variant">' + escapeHtml(exp.id) + '</td>' +
+          '<td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant tabular-nums">' + escapeHtml(exp.dateLabel) + '</td>' +
+          '<td class="px-gutter-md py-3.5 font-label text-label-lg text-on-surface">' + escapeHtml(exp.label) + '</td>' +
+          '<td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant">' + escapeHtml(exp.category) + '</td>' +
+          '<td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant">' + escapeHtml(exp.mode) + '</td>' +
+          '<td class="px-gutter-md py-3.5 font-label text-label-lg text-danger tabular-nums text-right">-' + fmt(exp.amount) + '</td>';
+        return tr;
+      }
+
+      var appState = loadState();
+      if (tbody && appState.expenses.length) {
+        appState.expenses.forEach(function (exp) {
+          tbody.insertBefore(renderExpenseRow(exp), tbody.firstChild);
+        });
+      }
+
+      function refreshKPIs() {
+        var balEl = document.getElementById('cash-balance-kpi');
+        if (balEl) balEl.textContent = fmt(appState.cashBalance);
+        if (Array.isArray(appState.orders)) {
+          var paidIn = appState.orders.reduce(function (s, o) {
+            if (o.paymentStatus !== 'Payée') return s;
+            return s + (o.items || []).reduce(function (is, it) { return is + it.qty * it.unitPrice; }, 0);
+          }, 0);
+          var inEl = document.getElementById('cash-in-kpi');
+          if (inEl) inEl.textContent = '+' + fmt(paidIn);
+        }
+        var extraOut = appState.expenses.reduce(function (s, ex) { return s + (Number(ex.amount) || 0); }, 0);
+        var outEl = document.getElementById('cash-out-kpi');
+        var countEl = document.getElementById('cash-out-count');
+        if (outEl) outEl.textContent = '-' + fmt(35000 + extraOut);
+        if (countEl) countEl.textContent = (3 + appState.expenses.length) + ' sorties enregistrées';
+      }
+      refreshKPIs();
 
       function filterRows() {
-        var q = (search.value || '').toLowerCase();
-        var c = cat.value;
-        rows.forEach(function (row) {
+        var q = (search && search.value ? search.value : '').toLowerCase();
+        var c = cat ? cat.value : 'all';
+        document.querySelectorAll('.expense-row').forEach(function (row) {
           var text = row.textContent.toLowerCase();
           var okQ = !q || text.indexOf(q) !== -1;
           var okC = c === 'all' || row.getAttribute('data-category') === c;
@@ -322,6 +477,74 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         search.addEventListener('input', filterRows);
         cat.addEventListener('change', filterRows);
       }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var toast = document.getElementById('toast-notification');
+        var toastMsg = document.getElementById('toast-message');
+        if (!toast || !toastMsg) return;
+        toastMsg.textContent = msg;
+        toast.className = 'fixed bottom-6 right-6 z-[60] flex items-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md border border-success bg-success-container text-on-success-container shadow-lg max-w-md';
+        toast.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.add('hidden'); }, 4000);
+      }
+
+      var modal = document.getElementById('modal-new-expense');
+      var form = document.getElementById('form-new-expense');
+      var errEl = document.getElementById('expense-modal-error');
+
+      function openExpenseModal() {
+        form.reset();
+        errEl.classList.add('hidden');
+        var d = new Date();
+        document.getElementById('exp-date').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeExpenseModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      document.getElementById('btn-cash-new-expense').addEventListener('click', openExpenseModal);
+      document.querySelectorAll('[data-close-modal="modal-new-expense"]').forEach(function (b) {
+        b.addEventListener('click', closeExpenseModal);
+      });
+      modal.addEventListener('click', function (e) { if (e.target === modal) closeExpenseModal(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeExpenseModal(); });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        errEl.classList.add('hidden');
+        var label = document.getElementById('exp-label').value.trim();
+        var category = document.getElementById('exp-category').value;
+        var amount = parseInt(document.getElementById('exp-amount').value, 10);
+        var expDate = document.getElementById('exp-date').value;
+        var mode = document.getElementById('exp-mode').value;
+        if (!label || isNaN(amount) || amount <= 0) {
+          errEl.textContent = 'Veuillez saisir un libellé et un montant supérieur à zéro.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        var newExp = {
+          id: 'DEP-' + (100 + appState.expenses.length + 1),
+          dateLabel: expDate || "Aujourd'hui",
+          label: label,
+          category: category,
+          mode: mode,
+          amount: amount
+        };
+        appState.expenses.unshift(newExp);
+        appState.cashBalance -= amount;
+        saveState(appState);
+        if (tbody) tbody.insertBefore(renderExpenseRow(newExp), tbody.firstChild);
+        refreshKPIs();
+        filterRows();
+        closeExpenseModal();
+        showToast('Dépense « ' + label + ' » enregistrée (' + fmt(amount) + ').');
+      });
     })();
   </script>
 

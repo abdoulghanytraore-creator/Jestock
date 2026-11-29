@@ -137,15 +137,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </a>
             </li>
             <li>
-              <a href="{% url 'produit'%} class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
+              <a href="{% url 'produit'%}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
                 <span data-design-text-token="body-md">Gestion du stock</span>
               </a>
             </li>
             <li>
               <a href="{% url 'paVente' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">point_of_sale</span>
-                <span data-design-text-token="body-md">Ventes</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_cart</span>
+                <span data-design-text-token="body-md">Commandes</span>
               </a>
             </li>
             <li>
@@ -254,11 +254,51 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <script>
     (function () {
+      var STORE_KEY = 'jestock_app_state_v1';
       var form = document.getElementById('settings-form');
       var feedback = document.getElementById('settings-feedback');
       if (form && feedback) {
+        var inputs = form.querySelectorAll('input, select');
+        try {
+          var raw = window.localStorage.getItem(STORE_KEY);
+          if (raw) {
+            var state = JSON.parse(raw);
+            if (state && state.settings) {
+              if (inputs[0]) inputs[0].value = state.settings.shopName || inputs[0].value;
+              if (inputs[1]) inputs[1].value = state.settings.phone || inputs[1].value;
+              if (inputs[2]) inputs[2].value = state.settings.address || inputs[2].value;
+              if (inputs[3]) inputs[3].value = state.settings.threshold || inputs[3].value;
+              if (inputs[4] && state.settings.currency) inputs[4].value = state.settings.currency;
+              if (inputs[5] && typeof state.settings.lowStockAlerts === 'boolean') inputs[5].checked = state.settings.lowStockAlerts;
+            }
+          }
+        } catch (err) {}
+
         form.addEventListener('submit', function (e) {
           e.preventDefault();
+          var shopName = inputs[0] ? inputs[0].value.trim() : '';
+          var threshold = inputs[3] ? parseInt(inputs[3].value, 10) : 10;
+          if (!shopName || isNaN(threshold) || threshold < 1) {
+            feedback.textContent = 'Veuillez saisir un nom de boutique valide et un seuil ≥ 1.';
+            feedback.className = 'font-label text-label-lg text-danger';
+            feedback.classList.remove('hidden');
+            return;
+          }
+          try {
+            var raw = window.localStorage.getItem(STORE_KEY);
+            var state = raw ? JSON.parse(raw) : { products: [], orders: [], cashBalance: 342000 };
+            state.settings = {
+              shopName: shopName,
+              phone: inputs[1] ? inputs[1].value.trim() : '',
+              address: inputs[2] ? inputs[2].value.trim() : '',
+              threshold: String(threshold),
+              currency: inputs[4] ? inputs[4].value : 'FCFA',
+              lowStockAlerts: inputs[5] ? inputs[5].checked : true
+            };
+            window.localStorage.setItem(STORE_KEY, JSON.stringify(state));
+          } catch (err) {}
+          feedback.textContent = 'Paramètres enregistrés avec succès.';
+          feedback.className = 'font-label text-label-lg text-success';
           feedback.classList.remove('hidden');
         });
       }

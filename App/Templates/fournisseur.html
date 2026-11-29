@@ -144,8 +144,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </li>
             <li>
               <a href="{% url 'paVente' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">point_of_sale</span>
-                <span data-design-text-token="body-md">Ventes</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_cart</span>
+                <span data-design-text-token="body-md">Commandes</span>
               </a>
             </li>
             <li>
@@ -185,10 +185,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Répertoire de vos partenaires et suivi des approvisionnements.</p>
         </div>
 
-        <a href="../approvisionnement/Approvisionnement.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary px-gutter-md py-gutter-sm min-h-[40px] rounded font-label text-label-lg transition-colors duration-state-change hover:bg-on-primary-container">
+        <button id="btn-sup-restock" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary px-gutter-md py-gutter-sm min-h-[40px] rounded font-label text-label-lg transition-colors duration-state-change hover:bg-on-primary-container">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>
           <span data-design-text-token="label-lg">Approvisionner le stock</span>
-        </a>
+        </button>
       </section>
 
       <!-- Barre de recherche -->
@@ -219,9 +219,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-on-surface-variant">+221 77 450 12 34</td>
                 <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant">Dakar</td>
                 <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface tabular-nums">Riz, Sucre, Huile</td>
-                <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant tabular-nums">Aujourd&#39;hui, 09:40</td>
+                <td class="supplier-last-delivery px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant tabular-nums">Aujourd&#39;hui, 09:40</td>
                 <td class="px-gutter-md py-3.5 text-right">
-                  <a href="../approvisionnement/Approvisionnement.html" class="font-label text-label-md text-primary hover:underline">Approvisionner</a>
+                  <button type="button" data-supplier-restock="Grossiste Central Dakar" class="font-label text-label-md text-primary hover:underline">Approvisionner</button>
                 </td>
               </tr>
 
@@ -230,9 +230,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-on-surface-variant">+221 76 310 88 90</td>
                 <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant">Pikine</td>
                 <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface tabular-nums">Lait concentré, Pâtes</td>
-                <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant tabular-nums">22 nov. 2026</td>
+                <td class="supplier-last-delivery px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant tabular-nums">22 nov. 2026</td>
                 <td class="px-gutter-md py-3.5 text-right">
-                  <a href="../approvisionnement/Approvisionnement.html" class="font-label text-label-md text-primary hover:underline">Approvisionner</a>
+                  <button type="button" data-supplier-restock="Distribution Ouest" class="font-label text-label-md text-primary hover:underline">Approvisionner</button>
                 </td>
               </tr>
 
@@ -241,9 +241,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-on-surface-variant">+221 78 120 44 15</td>
                 <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant">Thiès</td>
                 <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface tabular-nums">Savon, Hygiène</td>
-                <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant tabular-nums">Hier, 17:30</td>
+                <td class="supplier-last-delivery px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant tabular-nums">Hier, 17:30</td>
                 <td class="px-gutter-md py-3.5 text-right">
-                  <a href="../approvisionnement/Approvisionnement.html" class="font-label text-label-md text-primary hover:underline">Approvisionner</a>
+                  <button type="button" data-supplier-restock="Savonnerie du Sahel" class="font-label text-label-md text-primary hover:underline">Approvisionner</button>
                 </td>
               </tr>
 
@@ -252,9 +252,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-on-surface-variant">+221 33 824 55 00</td>
                 <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant">Dakar</td>
                 <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface tabular-nums">Eau, Jus, Boissons</td>
-                <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant tabular-nums">18 nov. 2026</td>
+                <td class="supplier-last-delivery px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant tabular-nums">18 nov. 2026</td>
                 <td class="px-gutter-md py-3.5 text-right">
-                  <a href="../approvisionnement/Approvisionnement.html" class="font-label text-label-md text-primary hover:underline">Approvisionner</a>
+                  <button type="button" data-supplier-restock="Sénégal Boissons" class="font-label text-label-md text-primary hover:underline">Approvisionner</button>
                 </td>
               </tr>
             </tbody>
@@ -264,8 +264,111 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </main>
   </div>
 
+  <!-- Notification Toast -->
+  <div id="toast-notification" role="status" aria-live="polite" class="hidden fixed bottom-6 right-6 z-[60] flex items-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md border shadow-lg max-w-md">
+    <span id="toast-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+    <span id="toast-message" class="font-body text-body-md"></span>
+  </div>
+
+  <!-- Modale Approvisionner -->
+  <div id="modal-restock" role="dialog" aria-modal="true" aria-labelledby="modal-restock-title" class="jestock-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-surface border border-outline-variant rounded-md shadow-xl w-full max-w-xl max-h-[921px] flex flex-col overflow-hidden" data-stitch-vh="max-h-[921px]===max-h-[90vh]">
+      <header class="px-gutter-lg py-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-md shrink-0">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded bg-secondary text-on-secondary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_shipping</span>
+          </div>
+          <h2 id="modal-restock-title" class="font-headline text-headline-sm text-on-surface">Approvisionner le stock</h2>
+        </div>
+        <button type="button" data-close-modal="modal-restock" aria-label="Fermer" class="w-9 h-9 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <form id="form-restock" class="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md">
+        <div id="restock-modal-error" data-modal-error class="hidden rounded border border-danger bg-danger-container px-gutter-md py-gutter-sm text-on-danger-container font-body text-body-md"></div>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface">Produit existant *</span>
+          <select id="restock-product-select" required class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"></select>
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">Quantité à ajouter *</span>
+            <input id="restock-qty-input" type="number" min="1" value="10" required class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">Prix d&#39;achat unitaire (FCFA) *</span>
+            <input id="restock-buy-input" type="number" min="0" value="0" required class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">Nom du fournisseur *</span>
+            <input id="restock-supplier-input" type="text" required placeholder="Ex. Grossiste Central Dakar" class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">Date de l&#39;approvisionnement</span>
+            <input id="restock-date-input" type="date" required class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm bg-surface-container border border-outline-variant rounded-md p-gutter-md">
+          <div class="flex flex-col">
+            <span class="font-label text-label-md text-on-surface-variant">Stock actuel</span>
+            <span id="restock-current-stock" class="font-headline text-headline-sm text-on-surface tabular-nums">0 unités</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-label text-label-md text-on-surface-variant">Nouveau stock</span>
+            <span id="restock-new-stock" class="font-headline text-headline-sm text-success tabular-nums">0 unités</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-label text-label-md text-on-surface-variant">Montant total</span>
+            <span id="restock-total-cost" class="font-headline text-headline-sm text-primary tabular-nums">0 FCFA</span>
+          </div>
+        </div>
+
+        <footer class="pt-gutter-md border-t border-outline-variant flex flex-wrap items-center justify-end gap-gutter-sm">
+          <button type="button" data-close-modal="modal-restock" class="inline-flex items-center justify-center px-gutter-md py-2.5 rounded border border-outline-variant bg-surface text-secondary font-label text-label-lg hover:bg-secondary-container">Annuler</button>
+          <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+            <span>Confirmer l&#39;approvisionnement</span>
+          </button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
   <script>
     (function () {
+      var STORE_KEY = 'jestock_app_state_v1';
+      var defaultProducts = [
+        { id: 'prod-1', code: 'PRD-001', name: 'Gnomi de riz (sachet 10)', category: 'Alimentation', unit: 'sachets', buyPrice: 1000, price: 1500, stock: 45, threshold: 10 },
+        { id: 'prod-2', code: 'PRD-002', name: 'Riz parfumé 5 kg', category: 'Alimentation', unit: 'sacs', buyPrice: 3800, price: 4500, stock: 3, threshold: 8 },
+        { id: 'prod-3', code: 'PRD-003', name: 'Sucre en morceaux 1 kg', category: 'Alimentation', unit: 'paquets', buyPrice: 950, price: 1200, stock: 2, threshold: 6 },
+        { id: 'prod-4', code: 'PRD-004', name: 'Huile végétale 1 L', category: 'Alimentation', unit: 'bout.', buyPrice: 1100, price: 1400, stock: 4, threshold: 10 },
+        { id: 'prod-5', code: 'PRD-005', name: 'Lait concentré 400 g', category: 'Boissons', unit: 'boîtes', buyPrice: 650, price: 850, stock: 5, threshold: 10 }
+      ];
+
+      function loadState() {
+        var state = null;
+        try {
+          var raw = window.localStorage.getItem(STORE_KEY);
+          if (raw) state = JSON.parse(raw);
+        } catch (err) {}
+        if (!state || typeof state !== 'object' || !Array.isArray(state.products) || !state.products.length) {
+          state = { products: defaultProducts.slice(), orders: [], expenses: [], cashBalance: 342000 };
+          saveState(state);
+        }
+        return state;
+      }
+
+      function saveState(state) {
+        try {
+          window.localStorage.setItem(STORE_KEY, JSON.stringify(state));
+        } catch (err) {}
+      }
+
+      var appState = loadState();
       var search = document.getElementById('supplier-search');
       var rows = Array.prototype.slice.call(document.querySelectorAll('.supplier-row'));
 
@@ -278,6 +381,117 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           });
         });
       }
+
+      function formatFCFA(n) {
+        return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, function (m) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+        });
+      }
+
+      var toastTimer = null;
+      function showToast(message) {
+        var toast = document.getElementById('toast-notification');
+        var toastMsg = document.getElementById('toast-message');
+        if (!toast || !toastMsg) return;
+        toastMsg.textContent = message;
+        toast.className = 'fixed bottom-6 right-6 z-[60] flex items-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md border border-success bg-success-container text-on-success-container shadow-lg max-w-md';
+        toast.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.add('hidden'); }, 4000);
+      }
+
+      var modal = document.getElementById('modal-restock');
+      var form = document.getElementById('form-restock');
+      var prodSel = document.getElementById('restock-product-select');
+      var qtyInput = document.getElementById('restock-qty-input');
+      var buyInput = document.getElementById('restock-buy-input');
+      var supInput = document.getElementById('restock-supplier-input');
+      var dateInput = document.getElementById('restock-date-input');
+      var errEl = document.getElementById('restock-modal-error');
+      var activeRow = null;
+
+      function updatePreview() {
+        var prod = appState.products.find(function (p) { return p.id === prodSel.value; });
+        var cur = prod ? (Number(prod.stock) || 0) : 0;
+        var added = Math.max(0, parseInt(qtyInput.value, 10) || 0);
+        var buyUnit = Math.max(0, parseInt(buyInput.value, 10) || 0);
+        document.getElementById('restock-current-stock').textContent = cur + ' ' + (prod ? prod.unit || 'unités' : 'unités');
+        document.getElementById('restock-new-stock').textContent = (cur + added) + ' ' + (prod ? prod.unit || 'unités' : 'unités');
+        document.getElementById('restock-total-cost').textContent = formatFCFA(added * buyUnit);
+      }
+
+      function openRestock(supplierName, rowEl) {
+        activeRow = rowEl || null;
+        form.reset();
+        errEl.classList.add('hidden');
+        prodSel.innerHTML = appState.products.map(function (p) {
+          return '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.name) + ' (stock : ' + (Number(p.stock) || 0) + ')</option>';
+        }).join('');
+        var first = appState.products[0];
+        buyInput.value = first ? (Number(first.buyPrice) || 0) : 0;
+        qtyInput.value = 10;
+        supInput.value = supplierName || '';
+        var d = new Date();
+        dateInput.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        updatePreview();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeRestock() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      document.getElementById('btn-sup-restock').addEventListener('click', function () { openRestock('', null); });
+      document.querySelectorAll('[data-supplier-restock]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          openRestock(btn.getAttribute('data-supplier-restock'), btn.closest('tr'));
+        });
+      });
+      document.querySelectorAll('[data-close-modal="modal-restock"]').forEach(function (btn) {
+        btn.addEventListener('click', closeRestock);
+      });
+      modal.addEventListener('click', function (e) { if (e.target === modal) closeRestock(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeRestock(); });
+
+      prodSel.addEventListener('change', function () {
+        var chosen = appState.products.find(function (p) { return p.id === prodSel.value; });
+        if (chosen) buyInput.value = Number(chosen.buyPrice) || 0;
+        updatePreview();
+      });
+      qtyInput.addEventListener('input', updatePreview);
+      buyInput.addEventListener('input', updatePreview);
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        errEl.classList.add('hidden');
+        var qty = parseInt(qtyInput.value, 10);
+        var buyUnit = parseInt(buyInput.value, 10);
+        var supplier = supInput.value.trim();
+        if (isNaN(qty) || qty <= 0 || isNaN(buyUnit) || buyUnit < 0 || !supplier) {
+          errEl.textContent = 'Veuillez saisir une quantité positive, un prix valide et le fournisseur.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        var target = appState.products.find(function (p) { return p.id === prodSel.value; });
+        if (target) {
+          target.stock = (Number(target.stock) || 0) + qty;
+          if (buyUnit > 0) target.buyPrice = buyUnit;
+          saveState(appState);
+        }
+        if (activeRow) {
+          var delivCell = activeRow.querySelector('.supplier-last-delivery');
+          var now = new Date();
+          if (delivCell) delivCell.textContent = "Aujourd'hui, " + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        }
+        closeRestock();
+        showToast('Approvisionnement auprès de « ' + supplier + ' » enregistré (+' + qty + ').');
+      });
     })();
   </script>
 
