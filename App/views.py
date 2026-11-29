@@ -113,23 +113,11 @@ def Deconn(request):
 def produit(request):
     return render (request , 'gestion.html')
 
-def ajout(request):
-    return render (request, 'ajout.html')
-
-def vente(request):
-    return render (request, 'btVente.html')
-
-def depense(request):
-    return render (request, 'btDepense.html')
-
-def appro(request):
-    return render (request, 'btApprovisionner.html')
-
 def caisse(request):
     return render (request, 'caisse.html')
 
-def paVente(request):
-    return render (request, 'vente.html')
+def commande(request):
+    return render (request, 'commande.html')
 
 def historique(request):
     return render (request, 'historique.html')
