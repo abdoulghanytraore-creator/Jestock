@@ -119,10 +119,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </div>
 
-          <a href="../connexion/Connexion.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm border border-outline-variant bg-surface text-danger px-gutter-md py-gutter-sm min-h-[40px] rounded font-label text-label-lg transition-colors duration-state-change hover:bg-danger-container hover:border-danger">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
-            <span data-design-text-token="label-lg">Déconnexion</span>
-          </a>
+           <!-- Bouton de déconnexion -->
+          <form method="POST" action="{% url 'Deconn' %}">
+            {% csrf_token %}
+            <button type="submit"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-outline-variant bg-surface text-danger font-label text-label-md font-medium hover:bg-danger-container hover:border-danger transition-all duration-200 whitespace-nowrap">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+              <span>Déconnexion</span>
+            </button>
+          </form>
         </div>
       </div>
 
@@ -185,13 +190,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Bilan des ventes, des dépenses et journal complet des opérations.</p>
         </div>
 
-        <div>
-          <select id="report-period" aria-label="Période du rapport" class="rounded border border-outline-variant bg-surface px-3 py-2 font-label text-label-lg text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
-            <option value="month">Ce mois (novembre 2026)</option>
-            <option value="week">Cette semaine</option>
-            <option value="today">Aujourd&#39;hui</option>
+        <form method="get" class="flex items-center">
+          <label for="report-period" class="sr-only">Période du rapport</label>
+          <select id="report-period" name="periode" onchange="this.form.submit()" aria-label="Période du rapport" class="rounded border border-outline-variant bg-surface px-3 py-2 font-label text-label-lg text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+            <option value="month" {% if selected_period == "month" %}selected{% endif %}>Ce mois</option>
+            <option value="week" {% if selected_period == "week" %}selected{% endif %}>Cette semaine</option>
+            <option value="today" {% if selected_period == "today" %}selected{% endif %}>Aujourd'hui</option>
           </select>
-        </div>
+        </form>
       </section>
 
       <!-- Résumé mensuel -->
@@ -199,8 +205,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex items-start justify-between gap-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
             <p class="font-body text-body-md text-on-surface-variant">Total des ventes</p>
-            <p id="rep-sales-total" class="font-headline text-display-md text-success tabular-nums">2 480 000 FCFA</p>
-            <p id="rep-sales-count" class="font-label text-label-md text-success">198 ventes validées</p>
+            <p id="rep-sales-total" class="font-headline text-display-md text-success tabular-nums">{{ sales_total|default:"—" }}</p>
+            <p id="rep-sales-count" class="font-label text-label-md text-success">{{ sales_count|default:"—" }} vente(s) validée(s)</p>
           </div>
           <div class="w-10 h-10 rounded bg-success-container text-on-success-container flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
@@ -210,8 +216,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex items-start justify-between gap-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
             <p class="font-body text-body-md text-on-surface-variant">Total des dépenses</p>
-            <p id="rep-expenses-total" class="font-headline text-display-md text-danger tabular-nums">415 000 FCFA</p>
-            <p class="font-body text-body-md text-on-surface-variant">Loyer, charges et livraisons</p>
+            <p id="rep-expenses-total" class="font-headline text-display-md text-danger tabular-nums">{{ expenses_total|default:"—" }}</p>
+            <p class="font-body text-body-md text-on-surface-variant">Total des dépenses sur la période</p>
           </div>
           <div class="w-10 h-10 rounded bg-danger-container text-on-danger-container flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt</span>
@@ -221,7 +227,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex items-start justify-between gap-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
             <p class="font-body text-body-md text-on-surface-variant">Résultat net estimé</p>
-            <p id="rep-net-total" class="font-headline text-display-md text-on-surface tabular-nums">2 065 000 FCFA</p>
+            <p id="rep-net-total" class="font-headline text-display-md text-on-surface tabular-nums">{{ net_result|default:"—" }}</p>
             <p class="font-body text-body-md text-on-surface-variant">Ventes moins dépenses</p>
           </div>
           <div class="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
@@ -235,62 +241,36 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
           <h2 class="font-headline text-headline-md text-on-surface">Ventes par catégorie</h2>
           <div class="flex flex-col gap-gutter-md">
+            {% for category in sales_by_category %}
             <div class="flex flex-col gap-gutter-xs">
-              <div class="flex items-center justify-between">
-                <span class="font-label text-label-lg text-on-surface">Alimentation</span>
-                <span id="cat-alim-val" class="font-label text-label-md text-on-surface-variant tabular-nums">1 680 000 FCFA (68 %)</span>
+              <div class="flex items-center justify-between gap-3">
+                <span class="font-label text-label-lg text-on-surface">{{ category.name }}</span>
+                <span class="font-label text-label-md text-on-surface-variant tabular-nums">{{ category.amount_display }} ({{ category.percentage }} %)</span>
               </div>
               <div class="w-full h-2.5 rounded-full bg-surface-container overflow-hidden">
-                <div class="h-full rounded-full bg-primary w-2/3"></div>
+                
               </div>
             </div>
-
-            <div class="flex flex-col gap-gutter-xs">
-              <div class="flex items-center justify-between">
-                <span class="font-label text-label-lg text-on-surface">Boissons</span>
-                <span id="cat-bois-val" class="font-label text-label-md text-on-surface-variant tabular-nums">490 000 FCFA (20 %)</span>
-              </div>
-              <div class="w-full h-2.5 rounded-full bg-surface-container overflow-hidden">
-                <div class="h-full rounded-full bg-success w-1/5"></div>
-              </div>
-            </div>
-
-            <div class="flex flex-col gap-gutter-xs">
-              <div class="flex items-center justify-between">
-                <span class="font-label text-label-lg text-on-surface">Hygiène &amp; Entretien</span>
-                <span id="cat-hyg-val" class="font-label text-label-md text-on-surface-variant tabular-nums">310 000 FCFA (12 %)</span>
-              </div>
-              <div class="w-full h-2.5 rounded-full bg-surface-container overflow-hidden">
-                <div class="h-full rounded-full bg-warning w-1/6"></div>
-              </div>
-            </div>
+            {% empty %}
+            <p class="font-body text-body-md text-on-surface-variant py-3">Aucune vente par catégorie pour cette période.</p>
+            {% endfor %}
           </div>
         </article>
 
         <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
           <h2 class="font-headline text-headline-md text-on-surface">Produits les plus vendus</h2>
           <ul class="divide-y divide-outline-variant">
+            {% for product in top_products %}
             <li class="py-2.5 flex items-center justify-between gap-gutter-md">
               <div>
-                <p class="font-label text-label-lg text-on-surface">Riz parfumé 5 kg</p>
-                <p class="font-body text-body-md text-on-surface-variant">112 sacs vendus</p>
+                <p class="font-label text-label-lg text-on-surface">{{ product.name }}</p>
+                <p class="font-body text-body-md text-on-surface-variant">{{ product.quantity_sold }} {{ product.unit_sold }} vendu(s)</p>
               </div>
-              <span class="font-label text-label-lg text-on-surface tabular-nums">504 000 FCFA</span>
+              <span class="font-label text-label-lg text-on-surface tabular-nums">{{ product.revenue_display }}</span>
             </li>
-            <li class="py-2.5 flex items-center justify-between gap-gutter-md">
-              <div>
-                <p class="font-label text-label-lg text-on-surface">Huile végétale 1 L</p>
-                <p class="font-body text-body-md text-on-surface-variant">185 bouteilles vendues</p>
-              </div>
-              <span class="font-label text-label-lg text-on-surface tabular-nums">296 000 FCFA</span>
-            </li>
-            <li class="py-2.5 flex items-center justify-between gap-gutter-md">
-              <div>
-                <p class="font-label text-label-lg text-on-surface">Sucre en morceaux 1 kg</p>
-                <p class="font-body text-body-md text-on-surface-variant">140 paquets vendus</p>
-              </div>
-              <span class="font-label text-label-lg text-on-surface tabular-nums">133 000 FCFA</span>
-            </li>
+            {% empty %}
+            <li class="py-3 font-body text-body-md text-on-surface-variant">Aucun produit vendu sur cette période.</li>
+            {% endfor %}
           </ul>
         </article>
       </section>
@@ -317,24 +297,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </tr>
             </thead>
             <tbody id="journal-tbody" class="divide-y divide-outline-variant">
-              <tr class="journal-row hover:bg-surface-container-low" data-type="Vente">
-                <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant tabular-nums">Aujourd&#39;hui, 10:15</td>
-                <td class="px-gutter-md py-3.5"><span class="px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-md">Vente</span></td>
-                <td class="px-gutter-md py-3.5 font-label text-label-lg text-on-surface">Commande CMD003 · Client C</td>
-                <td class="px-gutter-md py-3.5 font-label text-label-lg text-success tabular-nums text-right">+3 000 FCFA</td>
+              {% for operation in operations %}
+              <tr class="journal-row hover:bg-surface-container-low" data-type="{{ operation.type }}">
+                <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant tabular-nums">{{ operation.date_display }}</td>
+                <td class="px-gutter-md py-3.5">
+                  <span class="px-gutter-sm py-gutter-xs rounded-full {{ operation.badge_class }} font-label text-label-md">{{ operation.type }}</span>
+                </td>
+                <td class="px-gutter-md py-3.5 font-label text-label-lg text-on-surface">{{ operation.description }}</td>
+                <td class="px-gutter-md py-3.5 font-label text-label-lg {{ operation.impact_class }} tabular-nums text-right">{{ operation.impact_display }}</td>
               </tr>
-              <tr class="journal-row hover:bg-surface-container-low" data-type="Stock">
-                <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant tabular-nums">Aujourd&#39;hui, 09:40</td>
-                <td class="px-gutter-md py-3.5"><span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container text-on-surface font-label text-label-md">Stock</span></td>
-                <td class="px-gutter-md py-3.5 font-label text-label-lg text-on-surface">Approvisionnement Grossiste Central Dakar</td>
-                <td class="px-gutter-md py-3.5 font-label text-label-lg text-on-surface tabular-nums text-right">+24 cartons</td>
+              {% empty %}
+              <tr>
+                <td colspan="4" class="px-gutter-md py-6 text-center font-body text-body-md text-on-surface-variant">Aucune opération enregistrée sur cette période.</td>
               </tr>
-              <tr class="journal-row hover:bg-surface-container-low" data-type="Dépense">
-                <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant tabular-nums">Aujourd&#39;hui, 09:05</td>
-                <td class="px-gutter-md py-3.5"><span class="px-gutter-sm py-gutter-xs rounded-full bg-danger-container text-on-danger-container font-label text-label-md">Dépense</span></td>
-                <td class="px-gutter-md py-3.5 font-label text-label-lg text-on-surface">Recharge compteur Woyofal</td>
-                <td class="px-gutter-md py-3.5 font-label text-label-lg text-danger tabular-nums text-right">-15 000 FCFA</td>
-              </tr>
+              {% endfor %}
             </tbody>
           </table>
         </div>
@@ -344,50 +320,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <script>
     (function () {
-      var PERIOD_DATA = {
-        month: {
-          sales: '2 480 000 FCFA', salesCount: '198 commandes validées',
-          expenses: '415 000 FCFA', net: '2 065 000 FCFA',
-          alim: '1 680 000 FCFA (68 %)', bois: '490 000 FCFA (20 %)', hyg: '310 000 FCFA (12 %)'
-        },
-        week: {
-          sales: '640 000 FCFA', salesCount: '52 commandes validées',
-          expenses: '95 000 FCFA', net: '545 000 FCFA',
-          alim: '435 000 FCFA (68 %)', bois: '128 000 FCFA (20 %)', hyg: '77 000 FCFA (12 %)'
-        },
-        today: {
-          sales: '185 500 FCFA', salesCount: '14 commandes validées',
-          expenses: '24 500 FCFA', net: '161 000 FCFA',
-          alim: '126 000 FCFA (68 %)', bois: '37 000 FCFA (20 %)', hyg: '22 500 FCFA (12 %)'
-        }
-      };
+      const filterBtns = document.querySelectorAll('.journal-filter-btn');
+      const rows = document.querySelectorAll('.journal-row');
 
-      var periodSel = document.getElementById('report-period');
-      if (periodSel) {
-        periodSel.addEventListener('change', function () {
-          var d = PERIOD_DATA[periodSel.value] || PERIOD_DATA.month;
-          document.getElementById('rep-sales-total').textContent = d.sales;
-          document.getElementById('rep-sales-count').textContent = d.salesCount;
-          document.getElementById('rep-expenses-total').textContent = d.expenses;
-          document.getElementById('rep-net-total').textContent = d.net;
-          document.getElementById('cat-alim-val').textContent = d.alim;
-          document.getElementById('cat-bois-val').textContent = d.bois;
-          document.getElementById('cat-hyg-val').textContent = d.hyg;
-        });
-      }
-
-      var filterBtns = document.querySelectorAll('.journal-filter-btn');
-      var rows = document.querySelectorAll('.journal-row');
       filterBtns.forEach(function (btn) {
         btn.addEventListener('click', function () {
-          var t = btn.getAttribute('data-journal-filter');
-          filterBtns.forEach(function (b) {
-            b.className = b === btn
+          const selectedType = btn.getAttribute('data-journal-filter');
+
+          filterBtns.forEach(function (item) {
+            item.className = item === btn
               ? 'journal-filter-btn px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-md'
               : 'journal-filter-btn px-3 py-1.5 rounded border border-outline-variant bg-surface text-on-surface font-label text-label-md hover:bg-secondary-container';
           });
-          rows.forEach(function (r) {
-            r.classList.toggle('hidden', t !== 'all' && r.getAttribute('data-type') !== t);
+
+          rows.forEach(function (row) {
+            row.classList.toggle(
+              'hidden',
+              selectedType !== 'all' && row.getAttribute('data-type') !== selectedType
+            );
           });
         });
       });

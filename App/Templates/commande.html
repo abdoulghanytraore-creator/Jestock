@@ -1,867 +1,212 @@
-<!DOCTYPE html><html lang="fr"><head>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gestion des commandes — JeStock</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        'primary': '#800000',
-        'on-primary': '#FFFFFF',
-        'primary-container': '#FDF2F2',
-        'on-primary-container': '#5C0000',
-        'secondary': '#262626',
-        'on-secondary': '#FFFFFF',
-        'secondary-container': '#F5F5F5',
-        'on-secondary-container': '#262626',
-        'background': '#F5F5F5',
-        'on-background': '#262626',
-        'surface': '#FFFFFF',
-        'on-surface': '#262626',
-        'surface-variant': '#F5F5F5',
-        'on-surface-variant': '#494949',
-        'surface-container-low': '#FAFAFA',
-        'surface-container': '#F5F5F5',
-        'outline': '#807A7B',
-        'outline-variant': '#E1E2E4',
-        'success': '#15803D',
-        'on-success': '#FFFFFF',
-        'success-container': '#E8F8EC',
-        'on-success-container': '#003916',
-        'warning': '#B45309',
-        'on-warning': '#FFFFFF',
-        'warning-container': '#FFEDE5',
-        'on-warning-container': '#532200',
-        'danger': '#B91C1C',
-        'on-danger': '#FFFFFF',
-        'danger-container': '#FFEDEA',
-        'on-danger-container': '#690005',
-      },
-      borderRadius: {
-        'sm': '4px',
-        'DEFAULT': '8px',
-        'md': '12px',
-        'lg': '16px',
-        'full': '9999px',
-      },
-      spacing: {
-        'gutter-xs': '4px',
-        'gutter-sm': '8px',
-        'gutter-md': '16px',
-        'gutter-lg': '24px',
-        'gutter-xl': '32px',
-        'section': '32px',
-        'page-margin': '24px',
-      },
-      fontFamily: {
-        'display': ['"Oswald"', 'sans-serif'],
-        'headline': ['"Oswald"', 'sans-serif'],
-        'title': ['"Oswald"', 'sans-serif'],
-        'body': ['"Instrument Sans"', 'sans-serif'],
-        'label': ['"Instrument Sans"', 'sans-serif'],
-        'mono': ['"Source Code Pro"', 'monospace'],
-      },
-      fontSize: {
-        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
-        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
-        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
-        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
-        'headline-sm': ['18px', { lineHeight: '24px', fontWeight: '600' }],
-        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
-        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
-        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
-        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
-        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
-        'label-sm': ['11px', { lineHeight: '14px', fontWeight: '600' }],
-        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
-      },
-      transitionDuration: {
-        'state-change': '120ms',
-        'surface-enter': '200ms',
-      },
-      transitionDelay: {
-        'state-change': '0ms',
-        'surface-enter': '0ms',
-      },
-      transitionTimingFunction: {
-        'state-change': 'ease-out',
-        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-      },
-    },
-  },
-};
-if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
-</script>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Oswald:wght@500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
-</head>
-<body class="bg-background text-on-background font-body antialiased">
-
-  <div class="min-h-[1024px] flex flex-col bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
-    <!-- En-tête supérieur -->
-    <header class="bg-surface text-on-surface border-b border-outline-variant">
-      <div class="max-w-7xl w-full mx-auto px-gutter-md lg:px-gutter-xl py-gutter-sm flex items-center justify-between gap-gutter-md">
-        <div class="flex items-center gap-gutter-md min-w-0">
-          <div class="h-14 w-36 sm:w-56 flex items-center justify-start overflow-hidden shrink-0">
-            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfQAAAH0CAYAAADL1t+KAAAABHNCSVQICAgIfAhkiAAABMt6VFh0UmF3IHByb2ZpbGUgdHlwZSBBUFAxAABIicVWUY7dNgz8zylyBIsUSek4lEgWAYq2yP0/OvLzbjZBmr+20q4ty5JIzgzp9+m3/CO/ftmf//r6Z335PT99Rmu96ac++yS/rmtcr8bX1ehq547rqz13bhgRBvY80+uuc9jVP6zz130/ZwpWKGsz/L82nMt8ndPfzDKh4wy/fmb7Ok5+sFH9GfE/zMv38/74RJf3EwM98+Mt7rfwp3ZuLDxZtKtyh1eDjRljwdP16/4Yedmlb/EJ4cTxzH0fd3vf94YN/4C/PlA4ZuTbfNPXqK0f5vM1ovHDOfSOKX3Ehp5zMPvdvNKbl6/Wx/v+nz5XxajKe6J7V2hL74f2vqo96xZ2H88E/vW7M8avkdxdgdKGKu3pdS30ee3WrmqEfu6ncdO2m+Hemze55wZeDzwFet2dmxFRJ2pJHesTc/nuSXus2m03YXdciTUdZ/WW/36v2geedvLwSPXOgkaHsRMpeDxXrAIjbb/ri2903/j9vtGlN//9jmu89lK2t71064CxSm71fGyvN4j+ElQDJcB38CUSAD3bZSQMGLUxdxIaAPTxzR9/fuXZmwL1sP741Vv74Bffevj5PriC7O2NUI9E4MOlrffbL/B5wNu39RdyB7eLC6rb2n9y4n/ZItwGKiGrz0FGXTlrJi+3gK/MPmJ7IHcio4nXnAo1um6VsD1XG5Ayn0v6TOU9vekICh7RchYWmGZIqenCmrQx5phJLcy2SeaCtcQxZsO7Hfp8ozbBCxlpvqPvamtYxyFupDFyofZlLF04aUS6zUpsTZuiuZBfPmQ1W32EIZiwMSfOyh3Sj09zMnJunTcrQFB2uIdjYVBDl20n4l2zSNy5xaLICYPNtsSs0C2TlBhncS8xHxrVawbjtGuvjaV6XC8q3tZkYOFBJ4MLYGwLCQ8FFHDQvERytIGyQUsRfiy8gR14VCMQ2a5dCw5YL+jmcvghwF5nFLgLHDdjwqwtJgQzFuQnqrYcBSknAIQXbe9izuEbePDmFXqua4KDkNUXqu7qxTGtxLUPBKQgUajWFmABaqLA8s7SvnDiTkrQkeDTUvDZ2L0bZMJIIIkdaCuHrTOtgvzJgpb21BoezFxeSw1ujEQljG2IMxCC1KLFany47KtMpq/hZAJu8BlkwdtQmYiEgAGAhK7wV6R7M0DWokBFgKhtejLoX31v+NH7NgfCoHUeNUEFYDwJjKY1TE8H8Xsbt1oWsA01x3CUww7nBncNmFfac4svoBPgoNbhBek80x1ROxxqZdA2aIUpSD1cNXY6MMKVEIvPkzpArok2CKIbKMiR3VHJwidE7mVAbhdUxBNWlyIOTTCZsgUqQHSSAASimDY//nIg2FxAWgA1uEP2QgiNdc685nkD+pTnxjakHQCDts5HJjohovOYcAC7DT86BAKw2tATAD8SGwBoJJhKmgyZJvIHpKHYDmRzJBSyoK2kk1UBZwpKAYWBwBe4xCN7igsSZ4lD9sjkkyADYPooaYFiwcCE7nFAu4uXTQW6BxnoL7x0lq/ZuyOXZ08oF5wX3D9hLfPzI+nUkbHCSVVRlpBLSAoa4xUpFA5f98nGo31cNvJbBn4uoMqs/6ksP83w9Zif/gbYaMDcW9CE5QAAIABJREFUeJzt3XeYXFd9//HPuW3aNlnNcqPY2EAcF2oCDyFggkkMGH6Y0EsAAzaQ2A64qO2qS7YxOAFTHHBMSWghODEtCSU8QPjxoxowYGODi2S1Xe3OzM7MLeee3x+rldV25q60siC8X8+j59Hee869545W872nSwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACOMnO0CwDgt8vwypHzApmliqILViy/6oGDpVm7YVNFSXprmuc3eYH/ieEVy7KHupwA9uUd7QIA+O2wYvmKp61eMfytyOjW3KZPcUl6yYyJU/sG2fSZQZ59NMjs94aHV73gISwqgIOghg78nlu9eq2fJ+nNzqYvMcYE08edzK7q0NDDr7j87fW901999TtN1m5tTeLOor2Ph1Hpyy6KXrJ86ZUTD1XZATwo6J0EwEyWegqDwFvoB8GSIAxOCKPwON/3FynPx2yWbcnSdHOa2i2JtTvXpa51tMu7t1WrVvebXG8yWfYO5dkiY/Z9vzdy8+Lm5IclXbD38Xaj8X5n032CuSSlSXyul2V3r1615joF/g0rly3ddWSfAMDeqKHjqFoelM4MA+/dYRiGeZamuXNOcjKSPMkYY4zxwyCJOxPDaXre0S7vtHV9ldcrN5emrdYfFM0T9vf/0hl3deZ080ijaYvk2TjY91Q/LL0riKLI8zzP+L7vBUHgRVFUqpa/8Prv/+gth1L+lctXnO9LNxjpuDzPZ0xnjJFK5RcPr1z+GUkaGV71FCXJ12UUds3jedtz33/HqpHhjxxK+Y6Ua+cNfNwLS492Ls9zt/uXzTlJU3/zjGecc84v+xsu27LzliLXXFHy3lQu115tjJGb+gWWNPXlaoyTcVN/9zzPyBjP5bZZCc3L/3pnY8eRek78fqKGjqPK9/wFrtP606TTPuDcgxGvo2hgwClNH8qiHWClr1qpVLrKJvaNabO9cLb500bjNEkf8svljesGB98bp+l1q1utRrc8vh+9fHLn6BMPdu64M884c7ZlGF6x8mTl+XrPub90zsn1SO+ck5elV61eveaWlStXpHmavc3rEsyn88jaRcbam9evWvNWG3gXr1i27HuzLeuR4LzwKfXtOx7eK93QcQtPKnK9y6VnB6nen8Zd/xn3MJ6nwQV9f/nX2+sEc8w5AjqOKuN6hZQprls18iGwyujPXW4+nbbi2uFey3Y6C22nM+L5/luWGnPueud+OGPazJ4744Vm8ZmsWTG8QMZcI7kLrHN9xT71Pfc5y6bpS4aHR+7KO/Gfyy8+ljZJ4icGefA/m9Zt+K8kz9+yYsWyu2dz67nmclvoM3M27/kRXRHo5KoJP+dm8aIZVoJ3XLK9/unCGYBZIKDjqHK7m9d/mw1LFzqnD6pnfXaWrF0YST9YbvSstU5f2f/0cmmwU584eabsWWZ7RpJ3r1odpMZ77a5G/ZooDIcOpZh5nnvW2vc65+phEAzOKrNzytI0yNL0OVmW/fTqDZs25E7XXrn0igObZB4CzhV7g8xs98B/ZdnvGyjVvpVM1CtF7+3VSh9YOhlfWzQ9MFtMW8NRVfD79agZkc72g+CDR/IeURjdujLwT9n/eBCGz++Wz/aobb57+cpXuqh0Wyvu3Hgowdw5pziOde/mzbrt9p8N3P2b35ywbccOJWl6SP9uQRBUWo36al/5LzeMrL1o5IplhYPhXCnQyzCVLu/+gLWo+t/JRH1x0fuavuoXc+cuLpoeOBQEdBxVv+2187BS/USeHdk1U/IkKVeqtZv3Px6VS8/rmm+GgP73F1983MbLr/z38Sx9/0Sj/phDCb5O0vadO3X7nXdq647tyqxV7pzG63Xdt2WzxsZ3HfLL2GSzeWJmkxt833x96VsvKTyo8KHU7dlG+mqfsvXG44peKxwc+ImTfdFIKzmq3Ub4348mdxxdBYOC2X9O1UNguXR22m6dWjS9Xyq1/Sj8uvG9O5S7yCbpKVmn82dF8sb1+lPWlIPjV3SyzdPHsjh5dtdMM0SdHWn2QSd3ju/55aJln2bzXPVGQ1u2bVVzcnLP8emP3zmnLMu0c2xMzVZb84eGVK1U5HmzqxtYa+Wce1Kr1XqnpOfMtpyH6nB/iZaVwmVqTr64aPpocPDeTho/c3UrPipdDPj9QkDHUWWK9ksXCOhXSf3lUvQXYVR6gpPO9Iw5SdKxWaczGNZqmTFmu5G2Su4OZ7Pvd9rt/xlOsm/NdL1ypfJnWbvY97ApR+s6zq5b19j3i3uF9AeVvr6vJs3mAfO299c3cMzN11aTb+fO5rkzCzrj9a791Ubmidc/6uTr/DDyS30DlaB/oGbmDY1raPC6u2z2OAXBkkKF11Sg7sSx7t18vxqTk7K296y6TqejrTt2qFopa8G8YxRFUdHbTZXfmGThQP8HZjp/+WB/fyXwXxgFwRO8XGf6xpwk546NJ+rlUn//uDzdIeV3eJ53Z5alv0iT9MsrGu0ei9oUDOkHeVe6Qnp+GKdri11ACmq1iTiZfMrqdrazaB7gcBDQcVQZFRxq1qUNdFXoP8rJW2GsfZmLkyCJkwPS2CQJJB23+8/jJL1UkjYODt6XJZ1NNsvfN5ym+zSJGt+fcUDa3qJa7falk5PLD3ZujfSzNUn8aklf6nWdie3bz5F0TpF7StLYr+46RtKlex9bfNZZLpg/dHmt1n9LO88vNJ7nd7uGc06Ztdqydau27dwx62b0PM812Wqp1WprcHBA8waH5Htekfcvlf3gW7bT+sL+x1ccu/gxlSxbb+uNF9gk0cFG/rVGR4ckPWn3H0mS8X23rr/2b8bovUvrk/950JsWjOdmv1/L4dA7PfDCz9o4LpTfi6K4FU8+dX2mzb1TA3ODPnQcXUUrTDNM0VpTKv9NntofK01f5fJ81i+onYmJE7N2/J6oXP7h2jDYd265Zx5W5Bppp3PCUk/zZjq/Ikm/PNtyHaosjtsXfuDGSb/VeE+r2dzSNa212rpju26/8w5t3bH9sAcoTtTremDbNtWbzZ4z6uJOXA/izqZl73/fPhFy9bHHXhWOjt2e7Bx9gU0OfDHrxllr0sbk+Ul98j/W9/Xdu+mYea8+IE3hR3xw2tqqyCwsV/q+beO468vRNM/3Xdsm563P9LOidwPmAjV0/K444Kt4Val8k407r52LzvW40TgjKJfvGs7zJ6+y+c8lKc/zQot/OGsHKuXyL9e6bKUz+tKKTvab/dOMFHh1GZmLeXG7o/I73n/jz9b8zd9cHafZNUEYlPdP0pyc1C/vvkt5ns/pTIMkTbRrfFz1Rl2LFyycsRl+XrX6j29fu3qfF51Nx5/wufbm+8+fk3I0mydKunnj/PmPuHJ0dNX08aLT1qxNnSStKpsgDGvfjOv1/qL3bhv7ug3ZgdMQgSONGjqOrsJdmvt+Ea8pld7j4s5r57IoWafTX+nr/84KX4skKXf2l0Xz2k5nYRZn78s62d1rwvCBTf21f95QK79sJPSOn8syzsaK669/T+T7t03/nLtcjclJ3X3PPfr5r+6cHpg25/d1zslaq607dmh0bOyAaW6B590bZOmavfNsOumkj89VMN9bZ3R0ZN28oT01dZcXGBwgKU2SbCq9/7mk0Sw8MDIt+Rs2ZPrHWRcUmAPU0HGUzX6Q0nAUPjOL44uPxLD3zsTEQFCKPiSbPC/tdH422/8gRjI2TY9tp+lLtbuffl21OuH53v84uf9Orf3H4VZn69yXfIofRaW9f66GwepJ5z4Zx3Htvi2bNV6vKzvC0/CmOefUareVJIkqlYoG+vvl+74WH3PMpy687NI9A8WuPOGE89r33vvyI1UO22r/3XBZn1nVUSsvMtpPkpGv5Z5drSQrvH+AqVU/u26ytfTQSwocHgI6fucEfrDJKu0az53ndVLPe3eS5x+zeX6vJBd4waPLvnepnyZdg4eLk+deJZ1urW7xpQeMVHi0+MGkrdagpqZmPUfShk2Dg9/PXX5jK0tvXNPq7Ols9vr7vhmGQWCy3HpBcHprbKzrKPe+JUty5faHTpIfRqFXLpUSuXumz6974xsflud2IrE2//HtP5vNSrFzyua5Wq2W4jjWokWLpDz/+vBfve6UVTd9+FeSNM/adxeZSxAM9H3CBP43JHe3Z7zFyt1ptpNcnLXbXRfNyeN40K/4F0r2+jzvvaSrJPlR5bVB3HxakbTTTOCtmE16YK4R0PG7wknSVdIptt1+Qo+EWcPlT78uy7+7z4k8+55yvWJlqTLpxe0Lu12jEvkXrUzsW1Z6Gja55nSluPbExOMlPT4Igg3rBvquX1ZvrpKklY0HA8jGoYEbJF3U7Tq+p1svfWD7jM3UaZY+bHxs11saue1fMH++Gs2m2gWn4c01J8nKacv2bZrYufMyb3zXdZJ+dclxS85ob3nggFXy9mer0StH6s2P7398zVB5Zbk09K3O+PiTu+X3cu8lkr2+6J4ASWN2wVySPGc+LOmPZpsPmCv0oePoKt6HLkmqhF7Pflbn633XOX13pvOTcfvyrMcAND+InitJq3PdaMLwG8VKOTsuy+al9ebIpnnzvrR2sG+f0WNFFtLpFZxGPnzTN2pR+MoTjj3ux2EYav4xx2jxokWzXgTmcBnPSJ6RzXOlSbKtKnP+df/6r5+XpEHPv6BXfr+v+p01reSAYC5JK8Y7VjZ+Ra9rdOL08VNl8Y7YAkVZvfHkq0rB647U9YFeCOj4neCcyyUpt/qLrukkl1l9sVuad0rjnjTeLU3aap+0QjpJkobT9OleqfJPsy1zUe1du8715X9172PGLxB1vd7bno1cf33abrdaE+Pj6rTbCoJAxy5erL6+PgVBcMTW0jfGyPM9eYEv65wm6nVt3rxZjXoj3rl9x54l6Kp5/oJe18o9zbj4jCRd2WjfFVSrXZsenBQM+6YcBMERbZUsO++dV5b9w96RDzgUNLnj6CoYT9zuvs8kz/+w23pkRjKh9PmVkrwZ6v9OcqZA20C5HJ2hTnKvJK2M269YWa581bfZGpemh9WnfjDxxMRT1/XXXrOsMXnz7kL2/GSKLoebJGnT83zFcawszRSVIg0NDiqr1VSv19Xq0QxfiiKddPzxKkUl7RgbVdxjcRXP8+SHU18tk5Mt1Rt1JUkyddz33Af/5V8efLZOp+da7mma9pxtMP8RJ64rlfse6fm+lzlrszRNbZKkxtrcZda1J3Y20nbsvCMc0F2SDFX6Kh+Q2q88kvcBDoaAjqOq4OZXcnluL5W8VJrXa4FRI3WNdEWCuSSFUXmROg8ubrK60/6QpA+tGhx6u59lr8kmm6cXuU5Rvh/esLKsz67uqJEXqDq7gs+RW5saY2SMLyendrujNElUqVY1b948DQ4OaufoqLIs21NjN8YoDAIdMzRPJx533J5m+lq1qh1jo6o3mgcsD+t5noIwlOd5StNUY2NjiuN4dyD3JWNkPN979XPOMx/50uedJLXHxnq2MuQ2u69Xmot+9st1RT6La+b3HfHvPNdsv2Jp2b9hfcd++0jfC9gbTe44qlzBOvru2uhDut2mM+agq78NT4xfu3yy+YdtXyfbcrTU1CpfDqrV+uHerzM+XjUyz5ak3PUejV10kZR8r752Y4w8z5NzUrvVUtzpyPc9LVq4UEODgwrDUMYYLVm0WKc+8mQ97IQTDuhzX3jMfJ24ZInmDQ7KM1OvT2EUKSqV5JzT2NiYtm/frjRN5fm+jOft84o1/Wivnz+/WqT8090tc6HXUrhzpRZWP/FQ3AfYGzV0HJaRaunJlVrfC6Io9K1NbWbz3DmbK8+drMsl48VJklhP16yZTA5oq3Uqvrx2LrVnakY/EtJcXRsDNlndLZtskLRBkq4sRSeFfvAnofHOMzY713Y6My4HOxPf8xZJVkWmVxUJ+pLk9lvwdE9LvZna9axZb6pcLqtWralaraqvWtVQ/0DXa4ZRpIXz56tWrWpXY+pdptFoaHx8QlNtB2YqkB+MmVrC/0Ojo62RAuXff131w3IYLweloYFPel7wjPbYWM+NdtJG48Tl5WD52k5WeDMX4HAR0HFYAi84u71j9Mpek6Fc5H9O0k/3P248r+tc6z35pcb1Ur5CGpO0sFvaWHqZle7KjdldgTTOGGOMjIycyfPcTcdCt7vu6BuZwPOMb4zyzDprgpMj5y65ZsGiFxpJufbsPz4VH41kbWbbtvPetc3knyVpY5zcKyUfk/QxSVpWKp3h5fb5XpqtLtrML5lB6cAgfNDPpGBw8szBa6XTgd34RkmSyFqrIAzVbLUUJ4kG+/pVLpUOllVxHKvZbqkTx2q326rX60qSVMYzMqZ7w5+/Vzd2NDBgk3q9a63Z80xprmJ6bvNCC8scoByuvGq8vmZpaM6PpM8VyRIk+fDykv+RtbG995DuCcwSAR2HxciMFkkX+v4pkj0goPth8Ki8yA5WRtskKQjDcZemMwb03U34W66W/p/cdIN+gWDgJNkH4+NyZ3+TNOsfTZrdW9JL/X13SFMBfX/r4vg2SbddKd1akn5QJKjbPB/rXdi9C92b7/td/59P9a9PFS1LE3nZ1G5puxp1Re1AA339CncH4SzLNNFsKkkTxUmisbFdSpJkamCCZ7rusuack4wxpXLF19Q7koJqtZHU610XhvH94JFS+ptuad61ZOHGiQd2XDHT+Vxy8jTfZtnsArrndUw5eNVwK/mMJK1P3S1rqpXv2Fa793zzPA9KQeUTittP2f/Uhr7ymYExnnMul+8b4xl5xrjA80zg+5LxjOd7Oy7avP3+WZUXv9cI6DgsSRKPFql6hmHpzWonB9RsAuNdVGRPrekXByf9SNKjZk4nE4bByUqzrnPHV/XVrnfNyb+e6XyRGrIkKUlftDQwf7s+c7u6pLo/l1Sk89ZaN7UsbIER7J5MoelRQRCEPRPtvtt0f3naieUHgXJr1UkSDdT6lOdWzVZLmbVTo9frdUluqqgzFNc5N/Und3JTg+j8Wl8tlHbvilou/0RS10VcoiB4pJR+tVuaPLFndjvv+75cbidslh5sN9aDMkEwmkf+OSOt+Md7H2922hdWpJ8UuYadbP/xspL/qnWx/ej0sVUl/5GdZueHvV7whhbO/7SkvyxaXoBBcTgsnST9ce9UUlJvnLu2Vn7vSKiTlhmZpdJpI1H0r0mj8fAi+XOX/1CS8tx+vlfa0Pff1CtN5Edd9x03kqkuWNDzy9/G8UAlLH96ZeA9cf9zl3sKl3p6XK1S/qJfsMndWvddSfJM7wVQ8swW2t7VO4SBYJ7nSXkuZ3O5zKpRb+hXv/61do6OasfOnao36rtr5V7XYG6zTPn0JjDGKAj8qH9ooPqOF54fSVLdmE8Z3+/a1hAEpbeuHSrN+HlsqIUPq4+Odf33DDzzgxGnPLe2UDdF1Nd3t1+Nzli1XzCXpE25fqpy9NGD5TvotZz/dytr0YO7tRnPL9JaU6rWHtJBoPjdR0DHYdkkjYb9fT8okjab7FysVPeETnkk/UJJ0nNRkT15rf2iJCU2/5RfrnTtsred+MlryuWPLQ910C0vr5L35nhiV8/5z1FY/myRstl2+xwvy787LOUbh4a2XLto0Y83Dg3tqOZKolzft+1O16Vq99yvv+/2Dbm2SpIpsJxba8fOU5dH/pzvULaHmRq95nuePN+TtVadTkfW2n2a6Q8mS1PlNpeRkR8Eml6gzfP9Sv/AwMJy/0D/Fc/4E9MJvJuCwcHMC0Nphkduj42fGXrlz20aqpyw/7n1A+XzTFD5upG6tkJ4yv596m/FGl6C0Hvn8nprxv3kO1lySVgtNEhfLkmGfPl/N/1zXnSq5ix2bwckmtwxB7I0uUHSPxyp6wfl8n3tTudrkrRRaq/O7XpJa7rlsZ3OK2oDA+etCZKPpTb9du7y7b4fPjrwghfZVusZve9Z+dbE2I73SXpJ0XIayXTGx5foEDdzyZ19554fnGYMJnsLEvu5axYv7gRhcIdXKpdctXLPJT/56bl7p2k1W4c9pU6aqo27LqvNTjWt57LWKs+ssjhVVCnJ+N6eqWpy8o0fLAxK5TQrVfK8UpmIq+3r/Hb7cs/zlGeZdJAN0dpjE8+X9PyNg4PNoBT+xjnXFzdbS5J6uyR1epa9k+pWaXqAfZGH7R51N2YaW+7FqwJpuMjl3GT7tUur4XvXt9Lv2dy6Il+8tmBrAjCNGjoOW7uT3Fwa6D9iI3lzmy3btHsQlSQlSXKNjOm6dKskxfX6kG133uol9p+C1P2X6STvKRLMJanVab99OI7/2wXhFw6n7EWVBwd/sbzZ/vD0zzZLf1Q07+S2beWJ+zefseuuu04r+cGz9j+fpenbF8xf+I0jOeHP5bmyJFXaieVsLs8PVKpV5Pm+bDo1+v3UR5+ms848+0PWKXGen5hSKbvmtp/mHd8fDvv773TWTvezz6gzMdHX3L7z9Mkdow/P2u2DD8HfjwmCr6ySvi8VX12vSKJOYteX581rFbmeJPWF1U9Jks1cof1ri3YPANMI6DhsG6WsUW88L+rrm/Nrh7W+z6xMs336K9dKcercBfK8Q5uC1ItnRtZL35Ek6+xLw1rf7UfkPruVh4YanXZrn3230yT5/qFcyx1kv++//4f3//I973vP0yvVwTeWK9UHjsTmLDazyuJEU9Pnp9Zxl5nqi1+8ZImeec6zxh7/pKe9IbPug5Pt+I4s15b1t/xbQ5Kuvue+zlgWPzOq1eK5fufwS+X7Pd/sGVhWNKAXaZq/Vkoa9fG3Fi1LMjHxiFVl76py4OVFFlR6yBZcwP8aBHTMifXSbc1m81lF+xWLCPv6/rOTxC872Ll10ldsnj/fC8Pe7a2zYDzvXSO5WzX981qbN9qdySeaUvnWubzPtPLQ4J1Jp3nqSJLevffx1Z10c9jXN+sNYbrtwHbTTR+8sZXax8gPL8syu/VQyttNUIpUqpYl5+RcrnK5rGc/51y9+nVv/Pbpj/+jd0xMTn6t0U5/surqdWNrb3z/PrXUa8cm7h/Nkj+uLFw4MVflCWu1X8jPH78iTvdMBfS8YgG96CDGddbdFA0M3Fm0THnsli+Yt+DkIoPivKLrIgO7EdAxZ9ZLX2m0Wo/wK+X/ezjX8UulJC/5lyxrNp+9Jk1nbJ5cI30hTtNH++VKoZH23US1vtuNb84bzvPL9j+31rrWcNx5XuabZ/jlyhdmXAFtFoJqNQlqpSuvHJ84dWUnO2hwzfL0VeXBwdk9W48a6Cc//pGJj3/s5ndlvnd8lrubnHNz1srh+b5sZhWUQj3msY/VZVcsv+0JT3vW9c3Mbfj1/VtvvfTi19+9dtWVM75wXDvZ/uH2dv1E01/7l8MpR1Sr3V8aqL7ZKHvsilayfe9zflQu1EyvICz8jzxer7++aFrjXDWr1G4uktbJUUnHrPALgyNiaeg9PgpLLytFpZfG4+PH90ofVCpyvvcfWZZ8JMnSWzZkas7mflf5Oq8clt+mJDm328Ct/Xml0lfTNL56Ta4vF82z1DfHR1HpDVEYXZjU6z2fbVr5mHljNsu+lmbxZ3KX3bK6nfdaYE8jtbIxvvd/Ij+6KG00z8mzmbtfvTBUecnir11+7/3PLFqmC17ysmeUA/9tge+dn9vc2zMa3UwtLuPtXvvdeJ7ue2CLphsAXO6098y6LEkVRqFOPuUUPeGJT5489fSzv97O8/+6Z8u2/xgb3fWLv/2rF8+qP/jSUI/oL1XeUS1XX9jZOXpskTxhf//PnU1WLW/Fn5wpzbpq9fa01XpMr2tFQ5U3Lx1vd922dW/D5cqtptM+r3fK4iq16GNXTCavmstr4n83AjqOuGWReXi10ve8IAgXG+MZb2pFMSMnZTZNOnH7O+2489WNqYqsMdPVZVK17JszKuXaE4MgXODtrrE655I8y7alWbI1TZMtNnfbrLTjaqnAMnUze7tUC4zmB4G/MAiChUEQLgyCYIHneQPO5WNZlm1NknhznKY/2mhVeADVwVxZDb1SED0qiqLToij6Q8n1OWc7Lrc/tnn2c+t7d63YWi804Gp/L3rxS59b9r0bwtA/UZo5oNssUxrHkvEUlqI9DQJhGOqFL3yhHvUHZ/2i0j/03W0TE/+2ZdvoN99w/jnbDueZJemyQOVKGJ5ZjqITAz881jNmgWdMPc/zzTbL7s+y9IEkS7auTdzWwOgEAAAD9klEQVRhfb7A7zoCOoA9Xv7yV4/0VaKLbJYtknRAQG83msptLi8MFJVL6u/v11lnnaWnP+s5981ffOwDndx8856t2z69c2ziB2947p8e9gsagOII6AD2ccHLX3VakOtN5cC8Ngz8efsHdON5KlerOuvss3T2E56045THnH5fUKn+utFJvnn/zrFbX/zUs391tJ8B+H1EQAdwUBe8/DWPrnn6ZK1SOiPPc9239QG5PFf/wID+4nkvuO/U08/8UVSt7oxzd8f2iYlv1Jvxba8+58mzGvsAYO4Q0AF09dJXveGvKr4ummw1H/2o0x5z38NOfezHl5xwXOJF0Wgrze5sZfndr3nWUwutbAfgyCGgA+jpZW96W1AqlYYWLT42XLh4cdA3MGByE9Tf8uLzeq7YBwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAsJ//D1JdSN+XR6+DAAAAAElFTkSuQmCC" alt="Logo JeStock" class="w-64 h-64 sm:w-80 sm:h-80 max-w-none object-contain -ml-6 sm:-ml-8">
-          </div>
-        </div>
-
-        <div class="flex items-center gap-gutter-md shrink-0">
-          <div class="flex items-center gap-gutter-sm">
-            <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-title-md shrink-0">
-              <span data-design-text-token="title-md">Jst</span>
-            </div>
-          </div>
-
-          <a href="../connexion/Connexion.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm border border-outline-variant bg-surface text-danger px-gutter-md py-gutter-sm min-h-[40px] rounded font-label text-label-lg transition-colors duration-state-change hover:bg-danger-container hover:border-danger">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
-            <span data-design-text-token="label-lg">Déconnexion</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- Barre de navigation horizontale centrée (bleu) -->
-      <nav aria-label="Menu principal" class="bg-[#20344B] text-white border-t border-outline-variant">
-        <div class="max-w-7xl w-full mx-auto px-gutter-md lg:px-gutter-xl py-gutter-sm">
-          <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex flex-wrap items-center justify-center gap-gutter-xs lg:gap-gutter-sm">
-            <li>
-              <a href="{% url 'page' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
-                <span data-design-text-token="body-md">Accueil</span>
-              </a>
-            </li>
-            <li>
-              <a href="{% url 'produit'%} class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
-                <span data-design-text-token="body-md">Gestion du stock</span>
-              </a>
-            </li>
-            <li>
-              <a href="{% url 'commande' %}" aria-current="page" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_cart</span>
-                <span data-design-text-token="label-lg">Commandes</span>
-              </a>
-            </li>
-            <li>
-              <a href="{% url 'caisse' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_balance_wallet</span>
-                <span data-design-text-token="body-md">Caisse et dépenses</span>
-              </a>
-            </li>
-            <li>
-              <a href="{% url 'fournisseur' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>
-                <span data-design-text-token="body-md">Fournisseurs</span>
-              </a>
-            </li>
-            <li>
-              <a href="{% url 'historique' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
-                <span data-design-text-token="body-md">Historique et rapports</span>
-              </a>
-            </li>
-            <li>
-              <a href="{% url 'parametre' %}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
-                <span data-design-text-token="body-md">Paramètres</span>
-              </a>
-            </li>
-          </ul>
-        </div>
-      </nav>
-    </header>
-
-    <!-- Contenu principal -->
-    <main class="flex-1 p-gutter-md lg:p-gutter-xl flex flex-col gap-gutter-lg max-w-7xl w-full mx-auto">
-      <!-- Notification de confirmation -->
-      <div id="toast-banner" role="status" aria-live="polite" class="hidden items-center justify-between gap-gutter-md rounded-md border border-success bg-success-container text-on-success-container px-gutter-md py-gutter-sm">
-        <div class="flex items-center gap-gutter-sm">
-          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
-          <span id="toast-message" class="font-label text-label-lg">Action effectuée avec succès.</span>
-        </div>
-        <button id="toast-close" type="button" aria-label="Fermer la notification" class="inline-flex items-center justify-center w-8 h-8 rounded hover:bg-black/5">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
-        </button>
-      </div>
-
-      <!-- En-tête de page -->
-      <section class="flex flex-wrap items-center justify-between gap-gutter-md">
-        <div class="flex flex-col gap-gutter-xs">
-          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Gestion des commandes</h1>
-          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Consultez, enregistrez et suivez les commandes de vos clients.</p>
-        </div>
-
-        <button id="btn-new-order" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary px-gutter-md py-gutter-sm min-h-[40px] rounded font-label text-label-lg transition-colors duration-state-change hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
-          <span data-design-text-token="label-lg">Nouvelle commande</span>
-        </button>
-      </section>
-
-      <!-- Indicateurs de suivi -->
-      <section aria-label="Indicateurs de suivi des commandes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
-        <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg shadow-sm flex items-start justify-between gap-gutter-md">
-          <div class="flex flex-col gap-gutter-xs">
-            <p class="font-body text-body-md text-on-surface-variant">Total des commandes</p>
-            <p id="kpi-total" class="font-headline text-display-md text-on-surface tabular-nums">3</p>
-          </div>
-          <div class="w-10 h-10 rounded bg-surface-container text-on-surface flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shopping_bag</span>
-          </div>
-        </article>
-
-        <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg shadow-sm flex items-start justify-between gap-gutter-md">
-          <div class="flex flex-col gap-gutter-xs">
-            <p class="font-body text-body-md text-on-surface-variant">Commandes payées</p>
-            <p id="kpi-paid" class="font-headline text-display-md text-success tabular-nums">2</p>
-          </div>
-          <div class="w-10 h-10 rounded bg-success-container text-on-success-container flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
-          </div>
-        </article>
-
-        <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg shadow-sm flex items-start justify-between gap-gutter-md">
-          <div class="flex flex-col gap-gutter-xs">
-            <p class="font-body text-body-md text-on-surface-variant">Commandes en avoir</p>
-            <p id="kpi-credit" class="font-headline text-display-md text-warning tabular-nums">1</p>
-          </div>
-          <div class="w-10 h-10 rounded bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">schedule</span>
-          </div>
-        </article>
-
-        <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg shadow-sm flex items-start justify-between gap-gutter-md">
-          <div class="flex flex-col gap-gutter-xs">
-            <p class="font-body text-body-md text-on-surface-variant">Non livrées</p>
-            <p id="kpi-undelivered" class="font-headline text-display-md text-danger tabular-nums">1</p>
-          </div>
-          <div class="w-10 h-10 rounded bg-danger-container text-on-danger-container flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_shipping</span>
-          </div>
-        </article>
-      </section>
-
-      <!-- Recherche et filtres -->
-      <section class="bg-surface border border-outline-variant rounded-md p-gutter-md grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center">
-        <div class="md:col-span-6 relative flex items-center">
-          <span class="material-symbols-outlined text-[18px] text-outline absolute left-3 pointer-events-none" aria-hidden="true">search</span>
-          <input id="order-search" type="search" placeholder="Rechercher par numéro ou nom du client..." class="w-full rounded border border-outline-variant bg-surface pl-10 pr-3 py-2 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
-        </div>
-        <div class="md:col-span-3">
-          <select id="filter-payment" aria-label="Filtrer par statut de paiement" class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
-            <option value="all">Tous les paiements</option>
-            <option value="Payée">Payée</option>
-            <option value="En avoir">En avoir</option>
-          </select>
-        </div>
-        <div class="md:col-span-3">
-          <select id="filter-delivery" aria-label="Filtrer par statut de livraison" class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
-            <option value="all">Toutes les livraisons</option>
-            <option value="Livrée">Livrée</option>
-            <option value="Non livrée">Non livrée</option>
-          </select>
-        </div>
-      </section>
-
-      <!-- Tableau des commandes -->
-      <section class="bg-surface border border-outline-variant rounded-md shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-surface-container border-b border-outline-variant">
-                <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">N° commande</th>
-                <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Nom du client</th>
-                <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Date commande</th>
-                <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Montant total</th>
-                <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Paiement</th>
-                <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Livraison</th>
-                <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Date livraison</th>
-                <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="orders-table-body" class="divide-y divide-outline-variant">
-              <!-- Rempli dynamiquement par script + données initiales -->
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- Modale 1 : Nouvelle commande / Modifier commande -->
-  <div id="order-modal" class="hidden fixed inset-0 z-50 bg-secondary/50 items-center justify-center p-gutter-md lg:p-gutter-xl overflow-y-auto">
-    <div role="dialog" aria-modal="true" aria-labelledby="order-modal-title" class="relative w-full max-w-3xl bg-surface border border-outline-variant rounded-md shadow-xl p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg my-auto">
-      <button id="close-order-modal" type="button" aria-label="Fermer la fenêtre" class="absolute top-gutter-md right-gutter-md inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface text-secondary border border-outline-variant transition-colors duration-state-change hover:bg-surface-container">
-        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
-      </button>
-
-      <header class="flex items-center gap-gutter-md pr-12 pb-gutter-md border-b border-outline-variant">
-        <div class="w-11 h-11 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">shopping_bag</span>
-        </div>
-        <div>
-          <h2 id="order-modal-title" class="font-headline text-headline-lg text-on-surface">Nouvelle commande</h2>
-          <p class="font-body text-body-md text-on-surface-variant">Enregistrez les produits de gnomi de riz commandés et le mode de règlement.</p>
-        </div>
-      </header>
-
-      <form id="order-form" class="flex flex-col gap-gutter-lg">
-        <!-- Informations du client -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-          <label class="flex flex-col gap-gutter-xs">
-            <span class="font-label text-label-md text-on-surface">Nom du client <span class="text-danger">*</span></span>
-            <input id="input-client-name" type="text" required placeholder="Ex. Client D" class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
-          </label>
-
-          <label class="flex flex-col gap-gutter-xs">
-            <span class="font-label text-label-md text-on-surface">Date de la commande <span class="text-danger">*</span></span>
-            <input id="input-order-date" type="date" required class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
-          </label>
-        </div>
-
-        <!-- Produits commandés -->
-        <div class="flex flex-col gap-gutter-sm">
-          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
-            <span class="font-label text-label-lg text-on-surface">Produits commandés <span class="text-danger">*</span></span>
-            <button id="btn-add-line" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1.5 rounded border border-outline-variant bg-surface text-primary font-label text-label-md hover:bg-primary-container transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
-              <span>Ajouter un produit</span>
-            </button>
-          </div>
-
-          <div id="order-lines-container" class="flex flex-col gap-gutter-sm"></div>
-
-          <div id="stock-warning" class="hidden items-center gap-gutter-sm rounded border border-danger bg-danger-container text-on-danger-container px-gutter-md py-gutter-sm font-label text-label-md">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">warning</span>
-            <span>La quantité demandée dépasse le stock disponible pour au moins un produit.</span>
-          </div>
-
-          <div class="flex items-center justify-between rounded bg-surface-container px-gutter-md py-gutter-sm border border-outline-variant">
-            <span class="font-label text-label-lg text-on-surface">Montant total de la commande</span>
-            <span id="order-total-display" class="font-headline text-headline-md text-primary tabular-nums">0 FCFA</span>
-          </div>
-        </div>
-
-        <!-- Informations de paiement -->
-        <div class="flex flex-col gap-gutter-xs">
-          <span class="font-label text-label-md text-on-surface">Statut du paiement (paiement intégral uniquement) <span class="text-danger">*</span></span>
-          <div class="grid grid-cols-2 gap-gutter-md">
-            <label class="flex items-center gap-gutter-sm rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm cursor-pointer hover:bg-surface-container-low">
-              <input type="radio" name="payment-status" value="Payée" checked class="text-primary focus:ring-primary">
-              <span class="font-label text-label-lg text-on-surface">Payée</span>
-            </label>
-            <label class="flex items-center gap-gutter-sm rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm cursor-pointer hover:bg-surface-container-low">
-              <input type="radio" name="payment-status" value="En avoir" class="text-primary focus:ring-primary">
-              <span class="font-label text-label-lg text-on-surface">En avoir</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- Boutons de validation -->
-        <div class="flex flex-wrap items-center justify-end gap-gutter-sm pt-gutter-md border-t border-outline-variant">
-          <button id="cancel-order-modal" type="button" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm min-h-[40px] rounded border border-outline-variant bg-surface text-secondary font-label text-label-lg hover:bg-secondary-container transition-colors duration-state-change">
-            Annuler
-          </button>
-          <button id="submit-order-btn" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-[40px] rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
-            <span>Enregistrer la commande</span>
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modale 2 : Détails d'une commande -->
-  <div id="details-modal" class="hidden fixed inset-0 z-50 bg-secondary/50 items-center justify-center p-gutter-md lg:p-gutter-xl overflow-y-auto">
-    <div role="dialog" aria-modal="true" aria-labelledby="details-modal-title" class="relative w-full max-w-2xl bg-surface border border-outline-variant rounded-md shadow-xl p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg my-auto">
-      <button id="close-details-modal" type="button" aria-label="Fermer les détails" class="absolute top-gutter-md right-gutter-md inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface text-secondary border border-outline-variant hover:bg-surface-container">
-        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
-      </button>
-
-      <header class="flex items-center gap-gutter-md pr-12 pb-gutter-md border-b border-outline-variant">
-        <div class="w-11 h-11 rounded bg-surface-container text-on-surface flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">receipt_long</span>
-        </div>
-        <div>
-          <h2 id="details-modal-title" class="font-headline text-headline-lg text-on-surface">Détails de la commande</h2>
-          <p id="details-order-id" class="font-mono text-mono-sm text-on-surface-variant">CMD001</p>
-        </div>
-      </header>
-
-      <div id="details-content" class="flex flex-col gap-gutter-md"></div>
-
-      <div class="flex justify-end pt-gutter-md border-t border-outline-variant">
-        <button id="ok-details-modal" type="button" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm min-h-[40px] rounded bg-secondary text-on-secondary font-label text-label-lg hover:opacity-90">
-          Fermer
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modale 3 : Modifier le statut de livraison -->
-  <div id="delivery-modal" class="hidden fixed inset-0 z-50 bg-secondary/50 items-center justify-center p-gutter-md">
-    <div role="dialog" aria-modal="true" aria-labelledby="delivery-modal-title" class="relative w-full max-w-md bg-surface border border-outline-variant rounded-md shadow-xl p-gutter-lg flex flex-col gap-gutter-md">
-      <button id="close-delivery-modal" type="button" aria-label="Fermer la fenêtre" class="absolute top-gutter-md right-gutter-md inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface text-secondary border border-outline-variant hover:bg-surface-container">
-        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
-      </button>
-
-      <header class="pr-10 pb-gutter-sm border-b border-outline-variant">
-        <h2 id="delivery-modal-title" class="font-headline text-headline-md text-on-surface">Statut de livraison</h2>
-        <p id="delivery-order-subtitle" class="font-body text-body-md text-on-surface-variant">Commande CMD002</p>
-      </header>
-
-      <form id="delivery-form" class="flex flex-col gap-gutter-md">
-        <label class="flex flex-col gap-gutter-xs">
-          <span class="font-label text-label-md text-on-surface">Statut de livraison</span>
-          <select id="delivery-status-select" class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
-            <option value="Livrée">Livrée</option>
-            <option value="Non livrée">Non livrée</option>
-          </select>
-        </label>
-
-        <label id="delivery-date-wrapper" class="flex flex-col gap-gutter-xs">
-          <span class="font-label text-label-md text-on-surface">Date réelle de livraison <span class="text-danger">*</span></span>
-          <input id="delivery-date-input" type="date" class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
-        </label>
-
-        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
-          <button id="cancel-delivery-modal" type="button" class="px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface text-secondary font-label text-label-lg hover:bg-secondary-container">
-            Annuler
-          </button>
-          <button type="submit" class="px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container">
-            Confirmer
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <script>
-    (function () {
-      var products = [
-        { id: 'gnomi-nature', name: 'Gnomi de riz nature (sachet de 5)', price: 500, stock: 45 },
-        { id: 'gnomi-sucre', name: 'Gnomi de riz sucré (barquette)', price: 1000, stock: 28 },
-        { id: 'gnomi-lait', name: 'Gnomi de riz au lait (pot)', price: 1500, stock: 16 },
-        { id: 'gnomi-epice', name: 'Gnomi de riz épicé (pack famille)', price: 2000, stock: 12 }
-      ];
-
-      var orders = [
-        {
-          id: 'CMD001',
-          client: 'Client A',
-          orderDate: '2026-11-27',
-          paymentStatus: 'Payée',
-          deliveryStatus: 'Livrée',
-          deliveryDate: '2026-11-27',
-          items: [
-            { productId: 'gnomi-nature', qty: 2, unitPrice: 500 },
-            { productId: 'gnomi-sucre', qty: 1, unitPrice: 1000 }
-          ]
-        },
-        {
-          id: 'CMD002',
-          client: 'Client B',
-          orderDate: '2026-11-28',
-          paymentStatus: 'En avoir',
-          deliveryStatus: 'Non livrée',
-          deliveryDate: '',
-          items: [
-            { productId: 'gnomi-lait', qty: 1, unitPrice: 1500 }
-          ]
-        },
-        {
-          id: 'CMD003',
-          client: 'Client C',
-          orderDate: '2026-11-28',
-          paymentStatus: 'Payée',
-          deliveryStatus: 'Livrée',
-          deliveryDate: '2026-11-28',
-          items: [
-            { productId: 'gnomi-epice', qty: 1, unitPrice: 2000 },
-            { productId: 'gnomi-sucre', qty: 1, unitPrice: 1000 }
-          ]
-        }
-      ];
-
-      var editingOrderId = null;
-      var deliveryOrderId = null;
-
-      var tableBody = document.getElementById('orders-table-body');
-      var searchInput = document.getElementById('order-search');
-      var filterPayment = document.getElementById('filter-payment');
-      var filterDelivery = document.getElementById('filter-delivery');
-
-      var kpiTotal = document.getElementById('kpi-total');
-      var kpiPaid = document.getElementById('kpi-paid');
-      var kpiCredit = document.getElementById('kpi-credit');
-      var kpiUndelivered = document.getElementById('kpi-undelivered');
-
-      var toastBanner = document.getElementById('toast-banner');
-      var toastMessage = document.getElementById('toast-message');
-      var toastClose = document.getElementById('toast-close');
-
-      function formatFCFA(amount) {
-        return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
-      }
-
-      function formatDateFr(iso) {
-        if (!iso) return '—';
-        var parts = iso.split('-');
-        if (parts.length !== 3) return iso;
-        var months = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-        var m = parseInt(parts[1], 10) - 1;
-        return parseInt(parts[2], 10) + ' ' + (months[m] || parts[1]) + ' ' + parts[0];
-      }
-
-      function getOrderTotal(order) {
-        return order.items.reduce(function (sum, it) {
-          return sum + it.qty * it.unitPrice;
-        }, 0);
-      }
-
-      function findProduct(id) {
-        return products.find(function (p) { return p.id === id; }) || products[0];
-      }
-
-      function showToast(msg) {
-        toastMessage.textContent = msg;
-        toastBanner.classList.remove('hidden');
-        toastBanner.classList.add('flex');
-      }
-
-      toastClose.addEventListener('click', function () {
-        toastBanner.classList.add('hidden');
-        toastBanner.classList.remove('flex');
-      });
-
-      function updateKPIs() {
-        kpiTotal.textContent = orders.length;
-        kpiPaid.textContent = orders.filter(function (o) { return o.paymentStatus === 'Payée'; }).length;
-        kpiCredit.textContent = orders.filter(function (o) { return o.paymentStatus === 'En avoir'; }).length;
-        kpiUndelivered.textContent = orders.filter(function (o) { return o.deliveryStatus === 'Non livrée'; }).length;
-      }
-
-      function renderOrders() {
-        var q = (searchInput.value || '').toLowerCase();
-        var fp = filterPayment.value;
-        var fd = filterDelivery.value;
-
-        tableBody.innerHTML = '';
-        orders.forEach(function (order) {
-          var matchesQ = !q || order.id.toLowerCase().indexOf(q) !== -1 || order.client.toLowerCase().indexOf(q) !== -1;
-          var matchesP = fp === 'all' || order.paymentStatus === fp;
-          var matchesD = fd === 'all' || order.deliveryStatus === fd;
-          if (!matchesQ || !matchesP || !matchesD) return;
-
-          var payBadge = order.paymentStatus === 'Payée'
-            ? '<span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-md"><span class="material-symbols-outlined text-[14px]">check_circle</span>Payée</span>'
-            : '<span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-md"><span class="material-symbols-outlined text-[14px]">schedule</span>En avoir</span>';
-
-          var delBadge = order.deliveryStatus === 'Livrée'
-            ? '<span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-md"><span class="material-symbols-outlined text-[14px]">local_shipping</span>Livrée</span>'
-            : '<span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-danger-container text-on-danger-container font-label text-label-md"><span class="material-symbols-outlined text-[14px]">pending</span>Non livrée</span>';
-
-          var tr = document.createElement('tr');
-          tr.className = 'hover:bg-surface-container-low';
-          tr.innerHTML =
-            '<td class="px-gutter-md py-3.5 font-mono text-mono-sm text-on-surface-variant">' + order.id + '</td>' +
-            '<td class="px-gutter-md py-3.5 font-label text-label-lg text-on-surface">' + order.client + '</td>' +
-            '<td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant tabular-nums">' + formatDateFr(order.orderDate) + '</td>' +
-            '<td class="px-gutter-md py-3.5 font-label text-label-lg text-on-surface tabular-nums">' + formatFCFA(getOrderTotal(order)) + '</td>' +
-            '<td class="px-gutter-md py-3.5">' + payBadge + '</td>' +
-            '<td class="px-gutter-md py-3.5">' + delBadge + '</td>' +
-            '<td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant tabular-nums">' + (order.deliveryStatus === 'Livrée' ? formatDateFr(order.deliveryDate) : '—') + '</td>' +
-            '<td class="px-gutter-md py-3.5 text-right">' +
-              '<div class="inline-flex items-center justify-end gap-gutter-xs">' +
-                '<button type="button" data-action="details" data-id="' + order.id + '" title="Consulter les détails" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-outline-variant bg-surface text-secondary font-label text-label-md hover:bg-surface-container"><span class="material-symbols-outlined text-[16px]">visibility</span><span>Détails</span></button>' +
-                '<button type="button" data-action="edit" data-id="' + order.id + '" title="Modifier la commande" class="inline-flex items-center justify-center w-8 h-8 rounded border border-outline-variant bg-surface text-secondary hover:bg-surface-container"><span class="material-symbols-outlined text-[16px]">edit</span></button>' +
-                '<button type="button" data-action="delivery" data-id="' + order.id + '" title="Modifier le statut de livraison" class="inline-flex items-center justify-center w-8 h-8 rounded border border-outline-variant bg-surface text-primary hover:bg-primary-container"><span class="material-symbols-outlined text-[16px]">local_shipping</span></button>' +
-              '</div>' +
-            '</td>';
-          tableBody.appendChild(tr);
-        });
-        updateKPIs();
-      }
-
-      searchInput.addEventListener('input', renderOrders);
-      filterPayment.addEventListener('change', renderOrders);
-      filterDelivery.addEventListener('change', renderOrders);
-
-      // Modale Nouvelle / Modifier commande
-      var orderModal = document.getElementById('order-modal');
-      var orderForm = document.getElementById('order-form');
-      var orderLinesContainer = document.getElementById('order-lines-container');
-      var orderTotalDisplay = document.getElementById('order-total-display');
-      var stockWarning = document.getElementById('stock-warning');
-      var submitOrderBtn = document.getElementById('submit-order-btn');
-
-      function updateOrderTotalAndStock() {
-        var rows = Array.prototype.slice.call(orderLinesContainer.querySelectorAll('.order-line-row'));
-        var total = 0;
-        var hasStockIssue = false;
-
-        rows.forEach(function (row) {
-          var sel = row.querySelector('.line-product');
-          var qtyInput = row.querySelector('.line-qty');
-          var unitSpan = row.querySelector('.line-unit');
-          var subSpan = row.querySelector('.line-sub');
-          var stockSpan = row.querySelector('.line-stock');
-
-          var prod = findProduct(sel.value);
-          var qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
-          var sub = prod.price * qty;
-          total += sub;
-
-          unitSpan.textContent = formatFCFA(prod.price);
-          subSpan.textContent = formatFCFA(sub);
-          stockSpan.textContent = 'Stock dispo : ' + prod.stock;
-          if (qty > prod.stock) {
-            hasStockIssue = true;
-            stockSpan.className = 'line-stock font-label text-label-sm text-danger';
-          } else {
-            stockSpan.className = 'line-stock font-body text-label-sm text-on-surface-variant';
-          }
-        });
-
-        orderTotalDisplay.textContent = formatFCFA(total);
-        if (hasStockIssue) {
-          stockWarning.classList.remove('hidden');
-          stockWarning.classList.add('flex');
-          submitOrderBtn.disabled = true;
-          submitOrderBtn.classList.add('opacity-50', 'cursor-not-allowed');
-        } else {
-          stockWarning.classList.add('hidden');
-          stockWarning.classList.remove('flex');
-          submitOrderBtn.disabled = false;
-          submitOrderBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-        }
-      }
-
-      function addOrderLine(productId, qty) {
-        var row = document.createElement('div');
-        row.className = 'order-line-row grid grid-cols-1 sm:grid-cols-12 gap-gutter-sm items-center bg-surface-container-low border border-outline-variant rounded p-gutter-sm';
-
-        var optionsHtml = products.map(function (p) {
-          return '<option value="' + p.id + '"' + (p.id === productId ? ' selected' : '') + '>' + p.name + '</option>';
-        }).join('');
-
-        row.innerHTML =
-          '<div class="sm:col-span-5 flex flex-col gap-0.5">' +
-            '<select class="line-product w-full rounded border border-outline-variant bg-surface px-2.5 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none">' + optionsHtml + '</select>' +
-            '<span class="line-stock font-body text-label-sm text-on-surface-variant">Stock dispo : 0</span>' +
-          '</div>' +
-          '<div class="sm:col-span-2">' +
-            '<input type="number" min="1" value="' + (qty || 1) + '" aria-label="Quantité" class="line-qty w-full rounded border border-outline-variant bg-surface px-2.5 py-2 font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none">' +
-          '</div>' +
-          '<div class="sm:col-span-2 text-right">' +
-            '<span class="line-unit font-body text-body-md text-on-surface-variant tabular-nums">0 FCFA</span>' +
-          '</div>' +
-          '<div class="sm:col-span-2 text-right">' +
-            '<span class="line-sub font-label text-label-lg text-on-surface tabular-nums">0 FCFA</span>' +
-          '</div>' +
-          '<div class="sm:col-span-1 flex justify-end">' +
-            '<button type="button" aria-label="Supprimer la ligne" class="remove-line inline-flex items-center justify-center w-8 h-8 rounded text-danger hover:bg-danger-container"><span class="material-symbols-outlined text-[18px]">delete</span></button>' +
-          '</div>';
-
-        row.querySelector('.line-product').addEventListener('change', updateOrderTotalAndStock);
-        row.querySelector('.line-qty').addEventListener('input', updateOrderTotalAndStock);
-        row.querySelector('.remove-line').addEventListener('click', function () {
-          if (orderLinesContainer.querySelectorAll('.order-line-row').length > 1) {
-            row.remove();
-            updateOrderTotalAndStock();
-          }
-        });
-
-        orderLinesContainer.appendChild(row);
-        updateOrderTotalAndStock();
-      }
-
-      function openOrderModal(orderToEdit) {
-        editingOrderId = orderToEdit ? orderToEdit.id : null;
-        document.getElementById('order-modal-title').textContent = orderToEdit ? 'Modifier la commande ' + orderToEdit.id : 'Nouvelle commande';
-        document.getElementById('input-client-name').value = orderToEdit ? orderToEdit.client : '';
-        document.getElementById('input-order-date').value = orderToEdit ? orderToEdit.orderDate : '2026-11-29';
-
-        var payRadios = document.querySelectorAll('input[name="payment-status"]');
-        payRadios.forEach(function (r) {
-          r.checked = orderToEdit ? (r.value === orderToEdit.paymentStatus) : (r.value === 'Payée');
-        });
-
-        orderLinesContainer.innerHTML = '';
-        if (orderToEdit) {
-          orderToEdit.items.forEach(function (it) { addOrderLine(it.productId, it.qty); });
-        } else {
-          addOrderLine(products[0].id, 1);
-        }
-
-        orderModal.classList.remove('hidden');
-        orderModal.classList.add('flex');
-      }
-
-      function closeOrderModal() {
-        orderModal.classList.add('hidden');
-        orderModal.classList.remove('flex');
-      }
-
-      document.getElementById('btn-new-order').addEventListener('click', function () { openOrderModal(null); });
-      document.getElementById('close-order-modal').addEventListener('click', closeOrderModal);
-      document.getElementById('cancel-order-modal').addEventListener('click', closeOrderModal);
-      document.getElementById('btn-add-line').addEventListener('click', function () { addOrderLine(products[0].id, 1); });
-
-      orderForm.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var client = document.getElementById('input-client-name').value.trim();
-        var orderDate = document.getElementById('input-order-date').value;
-        var payStatus = document.querySelector('input[name="payment-status"]:checked').value;
-
-        var rows = Array.prototype.slice.call(orderLinesContainer.querySelectorAll('.order-line-row'));
-        var items = rows.map(function (row) {
-          var prod = findProduct(row.querySelector('.line-product').value);
-          var qty = Math.max(1, parseInt(row.querySelector('.line-qty').value, 10) || 1);
-          return { productId: prod.id, qty: qty, unitPrice: prod.price };
-        });
-
-        if (editingOrderId) {
-          var target = orders.find(function (o) { return o.id === editingOrderId; });
-          if (target) {
-            target.client = client;
-            target.orderDate = orderDate;
-            target.paymentStatus = payStatus;
-            target.items = items;
-            showToast('Commande ' + target.id + ' mise à jour.');
-          }
-        } else {
-          var nextNum = orders.length + 1;
-          var newId = 'CMD' + (nextNum < 10 ? '00' : nextNum < 100 ? '0' : '') + nextNum;
-          items.forEach(function (it) {
-            var prod = findProduct(it.productId);
-            prod.stock = Math.max(0, prod.stock - it.qty);
-          });
-          orders.unshift({
-            id: newId,
-            client: client,
-            orderDate: orderDate,
-            paymentStatus: payStatus,
-            deliveryStatus: 'Non livrée',
-            deliveryDate: '',
-            items: items
-          });
-          showToast('Commande ' + newId + ' enregistrée avec succès.');
-        }
-
-        closeOrderModal();
-        renderOrders();
-      });
-
-      // Modale Détails
-      var detailsModal = document.getElementById('details-modal');
-      function openDetailsModal(order) {
-        document.getElementById('details-order-id').textContent = order.id + ' · ' + order.client;
-        var rowsHtml = order.items.map(function (it) {
-          var p = findProduct(it.productId);
-          return '<tr class="border-b border-outline-variant">' +
-            '<td class="py-2 font-label text-label-md text-on-surface">' + p.name + '</td>' +
-            '<td class="py-2 font-body text-body-md text-on-surface-variant tabular-nums text-center">' + it.qty + '</td>' +
-            '<td class="py-2 font-body text-body-md text-on-surface-variant tabular-nums text-right">' + formatFCFA(it.unitPrice) + '</td>' +
-            '<td class="py-2 font-label text-label-md text-on-surface tabular-nums text-right">' + formatFCFA(it.qty * it.unitPrice) + '</td>' +
-          '</tr>';
-        }).join('');
-
-        document.getElementById('details-content').innerHTML =
-          '<div class="grid grid-cols-2 gap-gutter-md bg-surface-container-low border border-outline-variant rounded p-gutter-md">' +
-            '<div><p class="font-body text-label-md text-on-surface-variant">Client</p><p class="font-label text-label-lg text-on-surface">' + order.client + '</p></div>' +
-            '<div><p class="font-body text-label-md text-on-surface-variant">Date de commande</p><p class="font-label text-label-lg text-on-surface">' + formatDateFr(order.orderDate) + '</p></div>' +
-            '<div><p class="font-body text-label-md text-on-surface-variant">Paiement</p><p class="font-label text-label-lg text-on-surface">' + order.paymentStatus + '</p></div>' +
-            '<div><p class="font-body text-label-md text-on-surface-variant">Livraison</p><p class="font-label text-label-lg text-on-surface">' + order.deliveryStatus + (order.deliveryStatus === 'Livrée' && order.deliveryDate ? ' (' + formatDateFr(order.deliveryDate) + ')' : '') + '</p></div>' +
-          '</div>' +
-          '<table class="w-full text-left border-collapse">' +
-            '<thead><tr class="border-b border-outline-variant text-on-surface-variant font-label text-label-md"><th class="py-2">Produit</th><th class="py-2 text-center">Qté</th><th class="py-2 text-right">Prix unit.</th><th class="py-2 text-right">Sous-total</th></tr></thead>' +
-            '<tbody>' + rowsHtml + '</tbody>' +
-          '</table>' +
-          '<div class="flex items-center justify-between pt-2">' +
-            '<span class="font-label text-label-lg text-on-surface">Montant total</span>' +
-            '<span class="font-headline text-headline-md text-primary tabular-nums">' + formatFCFA(getOrderTotal(order)) + '</span>' +
-          '</div>';
-
-        detailsModal.classList.remove('hidden');
-        detailsModal.classList.add('flex');
-      }
-
-      function closeDetailsModal() {
-        detailsModal.classList.add('hidden');
-        detailsModal.classList.remove('flex');
-      }
-
-      document.getElementById('close-details-modal').addEventListener('click', closeDetailsModal);
-      document.getElementById('ok-details-modal').addEventListener('click', closeDetailsModal);
-
-      // Modale Livraison
-      var deliveryModal = document.getElementById('delivery-modal');
-      var deliveryStatusSelect = document.getElementById('delivery-status-select');
-      var deliveryDateWrapper = document.getElementById('delivery-date-wrapper');
-      var deliveryDateInput = document.getElementById('delivery-date-input');
-
-      function toggleDeliveryDateField() {
-        var isDelivered = deliveryStatusSelect.value === 'Livrée';
-        deliveryDateWrapper.classList.toggle('hidden', !isDelivered);
-        deliveryDateInput.required = isDelivered;
-      }
-
-      deliveryStatusSelect.addEventListener('change', toggleDeliveryDateField);
-
-      function openDeliveryModal(order) {
-        deliveryOrderId = order.id;
-        document.getElementById('delivery-order-subtitle').textContent = 'Commande ' + order.id + ' — ' + order.client;
-        deliveryStatusSelect.value = 'Livrée';
-        deliveryDateInput.value = order.deliveryDate || '2026-11-29';
-        toggleDeliveryDateField();
-        deliveryModal.classList.remove('hidden');
-        deliveryModal.classList.add('flex');
-      }
-
-      function closeDeliveryModal() {
-        deliveryModal.classList.add('hidden');
-        deliveryModal.classList.remove('flex');
-      }
-
-      document.getElementById('close-delivery-modal').addEventListener('click', closeDeliveryModal);
-      document.getElementById('cancel-delivery-modal').addEventListener('click', closeDeliveryModal);
-
-      document.getElementById('delivery-form').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var target = orders.find(function (o) { return o.id === deliveryOrderId; });
-        if (target) {
-          target.deliveryStatus = deliveryStatusSelect.value;
-          target.deliveryDate = target.deliveryStatus === 'Livrée' ? deliveryDateInput.value : '';
-          showToast('Statut de livraison de ' + target.id + ' mis à jour (' + target.deliveryStatus + ').');
-        }
-        closeDeliveryModal();
-        renderOrders();
-      });
-
-      // Délégation des actions sur le tableau
-      tableBody.addEventListener('click', function (e) {
-        var btn = e.target.closest('button[data-action]');
-        if (!btn) return;
-        var id = btn.getAttribute('data-id');
-        var action = btn.getAttribute('data-action');
-        var order = orders.find(function (o) { return o.id === id; });
-        if (!order) return;
-
-        if (action === 'details') openDetailsModal(order);
-        else if (action === 'edit') openOrderModal(order);
-        else if (action === 'delivery') openDeliveryModal(order);
-      });
-
-      renderOrders();
-    })();
+    tailwind.config = {
+      theme: { extend: {
+        colors: { primary:'#800000', 'primary-container':'#FDF2F2', background:'#F5F5F5',
+          surface:'#FFFFFF', secondary:'#262626', 'on-surface':'#262626',
+          'on-surface-variant':'#494949', 'outline-variant':'#E1E2E4',
+          success:'#15803D', 'success-container':'#E8F8EC', warning:'#B45309',
+          'warning-container':'#FFEDE5', danger:'#B91C1C', 'danger-container':'#FFEDEA' },
+        fontFamily: { headline:['Oswald','sans-serif'], body:['Instrument Sans','sans-serif'] }
+      }}
+    };
   </script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined{display:inline-block;line-height:1;vertical-align:middle}
+  </style>
+</head>
+<body class="bg-background text-secondary font-body antialiased">
+<div class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-outline-variant">
+    <div class="max-w-7xl mx-auto w-full px-4 lg:px-8 py-3 flex items-center justify-between gap-4">
+      <div class="text-primary font-headline text-2xl font-bold">JeStock</div>
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-semibold">Jst</div>
+        <form method="POST" action="{% url 'Deconn' %}">
+          {% csrf_token %}
+          <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-outline-variant text-danger hover:bg-danger-container">
+            <span class="material-symbols-outlined">logout</span>Déconnexion
+          </button>
+        </form>
+      </div>
+    </div>
+    <nav aria-label="Menu principal" class="bg-[#20344B] text-white">
+      <div class="max-w-7xl mx-auto px-4 lg:px-8 py-2">
+        <ul class="flex flex-wrap items-center justify-center gap-1">
+          <li><a href="{% url 'page' %}" class="inline-flex items-center gap-2 px-3 py-2 rounded hover:bg-white/10"><span class="material-symbols-outlined">home</span>Accueil</a></li>
+          <li><a href="{% url 'produit' %}" class="inline-flex items-center gap-2 px-3 py-2 rounded hover:bg-white/10"><span class="material-symbols-outlined">inventory_2</span>Gestion du stock</a></li>
+          <li><a href="{% url 'commande' %}" aria-current="page" class="inline-flex items-center gap-2 px-3 py-2 rounded bg-primary"><span class="material-symbols-outlined">shopping_cart</span>Commandes</a></li>
+          <li><a href="{% url 'caisse' %}" class="inline-flex items-center gap-2 px-3 py-2 rounded hover:bg-white/10"><span class="material-symbols-outlined">account_balance_wallet</span>Caisse et dépenses</a></li>
+          <li><a href="{% url 'fournisseur' %}" class="inline-flex items-center gap-2 px-3 py-2 rounded hover:bg-white/10"><span class="material-symbols-outlined">local_shipping</span>Fournisseurs</a></li>
+          <li><a href="{% url 'historique' %}" class="inline-flex items-center gap-2 px-3 py-2 rounded hover:bg-white/10"><span class="material-symbols-outlined">receipt_long</span>Historique et rapports</a></li>
+          <li><a href="{% url 'parametre' %}" class="inline-flex items-center gap-2 px-3 py-2 rounded hover:bg-white/10"><span class="material-symbols-outlined">settings</span>Paramètres</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
 
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-8 flex flex-col gap-6">
+    {% if messages %}
+      {% for message in messages %}
+        <div role="status" class="rounded-md border border-outline-variant bg-white px-4 py-3">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+    <section class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="font-headline text-3xl font-bold">Gestion des commandes</h1>
+        <p class="text-sm text-on-surface-variant mt-1">Consultez, enregistrez et suivez les commandes de vos clients.</p>
+      </div>
+      <button id="btn-new-order" type="button" class="inline-flex items-center gap-2 bg-primary text-white px-4 py-3 rounded hover:bg-[#5C0000]">
+        <span class="material-symbols-outlined">add</span>Nouvelle commande
+      </button>
+    </section>
 
+    <section aria-label="Indicateurs de suivi des commandes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <article class="bg-white border border-outline-variant rounded-lg p-5"><p class="text-sm text-on-surface-variant">Total des commandes</p><p class="font-headline text-4xl mt-2">{{ total_orders|default:"—" }}</p></article>
+      <article class="bg-white border border-outline-variant rounded-lg p-5"><p class="text-sm text-on-surface-variant">Commandes payées</p><p class="font-headline text-4xl text-success mt-2">{{ paid_orders_count|default:"—" }}</p></article>
+      <article class="bg-white border border-outline-variant rounded-lg p-5"><p class="text-sm text-on-surface-variant">Commandes en avoir</p><p class="font-headline text-4xl text-warning mt-2">{{ credit_orders_count|default:"—" }}</p></article>
+      <article class="bg-white border border-outline-variant rounded-lg p-5"><p class="text-sm text-on-surface-variant">Non livrées</p><p class="font-headline text-4xl text-danger mt-2">{{ undelivered_orders_count|default:"—" }}</p></article>
+    </section>
 
-</body></html>
+    <section class="bg-white border border-outline-variant rounded-lg p-4 grid grid-cols-1 md:grid-cols-12 gap-4">
+      <div class="md:col-span-6 relative">
+        <span class="material-symbols-outlined absolute left-3 top-2.5 text-gray-500">search</span>
+        <input id="order-search" type="search" placeholder="Rechercher par numéro ou nom du client..." class="w-full rounded border border-outline-variant pl-10 py-2">
+      </div>
+      <div class="md:col-span-3">
+        <select id="filter-payment" aria-label="Filtrer par statut de paiement" class="w-full rounded border border-outline-variant py-2">
+          <option value="all">Tous les paiements</option><option value="Payée">Payée</option><option value="En avoir">En avoir</option>
+        </select>
+      </div>
+      <div class="md:col-span-3">
+        <select id="filter-delivery" aria-label="Filtrer par statut de livraison" class="w-full rounded border border-outline-variant py-2">
+          <option value="all">Toutes les livraisons</option><option value="Livrée">Livrée</option><option value="Non livrée">Non livrée</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="bg-white border border-outline-variant rounded-lg shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead><tr class="bg-gray-100 border-b border-outline-variant text-xs uppercase text-on-surface-variant">
+            <th class="px-4 py-3">N° commande</th><th class="px-4 py-3">Nom du client</th><th class="px-4 py-3">Date commande</th><th class="px-4 py-3">Montant total</th><th class="px-4 py-3">Paiement</th><th class="px-4 py-3">Livraison</th><th class="px-4 py-3">Date livraison</th><th class="px-4 py-3 text-right">Actions</th>
+          </tr></thead>
+          <tbody id="orders-table-body" class="divide-y divide-outline-variant">
+            {% for order in orders %}
+            <tr class="order-row hover:bg-gray-50" data-payment="{{ order.payment_status }}" data-delivery="{{ order.delivery_status }}" data-search="{{ order.reference }} {{ order.client_name }}">
+              <td class="px-4 py-3 font-mono text-sm">{{ order.reference }}</td>
+              <td class="px-4 py-3 font-semibold">{{ order.client_name }}</td>
+              <td class="px-4 py-3 text-sm">{{ order.order_date_display|default:order.order_date }}</td>
+              <td class="px-4 py-3 font-semibold">{{ order.total_display }}</td>
+              <td class="px-4 py-3">
+                {% if order.payment_status == "Payée" %}<span class="rounded-full px-3 py-1 text-xs bg-success-container text-success">Payée</span>
+                {% else %}<span class="rounded-full px-3 py-1 text-xs bg-warning-container text-warning">En avoir</span>{% endif %}
+              </td>
+              <td class="px-4 py-3">
+                {% if order.delivery_status == "Livrée" %}<span class="rounded-full px-3 py-1 text-xs bg-success-container text-success">Livrée</span>
+                {% else %}<span class="rounded-full px-3 py-1 text-xs bg-danger-container text-danger">Non livrée</span>{% endif %}
+              </td>
+              <td class="px-4 py-3 text-sm">{{ order.delivery_date_display|default:"—" }}</td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">
+                <span class="text-xs text-on-surface-variant">Actions à connecter</span>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8" class="px-4 py-10 text-center text-on-surface-variant">Aucune commande enregistrée pour le moment.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Modale de création : formulaire préparé pour le futur traitement Django -->
+<div id="order-modal" class="hidden fixed inset-0 z-50 bg-black/50 items-center justify-center p-4 overflow-y-auto">
+  <div role="dialog" aria-modal="true" aria-labelledby="order-modal-title" class="relative w-full max-w-3xl bg-white rounded-lg shadow-xl p-6 my-auto">
+    <button id="close-order-modal" type="button" aria-label="Fermer" class="absolute top-4 right-4 text-2xl">&times;</button>
+    <h2 id="order-modal-title" class="font-headline text-2xl font-bold mb-1">Nouvelle commande</h2>
+    <p class="text-sm text-on-surface-variant mb-6">Renseignez le client, les produits commandés et le statut du paiement.</p>
+    <form id="order-form" method="POST">
+      {% csrf_token %}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1 text-sm font-semibold">Nom du client
+          <input type="text" name="client_name" required class="rounded border-outline-variant">
+        </label>
+        <label class="flex flex-col gap-1 text-sm font-semibold">Date de la commande
+          <input type="date" name="order_date" required class="rounded border-outline-variant">
+        </label>
+      </div>
+      <div class="flex items-center justify-between mt-6 mb-3">
+        <h3 class="font-semibold">Produits commandés</h3>
+        <button id="btn-add-line" type="button" class="text-primary font-semibold">+ Ajouter un produit</button>
+      </div>
+      <div id="order-lines-container" class="space-y-3">
+        <div class="order-line-row grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <select name="product_id[]" required class="rounded border-outline-variant sm:col-span-2">
+            <option value="">Choisir un produit</option>
+            {% for product in products %}
+              <option value="{{ product.id }}" data-stock="{{ product.stock }}" data-price="{{ product.sell_price }}">{{ product.name }} — Stock : {{ product.stock }} {{ product.unit }}</option>
+            {% endfor %}
+          </select>
+          <input type="number" name="quantity[]" min="1" value="1" required aria-label="Quantité" class="rounded border-outline-variant">
+        </div>
+      </div>
+      <div class="mt-5">
+        <span class="block text-sm font-semibold mb-2">Statut du paiement</span>
+        <label class="mr-5"><input type="radio" name="payment_status" value="Payée" checked> Payée</label>
+        <label><input type="radio" name="payment_status" value="En avoir"> En avoir</label>
+      </div>
+      <div class="flex justify-end gap-3 mt-7 pt-4 border-t border-outline-variant">
+        <button id="cancel-order-modal" type="button" class="px-4 py-2 rounded border border-outline-variant">Annuler</button>
+        <button type="submit" disabled class="px-4 py-2 rounded bg-primary text-white opacity-50 cursor-not-allowed" title="À activer après raccordement de la vue Django">Enregistrer la commande</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  const modal = document.getElementById('order-modal');
+  const openButton = document.getElementById('btn-new-order');
+  const closeButtons = [document.getElementById('close-order-modal'), document.getElementById('cancel-order-modal')];
+  function openModal() { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+  function closeModal() { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+  openButton.addEventListener('click', openModal);
+  closeButtons.forEach(button => button.addEventListener('click', closeModal));
+
+  const search = document.getElementById('order-search');
+  const payment = document.getElementById('filter-payment');
+  const delivery = document.getElementById('filter-delivery');
+  function filterRows() {
+    const query = search.value.trim().toLowerCase();
+    document.querySelectorAll('.order-row').forEach(row => {
+      const matchesSearch = row.dataset.search.toLowerCase().includes(query);
+      const matchesPayment = payment.value === 'all' || row.dataset.payment === payment.value;
+      const matchesDelivery = delivery.value === 'all' || row.dataset.delivery === delivery.value;
+      row.hidden = !(matchesSearch && matchesPayment && matchesDelivery);
+    });
+  }
+  search.addEventListener('input', filterRows);
+  payment.addEventListener('change', filterRows);
+  delivery.addEventListener('change', filterRows);
+
+  document.getElementById('btn-add-line').addEventListener('click', function () {
+    const firstRow = document.querySelector('.order-line-row');
+    const row = firstRow.cloneNode(true);
+    row.querySelector('select').value = '';
+    row.querySelector('input').value = '1';
+    document.getElementById('order-lines-container').appendChild(row);
+  });
+})();
+</script>
+</body>
+</html>

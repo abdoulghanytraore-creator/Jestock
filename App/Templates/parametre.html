@@ -119,10 +119,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </div>
 
-          <a href="../connexion/Connexion.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm border border-outline-variant bg-surface text-danger px-gutter-md py-gutter-sm min-h-[40px] rounded font-label text-label-lg transition-colors duration-state-change hover:bg-danger-container hover:border-danger">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
-            <span data-design-text-token="label-lg">Déconnexion</span>
-          </a>
+           <!-- Bouton de déconnexion -->
+          <form method="POST" action="{% url 'Deconn' %}">
+            {% csrf_token %}
+            <button type="submit"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-outline-variant bg-surface text-danger font-label text-label-md font-medium hover:bg-danger-container hover:border-danger transition-all duration-200 whitespace-nowrap">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+              <span>Déconnexion</span>
+            </button>
+          </form>
         </div>
       </div>
 

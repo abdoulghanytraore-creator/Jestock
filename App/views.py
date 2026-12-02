@@ -12,7 +12,7 @@ from django.contrib.auth import logout
 from django.contrib import messages
 from django.views.decorators.cache import never_cache
 # Create your views here.
-@login_required
+@login_required(login_url='Conn')
 @never_cache
 def Page(request):
     #commerce = Commerce.objects.get(proprietaire=request.user)
@@ -102,28 +102,41 @@ def Ins(request):
 from django.views.decorators.http import require_POST
 from django.views.decorators.cache import never_cache
 
-@require_POST
-@never_cache
+
 def Deconn(request):
     logout(request)
-    messages.success(request, "Vous avez été déconnecté avec succès.")
     return redirect('Conn')
 
-
+@login_required(login_url='Conn')
 def produit(request):
     return render (request , 'gestion.html')
 
+
+
+@login_required(login_url='Conn')
 def caisse(request):
     return render (request, 'caisse.html')
 
+
+
+@login_required(login_url='Conn')
 def commande(request):
     return render (request, 'commande.html')
 
+
+
+@login_required(login_url='Conn')
 def historique(request):
     return render (request, 'historique.html')
 
+
+
+@login_required(login_url='Conn')
 def parametre(request):
     return render (request, 'parametre.html')
 
+
+
+@login_required(login_url='Conn')
 def fournisseur(request):
     return render (request, 'fournisseur.html')
