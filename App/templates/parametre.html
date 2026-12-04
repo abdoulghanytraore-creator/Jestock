@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block titre %}Paramètres{% endblock %}
+{% block largeur %}max-w-4xl{% endblock %}
+
+{% block contenu %}
+<section class="flex flex-col gap-gutter-xs">
+  <h1 class="font-headline text-headline-lg text-on-surface">Paramètres</h1>
+  <p class="font-body text-body-md text-on-surface-variant">Configurez les informations de votre boutique et vos préférences de gestion.</p>
+</section>
+
+<form method="POST" class="flex flex-col gap-gutter-lg">
+  {% csrf_token %}
+  <section class="carte flex flex-col gap-gutter-md">
+    <div class="flex items-center gap-gutter-md pb-gutter-md border-b border-outline-variant">
+      <div class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-title-md shrink-0">{{ initiales }}</div>
+      <div>
+        <h2 class="font-headline text-headline-md text-on-surface">Informations de la boutique</h2>
+        <p class="font-body text-body-md text-on-surface-variant">Compte : {{ request.user.username }}</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+      <label class="etiquette"><span>Nom de la boutique</span>
+        <input type="text" name="nom" required maxlength="150" value="{{ form.nom.value|default_if_none:'' }}" class="champ">
+      </label>
+      <label class="etiquette"><span>Téléphone</span>
+        <input type="tel" name="telephone" maxlength="40" value="{{ form.telephone.value|default_if_none:'' }}" class="champ">
+      </label>
+      <label class="etiquette sm:col-span-2"><span>Adresse</span>
+        <input type="text" name="adresse" maxlength="200" value="{{ form.adresse.value|default_if_none:'' }}" class="champ">
+      </label>
+    </div>
+  </section>
+
+  <section class="carte flex flex-col gap-gutter-md">
+    <h2 class="font-headline text-headline-md text-on-surface">Préférences de gestion</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+      <label class="etiquette"><span>Seuil d'alerte par défaut</span>
+        <input type="number" name="seuil_alerte_defaut" min="1" required value="{{ form.seuil_alerte_defaut.value|unlocalize }}" class="champ tabular-nums">
+      </label>
+      <label class="etiquette"><span>Devise affichée</span>
+        <select name="devise" class="champ">
+          {% for valeur, libelle in form.fields.devise.choices %}<option value="{{ valeur }}"{% if form.devise.value == valeur %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+        </select>
+        <span class="font-body text-body-md text-on-surface-variant">Change l'affichage uniquement, sans conversion des montants.</span>
+      </label>
+      <label class="etiquette"><span>Fond de caisse initial</span>
+        <input type="number" name="fond_de_caisse" min="0" step="any" required value="{{ form.fond_de_caisse.value|unlocalize }}" class="champ tabular-nums">
+        <span class="font-body text-body-md text-on-surface-variant">Argent déjà en caisse quand vous avez commencé à utiliser JeStock.</span>
+      </label>
+    </div>
+    <label class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant cursor-pointer">
+      <span>
+        <span class="block font-label text-label-lg text-on-surface">Alertes de stock faible</span>
+        <span class="block font-body text-body-md text-on-surface-variant">Mettre en avant les produits sous le seuil minimal sur l'accueil.</span>
+      </span>
+      <input type="checkbox" name="alertes_stock"{% if form.alertes_stock.value %} checked{% endif %} class="w-5 h-5 rounded-sm border-outline-variant text-primary focus:ring-primary">
+    </label>
+  </section>
+
+  <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+    <a href="{% url 'mot_de_passe' %}" class="btn-secondaire">Changer le mot de passe</a>
+    <button type="submit" class="btn-principal">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>Enregistrer les modifications
+    </button>
+  </div>
+</form>
+{% endblock %}

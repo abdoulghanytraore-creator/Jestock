@@ -1,0 +1,44 @@
+{% load l10n %}
+<div id="modal-add-product" role="dialog" aria-modal="true" class="jestock-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+  <div class="bg-surface border border-outline-variant rounded-md shadow-xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+    {% include "partials/modale_debut.html" with icone="add_box" titre_modale="Ajouter un produit" %}
+    <form method="POST" action="{% url 'produit_ajouter' %}" class="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <div data-modal-error class="modale-erreur hidden"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+        <label class="etiquette sm:col-span-2"><span>Nom du produit *</span>
+          <input name="nom" type="text" required maxlength="150" placeholder="Ex. Gnomi de riz sucré (sachet 10)" class="champ">
+        </label>
+        <label class="etiquette"><span>Catégorie *</span>
+          <select name="categorie" required class="champ">
+            {% for categorie in categories %}<option value="{{ categorie }}">{{ categorie }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="etiquette"><span>Unité</span>
+          <input name="unite" type="text" maxlength="30" value="unité" list="unites" class="champ">
+          <datalist id="unites"><option value="unité"></option><option value="sac"></option><option value="carton"></option><option value="bouteille"></option><option value="kg"></option><option value="paire"></option></datalist>
+        </label>
+        <label class="etiquette"><span>Prix d'achat ({{ devise }}) *</span>
+          <input name="prix_achat" type="number" min="0" step="any" required placeholder="1000" class="champ tabular-nums">
+        </label>
+        <label class="etiquette"><span>Prix de vente ({{ devise }}) *</span>
+          <input name="prix_vente" type="number" min="1" step="any" required placeholder="1500" class="champ tabular-nums">
+        </label>
+        <label class="etiquette"><span>Quantité initiale *</span>
+          <input name="quantite" type="number" min="0" required placeholder="20" class="champ tabular-nums">
+        </label>
+        <label class="etiquette"><span>Seuil d'alerte *</span>
+          <input name="seuil_alerte" type="number" min="0" required value="{{ commerce.seuil_alerte_defaut|unlocalize }}" class="champ tabular-nums">
+        </label>
+        <label class="etiquette sm:col-span-2"><span>Fournisseur (facultatif)</span>
+          <input name="fournisseur_nom" type="text" maxlength="150" list="noms-fournisseurs-produit" class="champ">
+          <datalist id="noms-fournisseurs-produit">{% for f in liste_fournisseurs %}<option value="{{ f.nom }}"></option>{% endfor %}</datalist>
+        </label>
+      </div>
+      <p class="font-body text-body-md text-on-surface-variant">Le code article est attribué automatiquement.</p>
+      {% include "partials/modale_fin.html" with valider="Enregistrer le produit" %}
+    </form>
+  </div>
+</div>

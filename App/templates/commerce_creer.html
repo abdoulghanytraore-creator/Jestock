@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titre %}Créer votre commerce{% endblock %}
+{% block largeur %}max-w-2xl{% endblock %}
+
+{% block contenu %}
+<h1 class="font-headline text-headline-lg text-on-surface">Créer votre commerce</h1>
+<p class="font-body text-body-md text-on-surface-variant">Ce compte n'est rattaché à aucun commerce. Renseignez-le pour accéder à JeStock.</p>
+<form method="POST" class="carte flex flex-col gap-gutter-md">
+  {% csrf_token %}
+  {% for champ in form %}
+  <label class="etiquette"><span>{{ champ.label }}</span>{{ champ }}
+    {% for erreur in champ.errors %}<span class="font-body text-body-md text-danger">{{ erreur }}</span>{% endfor %}
+  </label>
+  {% endfor %}
+  <div class="flex justify-end"><button type="submit" class="btn-principal">Créer le commerce</button></div>
+</form>
+{% endblock %}

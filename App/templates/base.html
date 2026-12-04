@@ -1,0 +1,62 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block titre %}JeStock{% endblock %} — JeStock</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Oswald:wght@500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link href="{% static 'App/css/app.css' %}" rel="stylesheet">
+  <link rel="icon" href="{% static 'App/img/logo.png' %}">
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+{% block corps %}
+<div class="min-h-screen flex flex-col bg-background">
+  <header class="bg-surface text-on-surface border-b border-outline-variant">
+    <div class="max-w-7xl w-full mx-auto px-gutter-md lg:px-gutter-xl py-gutter-sm flex items-center justify-between gap-gutter-md">
+      <div class="h-14 w-36 sm:w-56 flex items-center justify-start overflow-hidden min-w-0">
+        <img src="{% static 'App/img/logo.png' %}" alt="Logo JeStock" class="w-52 h-52 sm:w-80 sm:h-80 max-w-none object-contain -ml-6 sm:-ml-8">
+      </div>
+      <div class="flex items-center gap-gutter-md shrink-0">
+        {% if commerce %}
+        <a href="{% url 'parametre' %}" title="{{ commerce.nom }}" class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-title-md shrink-0">{{ initiales }}</a>
+        {% endif %}
+        <form method="POST" action="{% url 'Deconn' %}">
+          {% csrf_token %}
+          <button type="submit" aria-label="Déconnexion" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-outline-variant bg-surface text-danger font-label text-label-md hover:bg-danger-container hover:border-danger transition-all duration-200 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+            <span class="hidden sm:inline">Déconnexion</span>
+          </button>
+        </form>
+      </div>
+    </div>
+    {% if commerce %}
+    <nav aria-label="Menu principal" class="bg-[#20344B] text-white border-t border-outline-variant">
+      <div class="max-w-7xl w-full mx-auto px-gutter-md lg:px-gutter-xl py-gutter-sm">
+        <ul class="flex flex-wrap items-center justify-center gap-gutter-xs lg:gap-gutter-sm">
+          {% with page=request.resolver_match.url_name %}
+          {% include "partials/lien_menu.html" with cible="page" actif=page icone="home" libelle="Accueil" %}
+          {% include "partials/lien_menu.html" with cible="produit" actif=page icone="inventory_2" libelle="Gestion du stock" badge=nb_stock_faible %}
+          {% include "partials/lien_menu.html" with cible="commande" actif=page icone="shopping_cart" libelle="Commandes" %}
+          {% include "partials/lien_menu.html" with cible="caisse" actif=page icone="account_balance_wallet" libelle="Caisse et dépenses" %}
+          {% include "partials/lien_menu.html" with cible="fournisseur" actif=page icone="local_shipping" libelle="Fournisseurs" %}
+          {% include "partials/lien_menu.html" with cible="historique" actif=page icone="receipt_long" libelle="Historique et rapports" %}
+          {% include "partials/lien_menu.html" with cible="parametre" actif=page icone="settings" libelle="Paramètres" %}
+          {% endwith %}
+        </ul>
+      </div>
+    </nav>
+    {% endif %}
+  </header>
+
+  <main class="flex-1 p-gutter-md lg:p-gutter-xl flex flex-col gap-gutter-lg w-full mx-auto {% block largeur %}max-w-7xl{% endblock %}">
+    {% include "partials/messages.html" %}
+    {% block contenu %}{% endblock %}
+  </main>
+</div>
+{% block modales %}{% endblock %}
+{% if etat_formulaire %}{{ etat_formulaire|json_script:"etat-formulaire" }}{% endif %}
+{% endblock %}
+<script src="{% static 'App/js/app.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block titre %}Fournisseurs{% endblock %}
+
+{% block contenu %}
+<section class="flex flex-wrap items-center justify-between gap-gutter-md">
+  <div class="flex flex-col gap-gutter-xs">
+    <h1 class="font-headline text-headline-lg text-on-surface">Fournisseurs</h1>
+    <p class="font-body text-body-md text-on-surface-variant">Répertoire de vos partenaires et suivi des approvisionnements.</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-gutter-sm">
+    <button type="button" data-open-modal="modal-add-supplier" class="btn-secondaire">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>Ajouter un fournisseur
+    </button>
+    <button type="button" data-open-modal="modal-restock" class="btn-principal">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>Approvisionner le stock
+    </button>
+  </div>
+</section>
+
+<div data-filtrable class="flex flex-col gap-gutter-lg">
+  <section class="bg-surface border border-outline-variant rounded-md p-gutter-md">
+    <input type="search" data-filtre="texte" placeholder="Rechercher un fournisseur par nom, ville ou téléphone..." aria-label="Rechercher" class="champ">
+  </section>
+
+  <section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="tableau">
+        <thead><tr>
+          <th>Fournisseur</th><th>Téléphone</th><th>Ville</th><th>Produits fournis</th><th>Dernière livraison</th><th class="text-right">Actions</th>
+        </tr></thead>
+        <tbody>
+          {% for f in fournisseurs %}
+          <tr data-ligne data-texte="{{ f.nom }} {{ f.telephone }} {{ f.ville }}">
+            <td class="font-label text-label-lg">{{ f.nom }}</td>
+            <td class="font-mono text-mono-sm text-on-surface-variant">{{ f.telephone|default:"—" }}</td>
+            <td class="text-on-surface-variant">{{ f.ville|default:"—" }}</td>
+            <td>{% for p in f.produits.all %}{{ p.nom }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
+            <td class="text-on-surface-variant tabular-nums">{{ f.derniere_livraison|date:"d/m/Y"|default:"Aucune livraison" }}</td>
+            <td class="text-right whitespace-nowrap">
+              <button type="button" data-open-modal="modal-restock" data-fournisseur="{{ f.nom }}" class="lien-action">Approvisionner</button>
+              <a href="{% url 'fournisseur_modifier' f.pk %}" class="lien-action ml-3">Modifier</a>
+              <form method="POST" action="{% url 'fournisseur_supprimer' f.pk %}" class="inline" data-confirm="Supprimer le fournisseur « {{ f.nom }} » ?">{% csrf_token %}<button type="submit" class="lien-action text-danger ml-3">Supprimer</button></form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="py-8 text-center text-on-surface-variant">Aucun fournisseur enregistré pour le moment.</td></tr>
+          {% endfor %}
+          <tr data-aucun-resultat class="hidden"><td colspan="6" class="py-8 text-center text-on-surface-variant">Aucun fournisseur ne correspond à la recherche.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block modales %}
+{% include "partials/modale_appro.html" %}
+<div id="modal-add-supplier" role="dialog" aria-modal="true" class="jestock-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+  <div class="bg-surface border border-outline-variant rounded-md shadow-xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
+    {% include "partials/modale_debut.html" with icone="person_add" titre_modale="Ajouter un fournisseur" %}
+    <form method="POST" action="{% url 'fournisseur_ajouter' %}" class="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <div data-modal-error class="modale-erreur hidden"></div>
+      <label class="etiquette"><span>Nom *</span><input name="nom" type="text" required maxlength="150" class="champ"></label>
+      <label class="etiquette"><span>Téléphone</span><input name="telephone" type="tel" maxlength="40" class="champ"></label>
+      <label class="etiquette"><span>Ville</span><input name="ville" type="text" maxlength="100" class="champ"></label>
+      {% include "partials/modale_fin.html" with valider="Enregistrer le fournisseur" %}
+    </form>
+  </div>
+</div>
+{% endblock %}

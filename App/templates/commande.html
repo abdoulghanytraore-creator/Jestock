@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load jestock %}
+{% block titre %}Gestion des commandes{% endblock %}
+
+{% block contenu %}
+<section class="flex flex-wrap items-center justify-between gap-gutter-md">
+  <div class="flex flex-col gap-gutter-xs">
+    <h1 class="font-headline text-headline-lg text-on-surface">Gestion des commandes</h1>
+    <p class="font-body text-body-md text-on-surface-variant">Consultez, enregistrez et suivez les commandes de vos clients.</p>
+  </div>
+  <button type="button" data-open-modal="modal-new-order" class="btn-principal">
+    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>Nouvelle commande
+  </button>
+</section>
+
+<section aria-label="Indicateurs de suivi des commandes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+  <article class="carte"><p class="font-body text-body-md text-on-surface-variant">Total des commandes</p><p class="font-headline text-display-md tabular-nums">{{ total_commandes }}</p></article>
+  <article class="carte"><p class="font-body text-body-md text-on-surface-variant">Commandes payées</p><p class="font-headline text-display-md text-success tabular-nums">{{ nb_payees }}</p></article>
+  <article class="carte"><p class="font-body text-body-md text-on-surface-variant">Commandes en avoir</p><p class="font-headline text-display-md text-warning tabular-nums">{{ nb_avoirs }}</p></article>
+  <article class="carte"><p class="font-body text-body-md text-on-surface-variant">Non livrées</p><p class="font-headline text-display-md text-danger tabular-nums">{{ nb_non_livrees }}</p></article>
+</section>
+
+<div data-filtrable class="flex flex-col gap-gutter-lg">
+  <section class="bg-surface border border-outline-variant rounded-md p-gutter-md grid grid-cols-1 md:grid-cols-12 gap-gutter-md">
+    <input type="search" data-filtre="texte" placeholder="Rechercher par numéro, client ou produit..." aria-label="Rechercher" class="champ md:col-span-6">
+    <select data-filtre="paiement" aria-label="Filtrer par statut de paiement" class="champ md:col-span-3">
+      <option value="all">Tous les paiements</option><option value="payee">Payée</option><option value="avoir">En avoir</option>
+    </select>
+    <select data-filtre="livraison" aria-label="Filtrer par statut de livraison" class="champ md:col-span-3">
+      <option value="all">Toutes les livraisons</option><option value="livree">Livrée</option><option value="non-livree">Non livrée</option>
+    </select>
+  </section>
+
+  <section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="tableau">
+        <thead><tr>
+          <th>N° commande</th><th>Client</th><th>Date</th><th>Montant total</th><th>Paiement</th><th>Livraison</th><th class="text-right">Actions</th>
+        </tr></thead>
+        <tbody>
+          {% for c in commandes %}
+          <tr data-ligne class="{% if c.annulee %}opacity-60{% endif %}"
+              data-paiement="{% if not c.annulee %}{{ c.statut_paiement }}{% endif %}"
+              data-livraison="{% if not c.annulee %}{% if c.livree %}livree{% else %}non-livree{% endif %}{% endif %}"
+              data-texte="{{ c.reference }} {{ c.nom_client }}{% for l in c.lignes.all %} {{ l.nom_produit }}{% endfor %}">
+            <td class="font-mono text-mono-sm">{{ c.reference }}</td>
+            <td class="font-label text-label-lg">{{ c.nom_client }}
+              <span class="block font-body text-body-md text-on-surface-variant">{% for l in c.lignes.all %}{{ l.quantite }} × {{ l.nom_produit }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+            </td>
+            <td class="tabular-nums">{{ c.date_commande|date:"d/m/Y" }}</td>
+            <td class="font-label text-label-lg tabular-nums whitespace-nowrap">{{ c.total|montant:devise }}</td>
+            {% if c.annulee %}
+            <td colspan="2"><span class="badge bg-secondary-container text-on-surface-variant">Annulée</span></td>
+            <td></td>
+            {% else %}
+            <td>
+              {% if c.statut_paiement == "payee" %}<span class="badge bg-success-container text-on-success-container">Payée</span>
+              {% else %}<span class="badge bg-warning-container text-on-warning-container">En avoir</span>{% endif %}
+            </td>
+            <td>
+              {% if c.livree %}<span class="badge bg-success-container text-on-success-container">Livrée</span><span class="block font-body text-body-md text-on-surface-variant">{{ c.date_livraison|date:"d/m/Y" }}</span>
+              {% else %}<span class="badge bg-danger-container text-on-danger-container">Non livrée</span>{% endif %}
+            </td>
+            <td class="text-right whitespace-nowrap">
+              {% if c.statut_paiement == "avoir" %}
+              <form method="POST" action="{% url 'commande_payer' c.pk %}" class="inline">{% csrf_token %}<button type="submit" class="lien-action ml-3">Encaisser</button></form>
+              {% endif %}
+              {% if not c.livree %}
+              <form method="POST" action="{% url 'commande_livrer' c.pk %}" class="inline">{% csrf_token %}<button type="submit" class="lien-action ml-3">Livrer</button></form>
+              {% endif %}
+              <form method="POST" action="{% url 'commande_annuler' c.pk %}" class="inline" data-confirm="Annuler la commande {{ c.reference }} et remettre les articles en stock ?">{% csrf_token %}<button type="submit" class="lien-action text-danger ml-3">Annuler</button></form>
+            </td>
+            {% endif %}
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="py-10 text-center text-on-surface-variant">Aucune commande enregistrée pour le moment.</td></tr>
+          {% endfor %}
+          <tr data-aucun-resultat class="hidden"><td colspan="7" class="py-8 text-center text-on-surface-variant">Aucune commande ne correspond à la recherche.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block modales %}
+{% include "partials/modale_commande.html" %}
+{% endblock %}

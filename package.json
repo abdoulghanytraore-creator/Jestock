@@ -1,0 +1,13 @@
+{
+  "name": "jestock",
+  "private": true,
+  "scripts": {
+    "css": "tailwindcss -i assets/app.css -o App/static/App/css/app.css --minify",
+    "css:watch": "tailwindcss -i assets/app.css -o App/static/App/css/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/container-queries": "^0.1.1",
+    "@tailwindcss/forms": "^0.5.11",
+    "tailwindcss": "^3.4.19"
+  }
+}

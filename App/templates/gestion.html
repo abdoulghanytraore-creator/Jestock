@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load jestock l10n %}
+{% block titre %}Gestion du stock{% endblock %}
+
+{% block contenu %}
+<section class="flex flex-wrap items-center justify-between gap-gutter-md">
+  <div class="flex flex-col gap-gutter-xs">
+    <h1 class="font-headline text-headline-lg text-on-surface">Gestion du stock</h1>
+    <p class="font-body text-body-md text-on-surface-variant">{{ produits|length }} produit(s) enregistré(s) · {{ nb_stock_faible }} sous le seuil d'alerte</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-gutter-sm">
+    <button type="button" data-open-modal="modal-restock" class="btn-secondaire">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>Approvisionner
+    </button>
+    <button type="button" data-open-modal="modal-add-product" class="btn-principal">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_box</span>Ajouter un produit
+    </button>
+  </div>
+</section>
+
+<div data-filtrable class="flex flex-col gap-gutter-lg">
+  <section class="bg-surface border border-outline-variant rounded-md p-gutter-md grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center">
+    <input type="search" data-filtre="texte" placeholder="Rechercher un produit ou un code..." aria-label="Rechercher" class="champ md:col-span-6">
+    <select data-filtre="categorie" aria-label="Filtrer par catégorie" class="champ md:col-span-3">
+      <option value="all">Toutes les catégories</option>
+      {% for categorie in categories %}<option value="{{ categorie }}">{{ categorie }}</option>{% endfor %}
+    </select>
+    <select data-filtre="statut" aria-label="Filtrer par statut" class="champ md:col-span-3">
+      <option value="all">Tous les statuts</option>
+      <option value="Critique">Critique</option>
+      <option value="Stock faible">Stock faible</option>
+      <option value="En stock">En stock</option>
+    </select>
+  </section>
+
+  <section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="tableau">
+        <thead><tr>
+          <th>Code</th><th>Produit</th><th>Catégorie</th><th>Stock actuel</th><th>Seuil</th><th>Prix de vente</th><th>Statut</th><th class="text-right">Actions</th>
+        </tr></thead>
+        <tbody>
+          {% for p in produits %}
+          <tr data-ligne data-categorie="{{ p.categorie }}" data-statut="{{ p.statut }}" data-texte="{{ p.code }} {{ p.nom }} {{ p.fournisseur.nom|default:'' }}">
+            <td class="font-mono text-mono-sm text-on-surface-variant">{{ p.code }}</td>
+            <td class="font-label text-label-lg">{{ p.nom }}{% if p.fournisseur %}<span class="block font-body text-body-md text-on-surface-variant">{{ p.fournisseur.nom }}</span>{% endif %}</td>
+            <td class="text-on-surface-variant">{{ p.categorie }}</td>
+            <td class="font-label text-label-lg tabular-nums">{{ p.quantite }} {{ p.unite }}</td>
+            <td class="text-on-surface-variant tabular-nums">{{ p.seuil_alerte }}</td>
+            <td class="font-label text-label-lg tabular-nums whitespace-nowrap">{{ p.prix_vente|montant:devise }}</td>
+            <td>{% include "partials/badge_stock.html" with statut=p.statut %}</td>
+            <td class="text-right whitespace-nowrap">
+              <button type="button" data-open-modal="modal-restock" data-produit="{{ p.pk|unlocalize }}" class="lien-action">Réapprovisionner</button>
+              <a href="{% url 'produit_modifier' p.pk %}" class="lien-action ml-3">Modifier</a>
+              <form method="POST" action="{% url 'produit_supprimer' p.pk %}" class="inline" data-confirm="Supprimer le produit « {{ p.nom }} » ?">
+                {% csrf_token %}<button type="submit" class="lien-action text-danger ml-3">Supprimer</button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8" class="py-8 text-center text-on-surface-variant">Aucun produit enregistré pour le moment.</td></tr>
+          {% endfor %}
+          <tr data-aucun-resultat class="hidden"><td colspan="8" class="py-8 text-center text-on-surface-variant">Aucun produit ne correspond à la recherche.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block modales %}
+{% include "partials/modale_produit.html" %}
+{% include "partials/modale_appro.html" %}
+{% endblock %}

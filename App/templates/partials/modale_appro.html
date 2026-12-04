@@ -1,0 +1,52 @@
+{% load l10n %}
+<div id="modal-restock" role="dialog" aria-modal="true" data-devise="{{ devise }}" class="jestock-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+  <div class="bg-surface border border-outline-variant rounded-md shadow-xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+    {% include "partials/modale_debut.html" with icone="local_shipping" titre_modale="Approvisionner le stock" %}
+    <form method="POST" action="{% url 'produit_approvisionner' %}" class="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <div data-modal-error class="modale-erreur hidden"></div>
+
+      <label class="etiquette"><span>Produit existant *</span>
+        <select name="produit" required class="champ" data-appro="produit">
+          <option value="">Choisir un produit</option>
+          {% for p in liste_produits %}
+          <option value="{{ p.pk|unlocalize }}" data-stock="{{ p.quantite|unlocalize }}" data-unit="{{ p.unite }}" data-buy-price="{{ p.prix_achat|unlocalize }}">{{ p.nom }} (stock : {{ p.quantite }} {{ p.unite }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      {% if not liste_produits %}<p class="font-body text-body-md text-warning">Ajoutez d'abord un produit dans la gestion du stock.</p>{% endif %}
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+        <label class="etiquette"><span>Quantité à ajouter *</span>
+          <input name="quantite" type="number" min="1" value="10" required class="champ tabular-nums" data-appro="quantite">
+        </label>
+        <label class="etiquette"><span>Prix d'achat unitaire ({{ devise }}) *</span>
+          <input name="prix_achat" type="number" min="0" step="any" value="0" required class="champ tabular-nums" data-appro="prix">
+        </label>
+        <label class="etiquette"><span>Nom du fournisseur *</span>
+          <input name="fournisseur_nom" type="text" required maxlength="150" list="noms-fournisseurs-appro" class="champ">
+          <datalist id="noms-fournisseurs-appro">{% for f in liste_fournisseurs %}<option value="{{ f.nom }}"></option>{% endfor %}</datalist>
+        </label>
+        <label class="etiquette"><span>Date de l'approvisionnement</span>
+          <input name="date" type="date" required value="{{ aujourdhui }}" max="{{ aujourdhui }}" class="champ">
+        </label>
+      </div>
+
+      <label class="etiquette"><span>Observation (facultative)</span>
+        <textarea name="observation" rows="2" maxlength="1000" class="champ"></textarea>
+      </label>
+      <label class="inline-flex items-center gap-2 font-body text-body-md text-on-surface">
+        <input type="checkbox" name="paye_en_caisse" checked class="rounded-sm border-outline-variant text-primary focus:ring-primary">
+        <span>Réglé avec l'argent de la caisse (déduit du solde)</span>
+      </label>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm bg-surface-container border border-outline-variant rounded-md p-gutter-md">
+        <div class="flex flex-col"><span class="font-label text-label-md text-on-surface-variant">Stock actuel</span><span data-appro="actuel" class="font-headline text-headline-sm text-on-surface tabular-nums">—</span></div>
+        <div class="flex flex-col"><span class="font-label text-label-md text-on-surface-variant">Nouveau stock</span><span data-appro="nouveau" class="font-headline text-headline-sm text-success tabular-nums">—</span></div>
+        <div class="flex flex-col"><span class="font-label text-label-md text-on-surface-variant">Montant total</span><span data-appro="total" class="font-headline text-headline-sm text-primary tabular-nums">—</span></div>
+      </div>
+      {% include "partials/modale_fin.html" with valider="Confirmer l'approvisionnement" %}
+    </form>
+  </div>
+</div>

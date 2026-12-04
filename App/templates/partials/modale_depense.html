@@ -1,0 +1,36 @@
+<div id="modal-new-expense" role="dialog" aria-modal="true" class="jestock-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+  <div class="bg-surface border border-outline-variant rounded-md shadow-xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+    {% include "partials/modale_debut.html" with icone="receipt" titre_modale="Nouvelle dépense" %}
+    <form method="POST" action="{% url 'depense_ajouter' %}" class="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <div data-modal-error class="modale-erreur hidden"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+        <label class="etiquette sm:col-span-2"><span>Libellé de la dépense *</span>
+          <input name="libelle" type="text" required maxlength="200" placeholder="Ex. Transport des sacs de riz" class="champ">
+        </label>
+        <label class="etiquette"><span>Catégorie de dépense *</span>
+          <select name="categorie" required class="champ">
+            {% for c in categories_depense %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="etiquette"><span>Montant en {{ devise }} *</span>
+          <input name="montant" type="number" min="1" step="any" required placeholder="5000" class="champ tabular-nums">
+        </label>
+        <label class="etiquette"><span>Date de la dépense</span>
+          <input name="date" type="date" required value="{{ aujourdhui }}" max="{{ aujourdhui }}" class="champ">
+        </label>
+        <label class="etiquette"><span>Mode de paiement</span>
+          <select name="mode_paiement" required class="champ">
+            {% for m in modes_paiement %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+      <label class="etiquette"><span>Observation (facultative)</span>
+        <textarea name="observation" rows="2" placeholder="Précisions complémentaires..." class="champ"></textarea>
+      </label>
+      {% include "partials/modale_fin.html" with valider="Enregistrer la dépense" %}
+    </form>
+  </div>
+</div>

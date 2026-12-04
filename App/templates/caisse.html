@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load jestock %}
+{% block titre %}Caisse et dépenses{% endblock %}
+
+{% block contenu %}
+<section class="flex flex-wrap items-center justify-between gap-gutter-md">
+  <div class="flex flex-col gap-gutter-xs">
+    <h1 class="font-headline text-headline-lg text-on-surface">Caisse et dépenses</h1>
+    <p class="font-body text-body-md text-on-surface-variant">Suivi de la trésorerie et des sorties d'argent du magasin.</p>
+  </div>
+  <button type="button" data-open-modal="modal-new-expense" class="btn-principal">
+    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt</span>Nouvelle dépense
+  </button>
+</section>
+
+<section aria-label="Résumé de caisse" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+  <article class="carte flex flex-col gap-gutter-xs">
+    <p class="font-body text-body-md text-on-surface-variant">Solde de la caisse</p>
+    <p class="font-headline text-display-md tabular-nums {% if solde < 0 %}text-danger{% else %}text-on-surface{% endif %}">{{ solde|montant:devise }}</p>
+    <p class="font-body text-body-md text-on-surface-variant">Fond initial + encaissements − sorties en espèces</p>
+  </article>
+  <article class="carte flex flex-col gap-gutter-xs">
+    <p class="font-body text-body-md text-on-surface-variant">Entrées enregistrées</p>
+    <p class="font-headline text-display-md text-success tabular-nums">+{{ total_entrees|montant:devise }}</p>
+    <p class="font-label text-label-md text-success">Commandes payées</p>
+  </article>
+  <article class="carte flex flex-col gap-gutter-xs">
+    <p class="font-body text-body-md text-on-surface-variant">Dépenses du jour</p>
+    <p class="font-headline text-display-md text-danger tabular-nums">-{{ bilan.depenses|montant:devise }}</p>
+    <p class="font-label text-label-md text-danger">{{ bilan.nombre_depenses }} sortie(s) enregistrée(s)</p>
+  </article>
+</section>
+
+<div data-filtrable class="flex flex-col gap-gutter-lg">
+  <section class="bg-surface border border-outline-variant rounded-md p-gutter-md grid grid-cols-1 md:grid-cols-12 gap-gutter-md">
+    <input type="search" data-filtre="texte" placeholder="Rechercher une dépense par libellé ou référence..." aria-label="Rechercher" class="champ md:col-span-8">
+    <select data-filtre="categorie" aria-label="Filtrer par catégorie" class="champ md:col-span-4">
+      <option value="all">Toutes les catégories</option>
+      {% for c in categories_depense %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+    </select>
+  </section>
+
+  <section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="tableau">
+        <thead><tr>
+          <th>Référence</th><th>Date</th><th>Libellé</th><th>Catégorie</th><th>Mode</th><th class="text-right">Montant</th><th class="text-right">Action</th>
+        </tr></thead>
+        <tbody>
+          {% for d in depenses %}
+          <tr data-ligne data-categorie="{{ d.categorie }}" data-texte="{{ d.reference }} {{ d.libelle }}">
+            <td class="font-mono text-mono-sm text-on-surface-variant">{{ d.reference }}</td>
+            <td class="text-on-surface-variant tabular-nums">{{ d.date|date:"d/m/Y" }}</td>
+            <td class="font-label text-label-lg">{{ d.libelle }}{% if d.observation %}<span class="block font-body text-body-md text-on-surface-variant">{{ d.observation }}</span>{% endif %}</td>
+            <td class="text-on-surface-variant">{{ d.categorie }}</td>
+            <td class="text-on-surface-variant">{{ d.mode_paiement }}</td>
+            <td class="font-label text-label-lg text-danger tabular-nums text-right whitespace-nowrap">-{{ d.montant|montant:devise }}</td>
+            <td class="text-right">
+              <form method="POST" action="{% url 'depense_supprimer' d.pk %}" data-confirm="Supprimer la dépense {{ d.reference }} ?">{% csrf_token %}<button type="submit" class="lien-action text-danger">Supprimer</button></form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="py-8 text-center text-on-surface-variant">Aucune dépense enregistrée pour le moment.</td></tr>
+          {% endfor %}
+          <tr data-aucun-resultat class="hidden"><td colspan="7" class="py-8 text-center text-on-surface-variant">Aucune dépense ne correspond à la recherche.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block modales %}
+{% include "partials/modale_depense.html" %}
+{% endblock %}

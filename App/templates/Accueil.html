@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% load jestock %}
+{% block titre %}Accueil{% endblock %}
+
+{% block contenu %}
+<section class="flex flex-col gap-gutter-xs">
+  <h1 class="font-headline text-headline-lg text-on-surface">Bonjour {{ request.user.first_name|default:request.user.username }}</h1>
+  <p class="font-body text-body-lg text-on-surface-variant">Voici la situation de votre magasin aujourd'hui.</p>
+</section>
+
+<section aria-label="Indicateurs du jour" class="flex flex-col gap-gutter-md" data-kpi>
+  <div data-kpi-page="1" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+    {% with valeur=total_produits|stringformat:"d"|add:" produit(s)" note=total_unites|stringformat:"d"|add:" unités en magasin" %}
+      {% include "partials/kpi.html" with titre="Produits en stock" icone="inventory_2" %}
+    {% endwith %}
+    {% with valeur=bilan.ventes|montant:devise note=bilan.nombre_ventes|stringformat:"d"|add:" vente(s) aujourd'hui" %}
+      {% include "partials/kpi.html" with titre="Ventes du jour" icone="point_of_sale" couleur="text-success" couleur_note="text-success" fond="bg-success-container text-on-success-container" %}
+    {% endwith %}
+    {% with valeur=solde|montant:devise %}
+      {% include "partials/kpi.html" with titre="Solde de la caisse" icone="account_balance_wallet" note="Argent disponible en caisse" %}
+    {% endwith %}
+  </div>
+  <div data-kpi-page="2" class="hidden grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+    {% with valeur=nb_stock_faible|stringformat:"d"|add:" produit(s)" %}
+      {% include "partials/kpi.html" with titre="Produits en stock faible" icone="warning" note="Sous le seuil d'alerte" couleur="text-warning" couleur_note="text-warning" fond="bg-warning-container text-on-warning-container" %}
+    {% endwith %}
+    {% with valeur=bilan.depenses|montant:devise note=bilan.nombre_depenses|stringformat:"d"|add:" dépense(s) aujourd'hui" %}
+      {% include "partials/kpi.html" with titre="Dépenses du jour" icone="payments" couleur="text-danger" couleur_note="text-danger" fond="bg-danger-container text-on-danger-container" %}
+    {% endwith %}
+    {% with valeur=bilan.benefice|montant:devise %}
+      {% include "partials/kpi.html" with titre="Bénéfice estimé" icone="savings" note="Ventes − Coût − Dépenses" fond="bg-primary-container text-on-primary-container" %}
+    {% endwith %}
+  </div>
+
+  <nav aria-label="Pagination des indicateurs" class="bg-surface border border-outline-variant rounded-md px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+    <p data-kpi-statut class="font-body text-body-md text-on-surface-variant tabular-nums">Indicateurs 1–3 sur 6 · Page 1 sur 2</p>
+    <div class="flex items-center gap-gutter-xs">
+      <button type="button" data-kpi-aller="1" aria-current="page" class="onglet onglet-actif w-10">1</button>
+      <button type="button" data-kpi-aller="2" class="onglet w-10">2</button>
+    </div>
+  </nav>
+</section>
+
+<section aria-labelledby="actions-titre" class="flex flex-col gap-gutter-md">
+  <h2 id="actions-titre" class="font-headline text-headline-sm text-on-surface">Actions rapides</h2>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+    <button type="button" data-open-modal="modal-add-product" class="action-rapide">
+      <span class="w-11 h-11 rounded bg-primary-container text-on-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">add_box</span></span>
+      <span>Ajouter un produit</span>
+    </button>
+    <button type="button" data-open-modal="modal-new-order" class="action-rapide">
+      <span class="w-11 h-11 rounded bg-primary text-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">shopping_bag</span></span>
+      <span>Nouvelle commande</span>
+    </button>
+    <button type="button" data-open-modal="modal-restock" class="action-rapide">
+      <span class="w-11 h-11 rounded bg-secondary text-on-secondary flex items-center justify-center"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">local_shipping</span></span>
+      <span>Approvisionner</span>
+    </button>
+    <button type="button" data-open-modal="modal-new-expense" class="action-rapide">
+      <span class="w-11 h-11 rounded bg-danger-container text-on-danger-container flex items-center justify-center"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">receipt</span></span>
+      <span>Nouvelle dépense</span>
+    </button>
+  </div>
+</section>
+
+<section class="grid grid-cols-1 {% if commerce.alertes_stock %}lg:grid-cols-2{% endif %} gap-gutter-lg items-stretch">
+  {% if commerce.alertes_stock %}
+  <article class="carte flex flex-col justify-between gap-gutter-md">
+    <div class="flex flex-col gap-gutter-md">
+      <header>
+        <h2 class="font-headline text-headline-sm text-on-surface">Produits à réapprovisionner</h2>
+        <p class="font-body text-body-md text-on-surface-variant">Articles sous le seuil d'alerte</p>
+      </header>
+      <ul class="divide-y divide-outline-variant">
+        {% for p in produits_faibles %}
+        <li class="py-gutter-sm flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-lg text-on-surface">{{ p.nom }}</span>
+            <span class="font-body text-body-md text-on-surface-variant tabular-nums">Dispo : {{ p.quantite }} {{ p.unite }} · Seuil : {{ p.seuil_alerte }}</span>
+          </div>
+          {% include "partials/badge_stock.html" with statut=p.statut %}
+        </li>
+        {% empty %}
+        <li class="py-gutter-md text-center font-body text-body-md text-on-surface-variant">Aucun produit à réapprovisionner pour le moment.</li>
+        {% endfor %}
+      </ul>
+    </div>
+    <footer class="pt-gutter-sm border-t border-outline-variant flex justify-end">
+      <a href="{% url 'produit' %}" class="btn-secondaire">Gérer le stock</a>
+    </footer>
+  </article>
+  {% endif %}
+
+  <article class="carte flex flex-col justify-between gap-gutter-md">
+    <div class="flex flex-col gap-gutter-md">
+      <header>
+        <h2 class="font-headline text-headline-sm text-on-surface">Activités récentes</h2>
+        <p class="font-body text-body-md text-on-surface-variant">Dernières opérations du magasin</p>
+      </header>
+      <ul class="divide-y divide-outline-variant">
+        {% for a in activites %}
+        <li class="py-gutter-sm flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-lg text-on-surface truncate">{{ a.description }}</span>
+            <span class="font-body text-body-md text-on-surface-variant tabular-nums">{{ a.date_affichee }} · {{ a.type }}</span>
+          </div>
+          <span class="font-label text-label-lg tabular-nums shrink-0 {% if a.ton == 'success' %}text-success{% elif a.ton == 'danger' %}text-danger{% else %}text-on-surface-variant{% endif %}">{{ a.impact }}</span>
+        </li>
+        {% empty %}
+        <li class="py-gutter-md text-center font-body text-body-md text-on-surface-variant">Aucune activité récente pour le moment.</li>
+        {% endfor %}
+      </ul>
+    </div>
+    <footer class="pt-gutter-sm border-t border-outline-variant flex justify-end">
+      <a href="{% url 'historique' %}" class="btn-secondaire">Voir l'historique</a>
+    </footer>
+  </article>
+</section>
+{% endblock %}
+
+{% block modales %}
+{% include "partials/modale_commande.html" %}
+{% include "partials/modale_produit.html" %}
+{% include "partials/modale_appro.html" %}
+{% include "partials/modale_depense.html" %}
+{% endblock %}

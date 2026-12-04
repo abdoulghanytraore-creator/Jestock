@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block largeur %}max-w-2xl{% endblock %}
+
+{% block contenu %}
+<h1 class="font-headline text-headline-lg text-on-surface">{{ titre }}</h1>
+<form method="POST" class="carte flex flex-col gap-gutter-md">
+  {% csrf_token %}
+  {% for nom, valeur in champs_caches.items %}<input type="hidden" name="{{ nom }}" value="{{ valeur }}">{% endfor %}
+  {% if form.non_field_errors %}<div class="modale-erreur">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% for champ in form %}
+  <label class="etiquette">
+    <span>{{ champ.label }}</span>
+    {{ champ }}
+    {% if champ.help_text %}<span class="font-body text-body-md text-on-surface-variant">{{ champ.help_text|safe }}</span>{% endif %}
+    {% for erreur in champ.errors %}<span class="font-body text-body-md text-danger">{{ erreur }}</span>{% endfor %}
+  </label>
+  {% endfor %}
+  <div class="flex justify-end gap-gutter-sm pt-gutter-md border-t border-outline-variant">
+    <a href="{{ retour }}" class="btn-secondaire">Annuler</a>
+    <button type="submit" class="btn-principal">Enregistrer</button>
+  </div>
+</form>
+{% endblock %}

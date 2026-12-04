@@ -1,0 +1,3 @@
+{% for message in messages %}
+<div role="status" class="p-3 rounded font-body text-body-md {% if message.level_tag == 'error' %}bg-danger-container text-on-danger-container{% else %}bg-success-container text-on-success-container{% endif %}">{{ message }}</div>
+{% endfor %}

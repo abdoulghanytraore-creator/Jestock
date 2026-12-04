@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Données locales et secrets
+db.sqlite3
+*.sqlite3
+.env
+
+# Fichiers générés
+staticfiles/
+node_modules/
+
+# Éditeurs / système
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

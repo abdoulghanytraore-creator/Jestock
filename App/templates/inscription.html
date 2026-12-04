@@ -1,0 +1,39 @@
+{% extends "base_acces.html" %}
+{% block titre %}Inscription{% endblock %}
+{% block entete %}Créer un compte{% endblock %}
+{% block sous_titre %}Configurez votre magasin en quelques instants.{% endblock %}
+
+{% block formulaire %}
+<form method="POST" action="{% url 'Ins' %}" class="flex flex-col gap-gutter-md">
+  {% csrf_token %}
+  <label class="etiquette"><span>Nom complet</span>
+    <input type="text" name="nom_complet" required maxlength="150" autocomplete="name" value="{{ form.nom_complet.value|default_if_none:'' }}" placeholder="Ex. Aminata Diallo" class="champ">
+  </label>
+  <label class="etiquette"><span>Nom du commerce</span>
+    <input type="text" name="nom_commerce" required maxlength="150" value="{{ form.nom_commerce.value|default_if_none:'' }}" placeholder="Ex. Supérette Le Bon Coin" class="champ">
+  </label>
+  <label class="etiquette"><span>Type de commerce</span>
+    <select name="type_commerce" required class="champ">
+      {% for valeur, libelle in types %}<option value="{{ valeur }}"{% if form.type_commerce.value == valeur %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="etiquette"><span>E-mail ou téléphone</span>
+    <input type="text" name="identifiant" required maxlength="150" autocomplete="username" value="{{ form.identifiant.value|default_if_none:'' }}" placeholder="aminata@sup-leboncoin.fr ou 0700000000" class="champ">
+  </label>
+  <label class="etiquette"><span>Mot de passe</span>
+    <span class="relative flex items-center">
+      <input id="mot-de-passe" name="password" type="password" minlength="8" required autocomplete="new-password" placeholder="8 caractères minimum" class="champ pr-10">
+      <button type="button" data-voir-mot-de-passe="mot-de-passe" aria-label="Afficher le mot de passe" class="absolute right-2.5 inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+      </button>
+    </span>
+    <span class="font-body text-body-md text-on-surface-variant">Évitez les mots de passe courants ou uniquement composés de chiffres.</span>
+  </label>
+  <button type="submit" class="btn-principal w-full py-3">Créer mon compte</button>
+</form>
+<div class="pt-gutter-md border-t border-outline-variant text-center">
+  <p class="font-body text-body-md text-on-surface-variant">Déjà un compte ?
+    <a href="{% url 'Conn' %}" class="font-label text-label-lg text-primary hover:underline ml-1">Se connecter</a>
+  </p>
+</div>
+{% endblock %}

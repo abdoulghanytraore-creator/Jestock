@@ -1,0 +1,35 @@
+{% extends "base_acces.html" %}
+{% block titre %}Connexion{% endblock %}
+{% block entete %}Connexion{% endblock %}
+{% block sous_titre %}Accédez à votre espace de gestion de stock.{% endblock %}
+
+{% block formulaire %}
+<form method="POST" action="{% url 'Conn' %}" class="flex flex-col gap-gutter-md">
+  {% csrf_token %}
+  <label class="etiquette"><span>E-mail ou téléphone</span>
+    <span class="relative flex items-center">
+      <span class="material-symbols-outlined text-[18px] text-outline absolute left-3 pointer-events-none" aria-hidden="true">person</span>
+      <input type="text" name="identifiant" required autocomplete="username" value="{{ identifiant }}" placeholder="aminata@sup-leboncoin.fr" class="champ pl-10">
+    </span>
+  </label>
+  <label class="etiquette"><span>Mot de passe</span>
+    <span class="relative flex items-center">
+      <span class="material-symbols-outlined text-[18px] text-outline absolute left-3 pointer-events-none" aria-hidden="true">lock</span>
+      <input id="mot-de-passe" name="password" type="password" required autocomplete="current-password" placeholder="••••••••" class="champ pl-10 pr-10">
+      <button type="button" data-voir-mot-de-passe="mot-de-passe" aria-label="Afficher le mot de passe" class="absolute right-2.5 inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+      </button>
+    </span>
+  </label>
+  <label class="inline-flex items-center gap-gutter-sm cursor-pointer font-body text-body-md text-on-surface">
+    <input type="checkbox" name="remember_me" class="rounded-sm border-outline-variant text-primary focus:ring-primary">
+    <span>Se souvenir de moi</span>
+  </label>
+  <button type="submit" class="btn-principal w-full py-3">Se connecter</button>
+</form>
+<div class="pt-gutter-md border-t border-outline-variant text-center">
+  <p class="font-body text-body-md text-on-surface-variant">Pas encore de compte ?
+    <a href="{% url 'Ins' %}" class="font-label text-label-lg text-primary hover:underline ml-1">Créer un compte</a>
+  </p>
+</div>
+{% endblock %}

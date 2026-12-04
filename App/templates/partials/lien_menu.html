@@ -1,0 +1,7 @@
+<li>
+  <a href="{% url cible %}"{% if actif == cible %} aria-current="page"{% endif %} class="inline-flex items-center gap-gutter-xs py-gutter-sm rounded transition-colors duration-state-change {% if actif == cible %}px-gutter-md bg-primary text-on-primary font-label text-label-lg{% else %}px-gutter-sm text-white hover:bg-white/10 font-body text-body-md{% endif %}">
+    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">{{ icone }}</span>
+    <span>{{ libelle }}</span>
+    {% if badge %}<span title="Produits sous le seuil d'alerte" class="inline-flex items-center justify-center min-w-5 h-5 px-gutter-xs rounded-full bg-surface text-primary font-label text-label-md tabular-nums">{{ badge }}</span>{% endif %}
+  </a>
+</li>

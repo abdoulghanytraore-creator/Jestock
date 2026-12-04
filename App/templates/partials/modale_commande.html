@@ -1,0 +1,59 @@
+{% load l10n %}
+<div id="modal-new-order" role="dialog" aria-modal="true" data-devise="{{ devise }}" class="jestock-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+  <div class="bg-surface border border-outline-variant rounded-md shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+    {% include "partials/modale_debut.html" with icone="shopping_bag" titre_modale="Nouvelle commande" %}
+    <form method="POST" action="{% url 'commande_ajouter' %}" data-commande class="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <div data-modal-error class="modale-erreur hidden"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+        <label class="etiquette"><span>Nom du client *</span>
+          <input name="nom_client" type="text" required maxlength="150" placeholder="Ex. Aminata Diallo" class="champ">
+        </label>
+        <label class="etiquette"><span>Date de la commande</span>
+          <input name="date_commande" type="date" required value="{{ aujourdhui }}" max="{{ aujourdhui }}" class="champ">
+        </label>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="font-label text-label-lg text-on-surface">Produits commandés</span>
+          <button type="button" data-ajouter-ligne class="inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded border border-outline-variant bg-surface text-primary hover:bg-primary-container font-label text-label-md">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span><span>Ajouter un produit</span>
+          </button>
+        </div>
+        <div data-lignes class="flex flex-col gap-gutter-sm">
+          <div class="ligne-commande grid grid-cols-[1fr_6rem_auto] gap-gutter-sm items-center">
+            <select name="produit_id" required aria-label="Produit" class="champ">
+              <option value="">Choisir un produit</option>
+              {% for p in liste_produits %}
+              <option value="{{ p.pk|unlocalize }}" data-stock="{{ p.quantite|unlocalize }}" data-price="{{ p.prix_vente|unlocalize }}"{% if p.quantite == 0 %} disabled{% endif %}>{{ p.nom }} — Stock : {{ p.quantite }} {{ p.unite }}</option>
+              {% endfor %}
+            </select>
+            <input name="quantite" type="number" min="1" value="1" required aria-label="Quantité" class="champ tabular-nums">
+            <button type="button" data-retirer-ligne aria-label="Retirer la ligne" class="w-9 h-9 rounded flex items-center justify-center text-danger hover:bg-danger-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+            </button>
+          </div>
+        </div>
+        {% if not liste_produits %}<p class="font-body text-body-md text-warning">Ajoutez d'abord un produit dans la gestion du stock.</p>{% endif %}
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md items-center pt-gutter-sm border-t border-outline-variant">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface">Statut de paiement</span>
+          <div class="flex items-center gap-gutter-md font-body text-body-md text-on-surface">
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="statut_paiement" value="payee" checked class="text-primary focus:ring-primary"><span>Payée</span></label>
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="statut_paiement" value="avoir" class="text-primary focus:ring-primary"><span>En avoir</span></label>
+          </div>
+        </div>
+        <div class="bg-surface-container border border-outline-variant rounded-md px-gutter-md py-gutter-sm flex items-center justify-between">
+          <span class="font-label text-label-md text-on-surface-variant">Montant total</span>
+          <span data-total class="font-headline text-headline-md text-primary tabular-nums">0 {{ devise }}</span>
+        </div>
+      </div>
+      {% include "partials/modale_fin.html" with valider="Enregistrer la commande" %}
+    </form>
+  </div>
+</div>
