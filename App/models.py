@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator
 from django.db import models, transaction
@@ -12,6 +14,16 @@ CATEGORIES_PRODUIT = [
     ('Vêtements', 'Vêtements'),
     ('Chaussures', 'Chaussures'),
     ('Autres', 'Autres'),
+]
+
+# Moyens de paiement, communs aux ventes, aux dépenses et aux achats
+ESPECES = 'Caisse espèces'
+MOBILE_MONEY = 'Mobile Money'
+VIREMENT = 'Virement'
+MODES_PAIEMENT = [
+    (ESPECES, 'Espèces'),
+    (MOBILE_MONEY, 'Mobile Money'),
+    (VIREMENT, 'Virement'),
 ]
 
 
@@ -38,7 +50,15 @@ class Commerce(models.Model):
     devise = models.CharField('devise affichée', max_length=10, choices=DEVISES, default='FCFA')
     alertes_stock = models.BooleanField('alertes de stock faible', default=True)
     fond_de_caisse = models.DecimalField(
-        'fond de caisse initial', max_digits=12, decimal_places=2, default=0,
+        'solde initial en espèces', max_digits=12, decimal_places=2, default=0,
+        validators=[MinValueValidator(0)],
+    )
+    solde_initial_mobile = models.DecimalField(
+        'solde initial Mobile Money', max_digits=12, decimal_places=2, default=0,
+        validators=[MinValueValidator(0)],
+    )
+    solde_initial_virement = models.DecimalField(
+        'solde initial en banque', max_digits=12, decimal_places=2, default=0,
         validators=[MinValueValidator(0)],
     )
 
@@ -83,7 +103,22 @@ class Fournisseur(models.Model):
         return self.nom
 
 
+class Client(models.Model):
+    commerce = models.ForeignKey(Commerce, on_delete=models.CASCADE, related_name='clients')
+    nom = models.CharField(max_length=150)
+    telephone = models.CharField('téléphone', max_length=40, blank=True)
+    date_creation = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = [Lower('nom')]
+
+    def __str__(self):
+        return self.nom
+
+
 class Produit(models.Model):
+    """Ce que le commerce vend : soit revendu tel quel, soit fabriqué avec des ingrédients."""
+
     commerce = models.ForeignKey(Commerce, on_delete=models.CASCADE, related_name='produits')
 
     # Code généré automatiquement, numéroté par commerce
@@ -98,6 +133,11 @@ class Produit(models.Model):
     unite = models.CharField('unité', max_length=30, default='unité')
     fournisseur = models.ForeignKey(
         Fournisseur, on_delete=models.SET_NULL, null=True, blank=True, related_name='produits',
+    )
+    # Produit fabriqué : pas de stock propre, ce sont les ingrédients qui diminuent
+    fabrique = models.BooleanField('fabriqué avec des ingrédients', default=False)
+    rendement_recette = models.PositiveIntegerField(
+        'unités obtenues avec la recette', default=1, validators=[MinValueValidator(1)],
     )
     date_creation = models.DateTimeField(auto_now_add=True)
 
@@ -121,11 +161,106 @@ class Produit(models.Model):
 
     @property
     def statut(self):
+        if self.fabrique:
+            return 'Fabriqué'
         if self.quantite == 0 or self.quantite * 2 <= self.seuil_alerte:
             return 'Critique'
         if self.quantite <= self.seuil_alerte:
             return 'Stock faible'
         return 'En stock'
+
+    def cout_de_revient(self):
+        """Coût d'une unité : prix d'achat, ou somme des ingrédients de la recette."""
+        if not self.fabrique:
+            return self.prix_achat
+        total = sum(
+            (l.quantite * l.ingredient.prix_unitaire for l in self.recette.all()), Decimal('0'),
+        )
+        return (total / self.rendement_recette).quantize(Decimal('0.01'))
+
+
+class Ingredient(models.Model):
+    """Ce que le commerce achète pour fabriquer ses produits."""
+
+    commerce = models.ForeignKey(Commerce, on_delete=models.CASCADE, related_name='ingredients')
+    # Inventaire auquel il appartient ; vide = commun à plusieurs produits
+    produit = models.ForeignKey(
+        Produit, on_delete=models.SET_NULL, null=True, blank=True, related_name='ingredients',
+        verbose_name='réservé au produit',
+    )
+    nom = models.CharField(max_length=150)
+    unite = models.CharField('unité', max_length=30, default='kg')
+    quantite = models.DecimalField('quantité', max_digits=12, decimal_places=3, default=0)
+    seuil_alerte = models.DecimalField("seuil d'alerte", max_digits=12, decimal_places=3, default=0)
+    prix_unitaire = models.DecimalField("prix d'une unité", max_digits=14, decimal_places=4, default=0)
+    date_creation = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = [Lower('nom')]
+        verbose_name = 'Ingrédient'
+
+    def __str__(self):
+        return self.nom
+
+    @property
+    def statut(self):
+        if self.quantite <= 0:
+            return 'Critique'
+        if self.quantite <= self.seuil_alerte:
+            return 'Stock faible'
+        return 'En stock'
+
+    @property
+    def valeur(self):
+        return (self.quantite * self.prix_unitaire).quantize(Decimal('0.01'))
+
+
+class LigneRecette(models.Model):
+    produit = models.ForeignKey(Produit, on_delete=models.CASCADE, related_name='recette')
+    ingredient = models.ForeignKey(Ingredient, on_delete=models.CASCADE, related_name='recettes')
+    quantite = models.DecimalField('quantité', max_digits=12, decimal_places=3)
+
+    class Meta:
+        verbose_name = 'Ligne de recette'
+        constraints = [
+            models.UniqueConstraint(fields=['produit', 'ingredient'], name='ingredient_unique_par_recette'),
+        ]
+
+    def __str__(self):
+        return f"{self.quantite} {self.ingredient.unite} de {self.ingredient.nom}"
+
+
+class MouvementIngredient(models.Model):
+    INITIAL = 'initial'
+    ACHAT = 'achat'
+    AJUSTEMENT = 'ajustement'
+    TYPES = [
+        (INITIAL, 'Stock initial'),
+        (ACHAT, "Achat d'ingrédient"),
+        (AJUSTEMENT, "Correction d'inventaire"),
+    ]
+
+    commerce = models.ForeignKey(Commerce, on_delete=models.CASCADE, related_name='mouvements_ingredients')
+    ingredient = models.ForeignKey(
+        Ingredient, on_delete=models.SET_NULL, null=True, blank=True, related_name='mouvements',
+    )
+    nom_ingredient = models.CharField(max_length=150)
+    unite = models.CharField(max_length=30)
+    type = models.CharField(max_length=20, choices=TYPES)
+    quantite = models.DecimalField(max_digits=12, decimal_places=3)
+    montant = models.DecimalField(max_digits=14, decimal_places=2, default=0)  # prix total payé
+    mode_paiement = models.CharField(max_length=30, choices=MODES_PAIEMENT, blank=True)
+    date = models.DateField(default=timezone.localdate)
+    observation = models.TextField(blank=True)
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-date', '-cree_le']
+        verbose_name = "Mouvement d'ingrédient"
+        verbose_name_plural = "Mouvements d'ingrédients"
+
+    def __str__(self):
+        return f"{self.get_type_display()} · {self.nom_ingredient}"
 
 
 class MouvementStock(models.Model):
@@ -151,7 +286,8 @@ class MouvementStock(models.Model):
     )
     date = models.DateField(default=timezone.localdate)
     observation = models.TextField(blank=True)
-    paye_en_caisse = models.BooleanField(default=False)
+    # Vide = pas encore payé
+    mode_paiement = models.CharField(max_length=30, choices=MODES_PAIEMENT, blank=True)
     cree_le = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -174,9 +310,12 @@ class Commande(models.Model):
 
     commerce = models.ForeignKey(Commerce, on_delete=models.CASCADE, related_name='commandes')
     reference = models.CharField(max_length=20, editable=False)
+    client = models.ForeignKey(Client, on_delete=models.SET_NULL, null=True, blank=True, related_name='commandes')
     nom_client = models.CharField('nom du client', max_length=150)
     date_commande = models.DateField('date de la commande', default=timezone.localdate)
     statut_paiement = models.CharField(max_length=10, choices=STATUTS_PAIEMENT, default=PAYEE)
+    # Renseigné quand la commande est payée
+    mode_paiement = models.CharField('moyen de paiement', max_length=30, choices=MODES_PAIEMENT, blank=True)
     date_paiement = models.DateField(null=True, blank=True)
     livree = models.BooleanField('livrée', default=False)
     date_livraison = models.DateField(null=True, blank=True)
@@ -204,6 +343,7 @@ class LigneCommande(models.Model):
     quantite = models.PositiveIntegerField()
     prix_unitaire = models.DecimalField(max_digits=12, decimal_places=2)
     cout_unitaire = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    fabrique = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = 'Ligne de commande'
@@ -217,6 +357,25 @@ class LigneCommande(models.Model):
         return self.quantite * self.prix_unitaire
 
 
+class Consommation(models.Model):
+    """Ingrédients retirés du stock par une ligne de commande (rendus en cas d'annulation)."""
+
+    ligne = models.ForeignKey(LigneCommande, on_delete=models.CASCADE, related_name='consommations')
+    ingredient = models.ForeignKey(
+        Ingredient, on_delete=models.SET_NULL, null=True, blank=True, related_name='consommations',
+    )
+    nom_ingredient = models.CharField(max_length=150)
+    unite = models.CharField(max_length=30)
+    quantite = models.DecimalField(max_digits=12, decimal_places=3)
+
+    class Meta:
+        verbose_name = 'Ingrédient consommé'
+        verbose_name_plural = 'Ingrédients consommés'
+
+    def __str__(self):
+        return f"{self.quantite} {self.unite} de {self.nom_ingredient}"
+
+
 class Depense(models.Model):
     CATEGORIES = [
         ('Transport', 'Transport'),
@@ -226,12 +385,6 @@ class Depense(models.Model):
         ('Loyer', 'Loyer'),
         ('Autres', 'Autres'),
     ]
-    ESPECES = 'Caisse espèces'
-    MODES = [
-        (ESPECES, ESPECES),
-        ('Mobile Money', 'Mobile Money'),
-        ('Virement', 'Virement'),
-    ]
 
     commerce = models.ForeignKey(Commerce, on_delete=models.CASCADE, related_name='depenses')
     reference = models.CharField(max_length=20, editable=False)
@@ -239,7 +392,7 @@ class Depense(models.Model):
     categorie = models.CharField('catégorie', max_length=60, choices=CATEGORIES)
     montant = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(1)])
     date = models.DateField(default=timezone.localdate)
-    mode_paiement = models.CharField('mode de paiement', max_length=30, choices=MODES, default=ESPECES)
+    mode_paiement = models.CharField('mode de paiement', max_length=30, choices=MODES_PAIEMENT, default=ESPECES)
     observation = models.TextField(blank=True)
     cree_le = models.DateTimeField(auto_now_add=True)
 

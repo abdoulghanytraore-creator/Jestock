@@ -1,7 +1,7 @@
 # JeStock
 
-Application Django de gestion de stock pour les petits commerces : produits, approvisionnements,
-fournisseurs, commandes, caisse et dépenses, historique et paramètres.
+Application Django de gestion pour les petits commerces : produits vendus, ingrédients et recettes,
+fournisseurs, commandes et reçus, clients, caisse et dépenses, bilans téléchargeables.
 
 ## Installation
 
@@ -59,17 +59,33 @@ python -c "from django.core.management.utils import get_random_secret_key as k; 
 Puis `python manage.py collectstatic` et lancer `Projet.wsgi` avec un serveur WSGI (gunicorn, waitress…).
 SQLite convient pour un usage léger ; il faut sauvegarder régulièrement le fichier.
 
+## Produits vendus et ingrédients
+
+- Un produit **revendu** a son propre stock, qui diminue à chaque vente.
+- Un produit **fabriqué** (gnomi, gahou…) n'a pas de stock : sa **recette** indique les ingrédients
+  utilisés pour un certain nombre d'unités, et chaque commande les retire.
+- Chaque ingrédient appartient à l'inventaire d'un produit, ou est commun à plusieurs.
+- Une commande est refusée s'il manque un ingrédient. Un produit fabriqué sans recette se vend,
+  avec un avertissement.
+
 ## Règles de calcul
 
-- **Solde de caisse** = fond de caisse initial + commandes payées − dépenses en « Caisse espèces »
-  − approvisionnements cochés « Réglé avec la caisse ».
-- Les commandes payées sont considérées comme encaissées en espèces.
-- **Ventes** = toutes les commandes non annulées, y compris celles en avoir.
-- **Bénéfice estimé** = ventes − prix d'achat des articles vendus − dépenses.
-- Les prix d'achat et de vente sont figés sur chaque ligne au moment de la vente.
-- Un approvisionnement remplace le prix d'achat du produit par le dernier prix saisi.
-- Annuler une commande remet les articles en stock et la retire des ventes et de la caisse.
+- Il y a un solde par moyen de paiement (espèces, Mobile Money, virement) : solde de départ
+  + commandes payées par ce moyen − dépenses, achats de stock et achats d'ingrédients payés par ce moyen.
+- **Chiffre d'affaires** = toutes les commandes non annulées, y compris celles en avoir.
+- **Bénéfice estimé** = ventes − coût des articles vendus − dépenses.
+- Le coût d'un produit fabriqué vient du prix des ingrédients de sa recette ; il est figé au moment de la vente.
+- Les achats de stock et d'ingrédients ne sont pas des « dépenses » : ils comptent dans le coût des
+  articles quand ceux-ci sont vendus. Ne pas les saisir aussi comme dépense.
+- Un achat remplace le prix d'achat par le dernier prix saisi.
+- Annuler une commande remet les articles ou les ingrédients en stock et la retire des ventes et des soldes.
 - Changer de devise change l'affichage, sans convertir les montants.
+
+## Fiches téléchargeables
+
+Reçu de chaque commande (PDF), bilan, ventes, dépenses et achats, chiffre d'affaires par mois,
+fiche par client et inventaire des ingrédients (PDF et CSV pour Excel). Les périodes possibles :
+jour, semaine, mois, année.
 
 ## Organisation
 
@@ -77,9 +93,10 @@ SQLite convient pour un usage léger ; il faut sauvegarder régulièrement le fi
 |---|---|
 | `App/models.py` | Données |
 | `App/forms.py` | Validation des saisies |
-| `App/services.py` | Opérations sur le stock et les commandes (transactions) |
-| `App/stats.py` | Calculs de la caisse, des indicateurs et du journal |
-| `App/views.py` | Pages et actions |
+| `App/services.py` | Opérations sur les stocks et les commandes (transactions) |
+| `App/stats.py`, `App/periodes.py` | Soldes, bilans, fiches clients, journal |
+| `App/rapports.py`, `App/documents.py` | Contenu et fabrication des PDF et CSV |
+| `App/views.py`, `App/views_ingredients.py`, `App/views_bilans.py` | Pages et actions |
 | `App/templates/` | Gabarits (`base.html`, `partials/` pour les fenêtres) |
 | `App/static/App/` | JavaScript, CSS compilé, logo |
 

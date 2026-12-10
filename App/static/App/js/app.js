@@ -17,9 +17,35 @@
   function ouvrir(modale) {
     afficher(modale, true);
     document.body.classList.add('overflow-hidden');
+    majChampsVisibles(modale);
     majApprovisionnement(modale);
     majTotal(modale);
   }
+
+  // --- Champs qui dépendent d'un autre choix ---------------------------------
+  function basculer(racine, selecteur, visible) {
+    tous(selecteur, racine).forEach(bloc => {
+      bloc.classList.toggle('hidden', !visible);
+      // Un champ masqué ne doit ni bloquer l'envoi ni être transmis
+      tous('input, select, textarea', bloc).forEach(c => { c.disabled = !visible; });
+    });
+  }
+
+  function majChampsVisibles(racine) {
+    tous('select[name="type_produit"]', racine).forEach(choix => {
+      basculer(choix.closest('form'), '[data-si-revente]', choix.value !== 'fabrique');
+    });
+    tous('input[name="statut_paiement"]:checked', racine).forEach(choix => {
+      basculer(choix.closest('form'), '[data-si-paye]', choix.value === 'payee');
+    });
+  }
+
+  document.addEventListener('change', e => {
+    if (e.target.matches('[name="type_produit"], [name="statut_paiement"]')) {
+      majChampsVisibles(e.target.closest('form'));
+    }
+  });
+  majChampsVisibles(document);
 
   function fermer(modale) {
     afficher(modale, false);
@@ -37,6 +63,8 @@
       }
       const fournisseur = modale.querySelector('[name="fournisseur_nom"]');
       if (fournisseur && bouton.dataset.fournisseur) fournisseur.value = bouton.dataset.fournisseur;
+      const ingredient = modale.querySelector('select[name="ingredient"]');
+      if (ingredient && bouton.dataset.ingredient) ingredient.value = bouton.dataset.ingredient;
       ouvrir(modale);
     });
   });
@@ -90,12 +118,13 @@
       const select = ligne.querySelector('select');
       const champ = ligne.querySelector('input[name="quantite"]');
       const option = optionChoisie(select);
-      if (option) {
+      // Un produit fabriqué n'a pas de stock : seuls les ingrédients le limitent
+      if (option && option.dataset.stock !== undefined) {
         champ.max = option.dataset.stock;
-        total += Number(option.dataset.price) * (Number(champ.value) || 0);
       } else {
         champ.removeAttribute('max');
       }
+      if (option) total += Number(option.dataset.price) * (Number(champ.value) || 0);
     });
     sortie.textContent = formater(total, modale.dataset.devise);
   }

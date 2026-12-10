@@ -23,10 +23,11 @@
         </label>
         <label class="etiquette"><span>Mode de paiement</span>
           <select name="mode_paiement" required class="champ">
-            {% for m in modes_paiement %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+            {% for valeur, libelle in modes_paiement %}<option value="{{ valeur }}">{{ libelle }}</option>{% endfor %}
           </select>
         </label>
       </div>
+      <p class="font-body text-body-md text-on-surface-variant">Pour un ingrédient à remettre en stock, utilisez plutôt <a href="{% url 'ingredients' %}" class="text-primary underline">Ingrédients → Enregistrer un achat</a> (ne le saisissez pas deux fois).</p>
       <label class="etiquette"><span>Observation (facultative)</span>
         <textarea name="observation" rows="2" placeholder="Précisions complémentaires..." class="champ"></textarea>
       </label>

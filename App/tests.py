@@ -8,12 +8,15 @@ from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from . import stats
-from .models import Commande, Commerce, Depense, Fournisseur, MouvementStock, Produit
+from . import periodes, stats
+from .models import ESPECES, Commande, Commerce, Depense, Fournisseur, MouvementStock, Produit
 from .templatetags.jestock import montant
 
 MOT_DE_PASSE = 'Cheval-Pile-Agrafe-42'
-PAGES = ['page', 'produit', 'commande', 'caisse', 'fournisseur', 'historique', 'parametre', 'mot_de_passe']
+PAGES = [
+    'page', 'produit', 'ingredients', 'commande', 'clients', 'caisse', 'fournisseur',
+    'historique', 'parametre', 'mot_de_passe',
+]
 
 
 def creer_commerce(identifiant='a@test.ci', nom='Boutique A'):
@@ -130,7 +133,7 @@ class PagesTests(Base):
         self.commander([(produit, 2)], statut_paiement='avoir', nom_client='Moussa')
         self.client.post(reverse('depense_ajouter'), {
             'libelle': 'Taxi', 'categorie': 'Transport', 'montant': '500',
-            'date': self.aujourdhui, 'mode_paiement': Depense.ESPECES,
+            'date': self.aujourdhui, 'mode_paiement': ESPECES,
         })
         attendus = {
             'page': ['Riz', 'Moussa', 'Taxi'], 'produit': ['PRD-00001', 'Huile', 'Grossiste Élan'],
@@ -209,14 +212,14 @@ class StockTests(Base):
         self.commerce.save()
         donnees = {
             'produit': produit.pk, 'quantite': '5', 'prix_achat': '1100', 'fournisseur_nom': 'Sodim',
-            'date': self.aujourdhui, 'observation': '', 'paye_en_caisse': 'on',
+            'date': self.aujourdhui, 'observation': '', 'mode_paiement': ESPECES,
         }
         self.client.post(reverse('produit_approvisionner'), donnees)
         produit.refresh_from_db()
         self.assertEqual((produit.quantite, produit.prix_achat, produit.fournisseur.nom), (7, 1100, 'Sodim'))
         self.assertEqual(stats.solde_caisse(self.commerce), Decimal('4500'))
         # À crédit : le stock augmente mais la caisse ne bouge pas
-        del donnees['paye_en_caisse']
+        donnees['mode_paiement'] = ''
         self.client.post(reverse('produit_approvisionner'), donnees)
         self.assertEqual(stats.solde_caisse(self.commerce), Decimal('4500'))
         self.assertEqual(Fournisseur.objects.count(), 1)
@@ -299,7 +302,7 @@ class CommandeTests(Base):
         self.commander([(self.riz, 4)], statut_paiement='avoir')
         commande = Commande.objects.get()
         self.assertEqual(stats.solde_caisse(self.commerce), 0)
-        self.client.post(reverse('commande_payer', args=[commande.pk]))
+        self.client.post(reverse('commande_payer', args=[commande.pk]), {'mode_paiement': ESPECES})
         self.client.post(reverse('commande_livrer', args=[commande.pk]))
         commande.refresh_from_db()
         self.assertEqual((commande.statut_paiement, commande.livree), ('payee', True))
@@ -308,7 +311,7 @@ class CommandeTests(Base):
             self.client.post(reverse('commande_annuler', args=[commande.pk]))
         self.assertEqual(self.stocks(), (10, 2))
         self.assertEqual(stats.solde_caisse(self.commerce), 0)
-        self.assertEqual(stats.bilan(self.commerce, timezone.localdate())['ventes'], 0)
+        self.assertEqual(stats.bilan(self.commerce, periodes.creer('today'))['ventes'], 0)
 
     def test_actions_en_post_seulement(self):
         self.commander([(self.riz, 1)])
@@ -317,7 +320,7 @@ class CommandeTests(Base):
 
 
 class CaisseEtRapportsTests(Base):
-    def depenser(self, montant_, mode=Depense.ESPECES, date=None, **champs):
+    def depenser(self, montant_, mode=ESPECES, date=None, **champs):
         donnees = {
             'libelle': 'Dépense', 'categorie': 'Transport', 'montant': montant_,
             'date': date or self.aujourdhui, 'mode_paiement': mode,
@@ -331,12 +334,12 @@ class CaisseEtRapportsTests(Base):
         self.commander([(produit, 2)], statut_paiement='avoir')  # 3000 non encaissés
         self.depenser('500')
         self.depenser('700', mode='Mobile Money')
-        self.assertEqual(stats.solde_caisse(self.commerce), Decimal('5500'))
-        jour = stats.bilan(self.commerce, timezone.localdate())
+        self.assertEqual(stats.solde_caisse(self.commerce), Decimal('4800'))
+        jour = stats.bilan(self.commerce, periodes.creer('today'))
         self.assertEqual((jour['ventes'], jour['cout'], jour['depenses']), (9000, 6000, 1200))
         self.assertEqual(jour['benefice'], 1800)
         reponse = self.client.get(reverse('page'))
-        self.assertContains(reponse, montant(5500))
+        self.assertContains(reponse, montant(4800))
         categories = self.client.get(reverse('historique')).context['categories_vendues']
         self.assertEqual(categories[0]['pourcentage'], 100)
 
@@ -385,7 +388,7 @@ class FournisseursEtParametresTests(Base):
     def parametres(self, **champs):
         donnees = {
             'nom': 'Nouveau nom', 'telephone': '0102', 'adresse': 'Abidjan', 'seuil_alerte_defaut': '7',
-            'devise': 'EUR', 'fond_de_caisse': '2500',
+            'devise': 'EUR', 'fond_de_caisse': '2500', 'solde_initial_mobile': '0', 'solde_initial_virement': '0',
         }
         donnees.update(champs)
         return self.client.post(reverse('parametre'), donnees)
@@ -397,7 +400,7 @@ class FournisseursEtParametresTests(Base):
         self.assertEqual((self.commerce.nom, self.commerce.devise, self.commerce.alertes_stock), ('Nouveau nom', 'EUR', False))
         self.assertContains(self.client.get(reverse('produit')), 'EUR')
         self.assertContains(self.client.get(reverse('produit')), 'value="7"')
-        self.assertNotContains(self.client.get(reverse('page')), 'Produits à réapprovisionner')
+        self.assertNotContains(self.client.get(reverse('page')), 'Produits et ingrédients sous le seuil')
         self.assertEqual(creer_produit(self.commerce).code, 'PRD-00002')
 
     def test_parametres_invalides(self):
@@ -439,7 +442,7 @@ class RepriseDesDonneesTests(TransactionTestCase):
                 commerce=commerce, code=code, nom=code, categorie='Alimentation', fournisseur=fournisseur,
             )
 
-        self.migrer('0007_fournisseur_relation')
+        self.migrer('0010_retrait_paye_en_caisse')
 
         self.assertEqual(Fournisseur.objects.get().nom, 'Sodim')
         self.assertEqual(Produit.objects.filter(fournisseur__nom='Sodim').count(), 2)

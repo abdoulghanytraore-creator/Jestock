@@ -10,9 +10,9 @@
       <label class="etiquette"><span>Produit existant *</span>
         <select name="produit" required class="champ" data-appro="produit">
           <option value="">Choisir un produit</option>
-          {% for p in liste_produits %}
+          {% for p in liste_produits %}{% if not p.fabrique %}
           <option value="{{ p.pk|unlocalize }}" data-stock="{{ p.quantite|unlocalize }}" data-unit="{{ p.unite }}" data-buy-price="{{ p.prix_achat|unlocalize }}">{{ p.nom }} (stock : {{ p.quantite }} {{ p.unite }})</option>
-          {% endfor %}
+          {% endif %}{% endfor %}
         </select>
       </label>
       {% if not liste_produits %}<p class="font-body text-body-md text-warning">Ajoutez d'abord un produit dans la gestion du stock.</p>{% endif %}
@@ -36,9 +36,10 @@
       <label class="etiquette"><span>Observation (facultative)</span>
         <textarea name="observation" rows="2" maxlength="1000" class="champ"></textarea>
       </label>
-      <label class="inline-flex items-center gap-2 font-body text-body-md text-on-surface">
-        <input type="checkbox" name="paye_en_caisse" checked class="rounded-sm border-outline-variant text-primary focus:ring-primary">
-        <span>Réglé avec l'argent de la caisse (déduit du solde)</span>
+      <label class="etiquette"><span>Payé avec</span>
+        <select name="mode_paiement" class="champ">
+          {% for valeur, libelle in modes_achat %}<option value="{{ valeur }}">{{ libelle }}</option>{% endfor %}
+        </select>
       </label>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm bg-surface-container border border-outline-variant rounded-md p-gutter-md">

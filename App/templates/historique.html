@@ -1,36 +1,77 @@
 {% extends "base.html" %}
 {% load jestock l10n %}
-{% block titre %}Historique et rapports{% endblock %}
+{% block titre %}Bilans{% endblock %}
 
 {% block contenu %}
 <section class="flex flex-wrap items-center justify-between gap-gutter-md">
   <div class="flex flex-col gap-gutter-xs">
-    <h1 class="font-headline text-headline-lg text-on-surface">Historique et rapports</h1>
-    <p class="font-body text-body-md text-on-surface-variant">Bilan des ventes, des dépenses et journal complet des opérations.</p>
+    <h1 class="font-headline text-headline-lg text-on-surface">Bilans et historique</h1>
+    <p class="font-body text-body-md text-on-surface-variant">Ventes, dépenses, chiffre d'affaires et fiches à télécharger.</p>
   </div>
-  <form method="get">
-    <select name="periode" data-envoi-auto aria-label="Période du rapport" class="champ">
-      {% for valeur, libelle in periodes %}<option value="{{ valeur }}"{% if periode == valeur %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
-    </select>
-  </form>
+  {% include "partials/periode.html" %}
 </section>
 
+<h2 class="font-headline text-headline-md text-on-surface">{{ periode.libelle }}</h2>
 <section aria-label="Bilan de la période" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
   <article class="carte flex flex-col gap-gutter-xs">
-    <p class="font-body text-body-md text-on-surface-variant">Total des ventes</p>
+    <p class="font-body text-body-md text-on-surface-variant">Chiffre d'affaires</p>
     <p class="font-headline text-display-md text-success tabular-nums">{{ bilan.ventes|montant:devise }}</p>
-    <p class="font-label text-label-md text-success">{{ bilan.nombre_ventes }} vente(s) validée(s)</p>
+    <p class="font-label text-label-md text-success">{{ bilan.nombre_ventes }} vente(s){% if bilan.avoir %} · dont {{ bilan.avoir|montant:devise }} en avoir{% endif %}</p>
   </article>
   <article class="carte flex flex-col gap-gutter-xs">
     <p class="font-body text-body-md text-on-surface-variant">Total des dépenses</p>
     <p class="font-headline text-display-md text-danger tabular-nums">{{ bilan.depenses|montant:devise }}</p>
-    <p class="font-body text-body-md text-on-surface-variant">Total des dépenses sur la période</p>
+    <p class="font-body text-body-md text-on-surface-variant">{{ bilan.nombre_depenses }} dépense(s)</p>
   </article>
   <article class="carte flex flex-col gap-gutter-xs">
-    <p class="font-body text-body-md text-on-surface-variant">Résultat net estimé</p>
+    <p class="font-body text-body-md text-on-surface-variant">Bénéfice estimé</p>
     <p class="font-headline text-display-md tabular-nums {% if bilan.benefice < 0 %}text-danger{% else %}text-on-surface{% endif %}">{{ bilan.benefice|montant:devise }}</p>
     <p class="font-body text-body-md text-on-surface-variant">Ventes − coût des articles vendus − dépenses</p>
   </article>
+</section>
+
+<section class="flex flex-col gap-gutter-sm">
+  <h2 class="font-headline text-headline-sm text-on-surface">Argent reçu sur la période</h2>
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+    {% for e in encaissements %}
+    <article class="carte"><p class="font-body text-body-md text-on-surface-variant">{{ e.libelle }}</p><p class="font-headline text-headline-lg tabular-nums">{{ e.montant|montant:devise }}</p></article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="carte flex flex-col divide-y divide-outline-variant">
+  <h2 class="font-headline text-headline-sm text-on-surface pb-gutter-sm">Fiches à télécharger — {{ periode.libelle }}</h2>
+  {% url 'rapport' 'bilan' 'pdf' as adresse_pdf %}{% url 'rapport' 'bilan' 'csv' as adresse_csv %}
+  {% include "partials/fichiers.html" with nom="Bilan complet" parametres=periode.parametres %}
+  {% url 'rapport' 'ventes' 'pdf' as adresse_pdf %}{% url 'rapport' 'ventes' 'csv' as adresse_csv %}
+  {% include "partials/fichiers.html" with nom="Rapport des ventes" parametres=periode.parametres %}
+  {% url 'rapport' 'depenses' 'pdf' as adresse_pdf %}{% url 'rapport' 'depenses' 'csv' as adresse_csv %}
+  {% include "partials/fichiers.html" with nom="Rapport des dépenses et des achats" parametres=periode.parametres %}
+  {% url 'rapport' 'chiffre-affaires' 'pdf' as adresse_pdf %}{% url 'rapport' 'chiffre-affaires' 'csv' as adresse_csv %}
+  {% include "partials/fichiers.html" with nom="Chiffre d'affaires par mois (toute l'année)" parametres=periode.parametres %}
+</section>
+
+<section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+  <header class="px-gutter-lg py-gutter-md border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+    <h2 class="font-headline text-headline-md text-on-surface">Chiffre d'affaires par mois en {{ annee|unlocalize }}</h2>
+    <p class="font-label text-label-lg">Total : {{ total_annee|montant:devise }}</p>
+  </header>
+  <div class="overflow-x-auto">
+    <table class="tableau">
+      <thead><tr><th>Mois</th><th>Ventes</th><th>Chiffre d'affaires</th><th>Dépenses</th><th>Bénéfice estimé</th></tr></thead>
+      <tbody>
+        {% for m in mois %}
+        <tr class="{% if not m.nombre and not m.depenses %}text-on-surface-variant{% endif %}">
+          <td><a href="?periode=month&amp;date={{ annee|unlocalize }}-{{ m.numero|stringformat:'02d' }}-01" class="lien-action">{{ m.nom }}</a></td>
+          <td class="tabular-nums">{{ m.nombre }}</td>
+          <td class="font-label text-label-lg tabular-nums whitespace-nowrap">{{ m.ventes|montant:devise }}</td>
+          <td class="tabular-nums whitespace-nowrap">{{ m.depenses|montant:devise }}</td>
+          <td class="tabular-nums whitespace-nowrap {% if m.benefice < 0 %}text-danger{% endif %}">{{ m.benefice|montant:devise }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </section>
 
 <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
@@ -72,7 +113,7 @@
 <section data-filtrable class="bg-surface border border-outline-variant rounded-md overflow-hidden">
   <div class="px-gutter-lg py-gutter-md border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
     <h2 class="font-headline text-headline-md text-on-surface">Journal des opérations</h2>
-    <div class="flex items-center gap-gutter-xs">
+    <div class="flex flex-wrap items-center gap-gutter-xs">
       <button type="button" data-onglet="type" data-valeur="all" class="onglet onglet-actif">Tout</button>
       <button type="button" data-onglet="type" data-valeur="Vente" class="onglet">Commandes</button>
       <button type="button" data-onglet="type" data-valeur="Stock" class="onglet">Stock</button>

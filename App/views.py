@@ -14,12 +14,14 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from . import services, stats
+from . import documents, periodes, services, stats
 from .forms import (
-    ApprovisionnementForm, CommandeForm, CommerceForm, DepenseForm, FournisseurForm,
-    InscriptionForm, MotDePasseForm, ParametresForm, ProduitForm, liste_erreurs,
+    MODES_ACHAT, ApprovisionnementForm, CommandeForm, CommerceForm, DepenseForm, EncaissementForm,
+    FournisseurForm, InscriptionForm, MotDePasseForm, ParametresForm, ProduitForm, liste_erreurs,
 )
-from .models import CATEGORIES_PRODUIT, Commande, Commerce, Depense, MouvementStock
+from .models import (
+    CATEGORIES_PRODUIT, MODES_PAIEMENT, Commande, Commerce, Depense, MouvementStock,
+)
 
 
 def commerce_requis(vue):
@@ -60,12 +62,17 @@ def _echec(request, modale, erreurs, defaut):
 
 
 def _contexte_modales(commerce):
+    """Listes dont les fenêtres de saisie ont besoin."""
     return {
         'liste_produits': commerce.produits.order_by('nom'),
         'liste_fournisseurs': commerce.fournisseurs.all(),
+        'liste_clients': commerce.clients.all(),
+        'liste_ingredients': commerce.ingredients.select_related('produit'),
+        'produits_fabriques': commerce.produits.filter(fabrique=True).order_by('nom'),
         'categories': [c for c, _ in CATEGORIES_PRODUIT],
         'categories_depense': [c for c, _ in Depense.CATEGORIES],
-        'modes_paiement': [m for m, _ in Depense.MODES],
+        'modes_paiement': MODES_PAIEMENT,
+        'modes_achat': MODES_ACHAT,
         'aujourdhui': timezone.localdate().isoformat(),
     }
 
@@ -153,14 +160,23 @@ def commerce_creer(request):
 @commerce_requis
 def Page(request):
     commerce = request.commerce
-    jour = stats.bilan(commerce, timezone.localdate())
-    stock = commerce.produits.aggregate(produits=Count('pk'), unites=Sum('quantite'))
+    stock = commerce.produits.aggregate(
+        produits=Count('pk'), unites=Sum('quantite', filter=Q(fabrique=False)),
+    )
+    soldes = stats.soldes(commerce)
     return render(request, 'Accueil.html', {
         'total_produits': stock['produits'],
         'total_unites': stock['unites'] or 0,
-        'bilan': jour,
-        'solde': stats.solde_caisse(commerce),
-        'produits_faibles': commerce.produits.filter(quantite__lte=F('seuil_alerte')).order_by('quantite')[:8],
+        'bilan': stats.bilan(commerce, periodes.creer('today')),
+        'bilan_mois': stats.bilan(commerce, periodes.creer('month')),
+        'soldes': soldes,
+        'solde': sum(s['solde'] for s in soldes),
+        'produits_faibles': commerce.produits.filter(
+            fabrique=False, quantite__lte=F('seuil_alerte'),
+        ).order_by('quantite')[:8],
+        'ingredients_faibles': commerce.ingredients.filter(
+            quantite__lte=F('seuil_alerte'),
+        ).select_related('produit')[:8],
         'activites': stats.operations(commerce, limite=6),
         **_contexte_modales(commerce),
     })
@@ -171,7 +187,9 @@ def Page(request):
 @commerce_requis
 def produit(request):
     contexte = _contexte_modales(request.commerce)
-    contexte['produits'] = request.commerce.produits.select_related('fournisseur')
+    contexte['produits'] = request.commerce.produits.select_related('fournisseur').prefetch_related(
+        'recette__ingredient',
+    )
     return render(request, 'gestion.html', contexte)
 
 
@@ -183,6 +201,9 @@ def produit_ajouter(request):
         return _echec(request, 'modal-add-product', liste_erreurs(formulaire), 'produit')
     nouveau = services.creer_produit(formulaire)
     messages.success(request, f"Produit « {nouveau.nom} » enregistré ({nouveau.code}).")
+    if nouveau.fabrique:
+        messages.success(request, "Indiquez maintenant les ingrédients qu'il utilise.")
+        return redirect('recette', pk=nouveau.pk)
     return redirect(_retour(request, 'produit'))
 
 
@@ -210,6 +231,7 @@ def produit_modifier(request, pk):
         'section': 'produit',
         'retour': reverse('produit'),
         'champs_caches': {'quantite_affichee': quantite_affichee},
+        'champs_si_revente': ProduitForm.CHAMPS_REVENTE,
     })
 
 
@@ -267,8 +289,26 @@ def commande_ajouter(request):
         nouvelle = services.creer_commande(request.commerce, formulaire.cleaned_data, lignes)
     except services.OperationImpossible as erreur:
         return _echec(request, 'modal-new-order', [str(erreur)], 'commande')
-    messages.success(request, f"Commande {nouvelle.reference} enregistrée.")
+    messages.success(
+        request, f"Commande {nouvelle.reference} enregistrée.",
+        extra_tags=reverse('commande_recu', args=[nouvelle.pk]),
+    )
+    if nouvelle.sans_recette:
+        messages.error(
+            request,
+            f"Aucun ingrédient déduit pour {', '.join(nouvelle.sans_recette)} : la recette est vide.",
+        )
     return redirect(_retour(request, 'commande'))
+
+
+@commerce_requis
+def commande_recu(request, pk):
+    objet = get_object_or_404(
+        request.commerce.commandes.select_related('client').prefetch_related('lignes'), pk=pk,
+    )
+    return documents.telechargement(
+        documents.recu_pdf(objet), f'recu-{objet.reference}.pdf', 'application/pdf',
+    )
 
 
 def _action_commande(request, pk, action, reussite, refus):
@@ -283,7 +323,16 @@ def _action_commande(request, pk, action, reussite, refus):
 @require_POST
 @commerce_requis
 def commande_payer(request, pk):
-    return _action_commande(request, pk, services.marquer_payee, 'marquée payée', 'paiement impossible')
+    formulaire = EncaissementForm(request.POST)
+    if not formulaire.is_valid():
+        get_object_or_404(request.commerce.commandes, pk=pk)
+        messages.error(request, "Choisissez le moyen de paiement.")
+        return redirect('commande')
+    mode = formulaire.cleaned_data['mode_paiement']
+    return _action_commande(
+        request, pk, lambda c: services.marquer_payee(c, mode),
+        'marquée payée', 'paiement impossible',
+    )
 
 
 @require_POST
@@ -306,10 +355,11 @@ def commande_annuler(request, pk):
 def caisse(request):
     commerce = request.commerce
     contexte = _contexte_modales(commerce)
+    soldes = stats.soldes(commerce)
     contexte.update({
-        'solde': stats.solde_caisse(commerce),
-        'total_entrees': stats.total_encaisse(commerce),
-        'bilan': stats.bilan(commerce, timezone.localdate()),
+        'soldes': soldes,
+        'solde': sum(s['solde'] for s in soldes),
+        'bilan': stats.bilan(commerce, periodes.creer('today')),
         'depenses': commerce.depenses.all(),
     })
     return render(request, 'caisse.html', contexte)
@@ -395,18 +445,21 @@ def fournisseur_supprimer(request, pk):
 
 @commerce_requis
 def historique(request):
-    periode = request.GET.get('periode', 'month')
-    if periode not in stats.PERIODES:
-        periode = 'month'
-    debut = stats.debut_periode(periode)
+    periode = periodes.depuis_requete(request)
     commerce = request.commerce
+    annee = periode.debut.year
+    mois = stats.chiffre_affaires_mensuel(commerce, annee)
     return render(request, 'historique.html', {
         'periode': periode,
-        'periodes': stats.PERIODES.items(),
-        'bilan': stats.bilan(commerce, debut),
-        'categories_vendues': stats.ventes_par_categorie(commerce, debut),
-        'meilleurs_produits': stats.meilleurs_produits(commerce, debut),
-        'operations': stats.operations(commerce, debut),
+        'types_periode': periodes.TYPES.items(),
+        'bilan': stats.bilan(commerce, periode),
+        'encaissements': stats.encaissements(commerce, periode),
+        'categories_vendues': stats.ventes_par_categorie(commerce, periode),
+        'meilleurs_produits': stats.ventes_par_produit(commerce, periode, limite=5),
+        'operations': stats.operations(commerce, periode),
+        'annee': annee,
+        'mois': mois,
+        'total_annee': sum(m['ventes'] for m in mois),
     })
 
 

@@ -45,6 +45,7 @@
       bg-surface text-on-surface font-label text-label-md hover:bg-secondary-container;
   }
   .onglet.onglet-actif { @apply bg-primary border-primary text-on-primary; }
+  [data-si-revente].hidden, [data-si-paye].hidden { display: none; }
 
   .action-rapide {
     @apply bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col items-start gap-gutter-sm

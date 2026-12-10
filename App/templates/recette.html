@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load jestock %}
+{% block titre %}Recette de {{ produit.nom }}{% endblock %}
+{% block largeur %}max-w-4xl{% endblock %}
+
+{% block contenu %}
+<section class="flex flex-wrap items-center justify-between gap-gutter-md">
+  <div class="flex flex-col gap-gutter-xs">
+    <h1 class="font-headline text-headline-lg text-on-surface">Recette : {{ produit.nom }}</h1>
+    <p class="font-body text-body-md text-on-surface-variant">À chaque vente, ces ingrédients sont retirés du stock.</p>
+  </div>
+  <a href="{% url 'produit' %}" class="btn-secondaire">Retour aux produits</a>
+</section>
+
+<section class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+  <article class="carte"><p class="font-body text-body-md text-on-surface-variant">Prix de vente</p><p class="font-headline text-headline-lg tabular-nums">{{ produit.prix_vente|montant:devise }}</p></article>
+  <article class="carte"><p class="font-body text-body-md text-on-surface-variant">Coût en ingrédients (1 {{ produit.unite }})</p><p class="font-headline text-headline-lg text-warning tabular-nums">{{ cout|montant:devise }}</p></article>
+  <article class="carte"><p class="font-body text-body-md text-on-surface-variant">Gain par {{ produit.unite }}</p><p class="font-headline text-headline-lg tabular-nums {% if marge < 0 %}text-danger{% else %}text-success{% endif %}">{{ marge|montant:devise }}</p></article>
+</section>
+
+<form method="POST" class="carte flex flex-wrap items-end gap-gutter-md">
+  {% csrf_token %}
+  <label class="etiquette flex-1 min-w-[16rem]"><span>{{ rendement.rendement_recette.label }}</span>{{ rendement.rendement_recette }}
+    {% for erreur in rendement.rendement_recette.errors %}<span class="font-body text-body-md text-danger">{{ erreur }}</span>{% endfor %}
+  </label>
+  <button type="submit" class="btn-secondaire">Enregistrer</button>
+</form>
+
+<section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="tableau">
+      <thead><tr><th>Ingrédient</th><th>Quantité pour {{ produit.rendement_recette }} {{ produit.unite }}</th><th>Coût</th><th>En stock</th><th class="text-right">Action</th></tr></thead>
+      <tbody>
+        {% for l in lignes %}
+        <tr>
+          <td class="font-label text-label-lg">{{ l.objet.ingredient.nom }}</td>
+          <td class="tabular-nums">{{ l.objet.quantite|qte }} {{ l.objet.ingredient.unite }}</td>
+          <td class="tabular-nums whitespace-nowrap">{{ l.cout|montant:devise }}</td>
+          <td class="text-on-surface-variant tabular-nums">{{ l.objet.ingredient.quantite|qte }} {{ l.objet.ingredient.unite }}</td>
+          <td class="text-right">
+            <form method="POST" action="{% url 'recette_retirer' produit.pk l.objet.pk %}">{% csrf_token %}<button type="submit" class="lien-action text-danger">Retirer</button></form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="py-6 text-center text-on-surface-variant">La recette est vide : aucun ingrédient ne sera retiré lors des ventes.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="carte flex flex-col gap-gutter-md">
+  <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+    <h2 class="font-headline text-headline-sm text-on-surface">Ajouter un ingrédient à la recette</h2>
+    <button type="button" data-open-modal="modal-add-ingredient" class="btn-secondaire"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>Nouvel ingrédient</button>
+  </div>
+  {% if ajout.fields.ingredient.queryset %}
+  <form method="POST" class="grid grid-cols-1 sm:grid-cols-[1fr_12rem_auto] gap-gutter-md items-end">
+    {% csrf_token %}
+    <label class="etiquette"><span>{{ ajout.ingredient.label }}</span>{{ ajout.ingredient }}
+      {% for erreur in ajout.ingredient.errors %}<span class="font-body text-body-md text-danger">{{ erreur }}</span>{% endfor %}
+    </label>
+    <label class="etiquette"><span>{{ ajout.quantite.label }}</span>{{ ajout.quantite }}
+      {% for erreur in ajout.quantite.errors %}<span class="font-body text-body-md text-danger">{{ erreur }}</span>{% endfor %}
+    </label>
+    <button type="submit" class="btn-principal">Ajouter</button>
+  </form>
+  {% else %}
+  <p class="font-body text-body-md text-on-surface-variant">Créez d'abord un ingrédient avec le bouton « Nouvel ingrédient ».</p>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block modales %}
+{% include "partials/modale_ingredient.html" with produit_defaut=produit.pk %}
+{% endblock %}

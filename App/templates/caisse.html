@@ -13,22 +13,22 @@
   </button>
 </section>
 
-<section aria-label="Résumé de caisse" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
-  <article class="carte flex flex-col gap-gutter-xs">
-    <p class="font-body text-body-md text-on-surface-variant">Solde de la caisse</p>
-    <p class="font-headline text-display-md tabular-nums {% if solde < 0 %}text-danger{% else %}text-on-surface{% endif %}">{{ solde|montant:devise }}</p>
-    <p class="font-body text-body-md text-on-surface-variant">Fond initial + encaissements − sorties en espèces</p>
-  </article>
-  <article class="carte flex flex-col gap-gutter-xs">
-    <p class="font-body text-body-md text-on-surface-variant">Entrées enregistrées</p>
-    <p class="font-headline text-display-md text-success tabular-nums">+{{ total_entrees|montant:devise }}</p>
-    <p class="font-label text-label-md text-success">Commandes payées</p>
-  </article>
-  <article class="carte flex flex-col gap-gutter-xs">
-    <p class="font-body text-body-md text-on-surface-variant">Dépenses du jour</p>
-    <p class="font-headline text-display-md text-danger tabular-nums">-{{ bilan.depenses|montant:devise }}</p>
-    <p class="font-label text-label-md text-danger">{{ bilan.nombre_depenses }} sortie(s) enregistrée(s)</p>
-  </article>
+<section aria-label="Argent disponible" class="flex flex-col gap-gutter-md">
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+    {% for s in soldes %}
+    <article class="carte flex flex-col gap-gutter-xs">
+      <p class="font-body text-body-md text-on-surface-variant">Solde {{ s.libelle }}</p>
+      <p class="font-headline text-display-md tabular-nums {% if s.solde < 0 %}text-danger{% else %}text-on-surface{% endif %}">{{ s.solde|montant:devise }}</p>
+      <p class="font-label text-label-md"><span class="text-success">Reçu : +{{ s.entrees|montant:devise }}</span> · <span class="text-danger">Sorti : -{{ s.sorties|montant:devise }}</span></p>
+      {% if s.initial %}<p class="font-body text-body-md text-on-surface-variant">Solde de départ : {{ s.initial|montant:devise }}</p>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  <div class="carte flex flex-wrap items-center justify-between gap-gutter-md">
+    <p class="font-headline text-headline-md">Total disponible : <span class="{% if solde < 0 %}text-danger{% endif %}">{{ solde|montant:devise }}</span></p>
+    <p class="font-label text-label-lg text-danger">Dépenses du jour : {{ bilan.depenses|montant:devise }} ({{ bilan.nombre_depenses }})</p>
+    <a href="{% url 'rapport' 'depenses' 'pdf' %}?periode=month" class="btn-secondaire"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span>Dépenses du mois</a>
+  </div>
 </section>
 
 <div data-filtrable class="flex flex-col gap-gutter-lg">
@@ -53,7 +53,7 @@
             <td class="text-on-surface-variant tabular-nums">{{ d.date|date:"d/m/Y" }}</td>
             <td class="font-label text-label-lg">{{ d.libelle }}{% if d.observation %}<span class="block font-body text-body-md text-on-surface-variant">{{ d.observation }}</span>{% endif %}</td>
             <td class="text-on-surface-variant">{{ d.categorie }}</td>
-            <td class="text-on-surface-variant">{{ d.mode_paiement }}</td>
+            <td class="text-on-surface-variant">{{ d.get_mode_paiement_display }}</td>
             <td class="font-label text-label-lg text-danger tabular-nums text-right whitespace-nowrap">-{{ d.montant|montant:devise }}</td>
             <td class="text-right">
               <form method="POST" action="{% url 'depense_supprimer' d.pk %}" data-confirm="Supprimer la dépense {{ d.reference }} ?">{% csrf_token %}<button type="submit" class="lien-action text-danger">Supprimer</button></form>

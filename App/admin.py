@@ -1,6 +1,9 @@
 from django.contrib import admin
 
-from .models import Commande, Commerce, Depense, Fournisseur, LigneCommande, MouvementStock, Produit
+from .models import (
+    Client, Commande, Commerce, Depense, Fournisseur, Ingredient, LigneCommande, LigneRecette,
+    MouvementIngredient, MouvementStock, Produit,
+)
 
 
 @admin.register(Commerce)
@@ -9,12 +12,46 @@ class CommerceAdmin(admin.ModelAdmin):
     search_fields = ('nom', 'contact')
 
 
+class LigneRecetteInline(admin.TabularInline):
+    model = LigneRecette
+    extra = 0
+
+
 @admin.register(Produit)
 class ProduitAdmin(admin.ModelAdmin):
-    list_display = ('code', 'nom', 'categorie', 'commerce', 'quantite', 'prix_achat', 'prix_vente')
+    list_display = ('code', 'nom', 'categorie', 'commerce', 'fabrique', 'quantite', 'prix_achat', 'prix_vente')
     search_fields = ('code', 'nom')
-    list_filter = ('categorie', 'commerce')
+    list_filter = ('fabrique', 'categorie', 'commerce')
     readonly_fields = ('code', 'date_creation')
+    inlines = [LigneRecetteInline]
+
+
+@admin.register(Ingredient)
+class IngredientAdmin(admin.ModelAdmin):
+    list_display = ('nom', 'produit', 'quantite', 'unite', 'commerce')
+    search_fields = ('nom',)
+    list_filter = ('commerce',)
+
+
+@admin.register(Client)
+class ClientAdmin(admin.ModelAdmin):
+    list_display = ('nom', 'telephone', 'commerce')
+    search_fields = ('nom', 'telephone')
+    list_filter = ('commerce',)
+
+
+@admin.register(MouvementIngredient)
+class MouvementIngredientAdmin(admin.ModelAdmin):
+    """Consultation seulement, comme les mouvements de stock."""
+
+    list_display = ('date', 'type', 'nom_ingredient', 'quantite', 'montant', 'commerce')
+    list_filter = ('type', 'commerce')
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Fournisseur)
@@ -52,8 +89,11 @@ class LigneCommandeInline(admin.TabularInline):
 class CommandeAdmin(admin.ModelAdmin):
     """Consultation seulement : modifier ici ne mettrait pas le stock à jour."""
 
-    list_display = ('reference', 'nom_client', 'date_commande', 'total', 'statut_paiement', 'livree', 'annulee', 'commerce')
-    list_filter = ('statut_paiement', 'livree', 'annulee', 'commerce')
+    list_display = (
+        'reference', 'nom_client', 'date_commande', 'total', 'statut_paiement', 'mode_paiement',
+        'livree', 'annulee', 'commerce',
+    )
+    list_filter = ('statut_paiement', 'mode_paiement', 'livree', 'annulee', 'commerce')
     search_fields = ('reference', 'nom_client')
     inlines = [LigneCommandeInline]
 

@@ -1,0 +1,36 @@
+{% load l10n %}
+<div id="modal-add-ingredient" role="dialog" aria-modal="true" class="jestock-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+  <div class="bg-surface border border-outline-variant rounded-md shadow-xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+    {% include "partials/modale_debut.html" with icone="grocery" titre_modale="Ajouter un ingrédient" %}
+    <form method="POST" action="{% url 'ingredient_ajouter' %}" class="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <div data-modal-error class="modale-erreur hidden"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+        <label class="etiquette sm:col-span-2"><span>Nom de l'ingrédient *</span>
+          <input name="nom" type="text" required maxlength="150" placeholder="Ex. Farine de mil" class="champ">
+        </label>
+        <label class="etiquette sm:col-span-2"><span>Inventaire (pour quel produit ?)</span>
+          <select name="produit" class="champ">
+            <option value="">Commun à plusieurs produits</option>
+            {% for p in produits_fabriques %}<option value="{{ p.pk|unlocalize }}"{% if p.pk == produit_defaut %} selected{% endif %}>{{ p.nom }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="etiquette"><span>Unité *</span>
+          <input name="unite" type="text" required maxlength="30" value="kg" list="unites-ingredient" class="champ">
+          <datalist id="unites-ingredient"><option value="kg"></option><option value="g"></option><option value="L"></option><option value="ml"></option><option value="sachet"></option><option value="unité"></option></datalist>
+        </label>
+        <label class="etiquette"><span>Quantité en stock *</span>
+          <input name="quantite" type="number" min="0" step="0.001" required value="0" class="champ tabular-nums">
+        </label>
+        <label class="etiquette"><span>Prix d'une unité ({{ devise }})</span>
+          <input name="prix_unitaire" type="number" min="0" step="0.0001" placeholder="Ex. 600" class="champ tabular-nums">
+        </label>
+        <label class="etiquette"><span>Me prévenir quand il reste *</span>
+          <input name="seuil_alerte" type="number" min="0" step="0.001" required value="1" class="champ tabular-nums">
+        </label>
+      </div>
+      {% include "partials/modale_fin.html" with valider="Enregistrer l'ingrédient" %}
+    </form>
+  </div>
+</div>

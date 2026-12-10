@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% load jestock l10n %}
-{% block titre %}Gestion du stock{% endblock %}
+{% block titre %}Produits vendus{% endblock %}
 
 {% block contenu %}
 <section class="flex flex-wrap items-center justify-between gap-gutter-md">
   <div class="flex flex-col gap-gutter-xs">
-    <h1 class="font-headline text-headline-lg text-on-surface">Gestion du stock</h1>
-    <p class="font-body text-body-md text-on-surface-variant">{{ produits|length }} produit(s) enregistré(s) · {{ nb_stock_faible }} sous le seuil d'alerte</p>
+    <h1 class="font-headline text-headline-lg text-on-surface">Produits vendus</h1>
+    <p class="font-body text-body-md text-on-surface-variant">{{ produits|length }} produit(s) · {{ nb_stock_faible }} sous le seuil d'alerte · Les achats pour fabriquer sont dans <a href="{% url 'ingredients' %}" class="text-primary underline">Ingrédients</a>.</p>
   </div>
   <div class="flex flex-wrap items-center gap-gutter-sm">
     <button type="button" data-open-modal="modal-restock" class="btn-secondaire">
@@ -30,6 +30,7 @@
       <option value="Critique">Critique</option>
       <option value="Stock faible">Stock faible</option>
       <option value="En stock">En stock</option>
+      <option value="Fabriqué">Fabriqué</option>
     </select>
   </section>
 
@@ -45,12 +46,20 @@
             <td class="font-mono text-mono-sm text-on-surface-variant">{{ p.code }}</td>
             <td class="font-label text-label-lg">{{ p.nom }}{% if p.fournisseur %}<span class="block font-body text-body-md text-on-surface-variant">{{ p.fournisseur.nom }}</span>{% endif %}</td>
             <td class="text-on-surface-variant">{{ p.categorie }}</td>
+            {% if p.fabrique %}
+            <td colspan="2" class="text-on-surface-variant">{% with nb=p.recette.all|length %}{% if nb %}Recette : {{ nb }} ingrédient(s){% else %}<span class="text-warning">Recette à compléter</span>{% endif %}{% endwith %}</td>
+            {% else %}
             <td class="font-label text-label-lg tabular-nums">{{ p.quantite }} {{ p.unite }}</td>
             <td class="text-on-surface-variant tabular-nums">{{ p.seuil_alerte }}</td>
+            {% endif %}
             <td class="font-label text-label-lg tabular-nums whitespace-nowrap">{{ p.prix_vente|montant:devise }}</td>
             <td>{% include "partials/badge_stock.html" with statut=p.statut %}</td>
             <td class="text-right whitespace-nowrap">
+              {% if p.fabrique %}
+              <a href="{% url 'recette' p.pk %}" class="lien-action">Recette</a>
+              {% else %}
               <button type="button" data-open-modal="modal-restock" data-produit="{{ p.pk|unlocalize }}" class="lien-action">Réapprovisionner</button>
+              {% endif %}
               <a href="{% url 'produit_modifier' p.pk %}" class="lien-action ml-3">Modifier</a>
               <form method="POST" action="{% url 'produit_supprimer' p.pk %}" class="inline" data-confirm="Supprimer le produit « {{ p.nom }} » ?">
                 {% csrf_token %}<button type="submit" class="lien-action text-danger ml-3">Supprimer</button>

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load jestock %}
+{% block titre %}Clients{% endblock %}
+
+{% block contenu %}
+<section class="flex flex-wrap items-center justify-between gap-gutter-md">
+  <div class="flex flex-col gap-gutter-xs">
+    <h1 class="font-headline text-headline-lg text-on-surface">Clients</h1>
+    <p class="font-body text-body-md text-on-surface-variant">Cliquez sur un client pour voir son bilan. Les fiches se créent toutes seules à la première commande.</p>
+  </div>
+  <p class="carte font-label text-label-lg">Total à encaisser : <span class="text-warning">{{ total_du|montant:devise }}</span></p>
+</section>
+
+<div data-filtrable class="flex flex-col gap-gutter-lg">
+  <section class="bg-surface border border-outline-variant rounded-md p-gutter-md">
+    <input type="search" data-filtre="texte" placeholder="Rechercher un client par nom ou téléphone..." aria-label="Rechercher" class="champ">
+  </section>
+  <section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="tableau">
+        <thead><tr><th>Client</th><th>Téléphone</th><th>Commandes</th><th>Total acheté</th><th>Reste à payer</th><th>Dernière commande</th><th class="text-right">Action</th></tr></thead>
+        <tbody>
+          {% for c in clients %}
+          <tr data-ligne data-texte="{{ c.nom }} {{ c.telephone }}">
+            <td class="font-label text-label-lg">{{ c.nom }}</td>
+            <td class="font-mono text-mono-sm text-on-surface-variant">{{ c.telephone|default:"—" }}</td>
+            <td class="tabular-nums">{{ c.nb_commandes }}</td>
+            <td class="font-label text-label-lg tabular-nums whitespace-nowrap">{{ c.total|montant:devise }}</td>
+            <td class="tabular-nums whitespace-nowrap {% if c.reste_du %}text-warning font-label text-label-lg{% else %}text-on-surface-variant{% endif %}">{{ c.reste_du|montant:devise }}</td>
+            <td class="text-on-surface-variant tabular-nums">{{ c.derniere_commande|date:"d/m/Y"|default:"—" }}</td>
+            <td class="text-right"><a href="{% url 'client_detail' c.pk %}" class="lien-action">Voir le bilan</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="py-8 text-center text-on-surface-variant">Aucun client pour le moment.</td></tr>
+          {% endfor %}
+          <tr data-aucun-resultat class="hidden"><td colspan="7" class="py-8 text-center text-on-surface-variant">Aucun client ne correspond à la recherche.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

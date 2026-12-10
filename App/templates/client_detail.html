@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load jestock %}
+{% block titre %}{{ client.nom }}{% endblock %}
+
+{% block contenu %}
+<section class="flex flex-wrap items-center justify-between gap-gutter-md">
+  <div class="flex flex-col gap-gutter-xs">
+    <a href="{% url 'clients' %}" class="lien-action">← Tous les clients</a>
+    <h1 class="font-headline text-headline-lg text-on-surface">{{ client.nom }}</h1>
+    <p class="font-body text-body-md text-on-surface-variant">{{ client.telephone|default:"Pas de téléphone enregistré" }} · <a href="{% url 'client_modifier' client.pk %}" class="text-primary underline">Modifier</a></p>
+  </div>
+  {% include "partials/periode.html" %}
+</section>
+
+<h2 class="font-headline text-headline-md text-on-surface">{{ periode.libelle }}</h2>
+<section class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+  <article class="carte"><p class="font-body text-body-md text-on-surface-variant">Commandes</p><p class="font-headline text-headline-lg tabular-nums">{{ totaux.nombre }}</p></article>
+  <article class="carte"><p class="font-body text-body-md text-on-surface-variant">Montant total</p><p class="font-headline text-headline-lg tabular-nums">{{ totaux.total|montant:devise }}</p></article>
+  <article class="carte"><p class="font-body text-body-md text-on-surface-variant">Déjà payé</p><p class="font-headline text-headline-lg text-success tabular-nums">{{ totaux.paye|montant:devise }}</p></article>
+  <article class="carte"><p class="font-body text-body-md text-on-surface-variant">Reste à payer</p><p class="font-headline text-headline-lg text-warning tabular-nums">{{ totaux.du|montant:devise }}</p></article>
+</section>
+
+<section class="carte">
+  {% url 'client_fiche' client.pk 'pdf' as adresse_pdf %}
+  {% url 'client_fiche' client.pk 'csv' as adresse_csv %}
+  {% include "partials/fichiers.html" with nom="Fiche de ce client" parametres=periode.parametres %}
+</section>
+
+<section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+  <header class="px-gutter-lg py-gutter-md border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+    <h2 class="font-headline text-headline-sm text-on-surface">Chiffres par {% if decoupage == "week" %}semaine{% else %}mois{% endif %}</h2>
+    <div class="flex gap-gutter-xs">
+      <a href="?{{ periode.parametres }}&amp;par=month" class="onglet{% if decoupage == 'month' %} onglet-actif{% endif %}">Par mois</a>
+      <a href="?{{ periode.parametres }}&amp;par=week" class="onglet{% if decoupage == 'week' %} onglet-actif{% endif %}">Par semaine</a>
+    </div>
+  </header>
+  <div class="overflow-x-auto">
+    <table class="tableau">
+      <thead><tr><th>Période</th><th>Commandes</th><th>Montant</th><th>Payé</th><th>Reste à payer</th></tr></thead>
+      <tbody>
+        {% for g in groupes %}
+        <tr>
+          <td class="font-label text-label-lg">{{ g.periode.libelle }}</td>
+          <td class="tabular-nums">{{ g.nombre }}</td>
+          <td class="font-label text-label-lg tabular-nums whitespace-nowrap">{{ g.total|montant:devise }}</td>
+          <td class="text-success tabular-nums whitespace-nowrap">{{ g.paye|montant:devise }}</td>
+          <td class="text-warning tabular-nums whitespace-nowrap">{{ g.du|montant:devise }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="py-6 text-center text-on-surface-variant">Aucune commande sur cette période.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+  <header class="px-gutter-lg py-gutter-md border-b border-outline-variant"><h2 class="font-headline text-headline-sm text-on-surface">Ses commandes</h2></header>
+  <div class="overflow-x-auto">
+    <table class="tableau">
+      <thead><tr><th>N°</th><th>Date</th><th>Articles</th><th>Montant</th><th>Paiement</th><th class="text-right">Reçu</th></tr></thead>
+      <tbody>
+        {% for c in commandes %}
+        <tr>
+          <td class="font-mono text-mono-sm">{{ c.reference }}</td>
+          <td class="tabular-nums">{{ c.date_commande|date:"d/m/Y" }}</td>
+          <td>{% for l in c.lignes.all %}{{ l.quantite }} × {{ l.nom_produit }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+          <td class="font-label text-label-lg tabular-nums whitespace-nowrap">{{ c.total|montant:devise }}</td>
+          <td>{% if c.statut_paiement == "payee" %}<span class="badge bg-success-container text-on-success-container">{{ c.get_mode_paiement_display }}</span>{% else %}<span class="badge bg-warning-container text-on-warning-container">En avoir</span>{% endif %}</td>
+          <td class="text-right"><a href="{% url 'commande_recu' c.pk %}" class="lien-action">Télécharger</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="py-6 text-center text-on-surface-variant">Aucune commande sur cette période.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
