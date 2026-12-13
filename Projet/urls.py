@@ -40,5 +40,7 @@ urlpatterns = [
     path('parametre/', views.parametre, name='parametre'),
     path('parametre/mot-de-passe/', views.mot_de_passe, name='mot_de_passe'),
 
+    path('index/', views.index, name='index'),
+
     path('admin/', admin.site.urls),
 ]

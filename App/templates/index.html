@@ -1,0 +1,1597 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestion du stock — JeStock</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#800000',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FDF2F2',
+        'on-primary-container': '#5C0000',
+        'secondary': '#262626',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F5F5F5',
+        'on-secondary-container': '#262626',
+        'background': '#F5F5F5',
+        'on-background': '#262626',
+        'surface': '#FFFFFF',
+        'on-surface': '#262626',
+        'surface-variant': '#F5F5F5',
+        'on-surface-variant': '#494949',
+        'surface-container-low': '#FAFAFA',
+        'surface-container': '#F5F5F5',
+        'outline': '#807A7B',
+        'outline-variant': '#E1E2E4',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#E8F8EC',
+        'on-success-container': '#003916',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE5',
+        'on-warning-container': '#532200',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FFEDEA',
+        'on-danger-container': '#690005',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Oswald"', 'sans-serif'],
+        'headline': ['"Oswald"', 'sans-serif'],
+        'title': ['"Oswald"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Oswald:wght@500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- En-tête supérieur (ordinateur) -->
+    <header class="bg-surface text-on-surface border-b border-outline-variant">
+      <div class="max-w-7xl w-full mx-auto px-gutter-md lg:px-gutter-xl py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="h-14 w-56 flex items-center justify-start overflow-hidden shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC_CiNm_oLYuS92vn4XtRFLfU_f5buEDg-639KNjtpQ4KYTnPh41gnygJ4vbZwlw78CV0Q4UGQUb_Vq2Wt4xFc3rXHl0T4cffhXTDm_eRUgzIJZUeDGeYkyI8vFPfMeW19R7cLTxFw5CRV2SqpiFiLE7jB8Sn6BaOfFH7v45aRKJh8Y4hykQ6xUdFymVad-N57PvOpOmKJENNhg9ifWSA1agtGhzbzQWiggTmEkhFBr6EbJTM_T5PS5" alt="Logo JeStock" class="w-80 h-80 max-w-none object-contain -ml-8">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-title-md shrink-0">
+              <span data-design-text-token="title-md">Jst</span>
+            </div>
+          </div>
+
+          <a href="../connexion/Connexion.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm border border-outline-variant bg-surface text-danger px-gutter-md py-gutter-sm min-h-[40px] rounded font-label text-label-lg transition-colors duration-state-change hover:bg-danger-container hover:border-danger">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+            <span data-design-text-token="label-lg">Déconnexion</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Barre de navigation horizontale centrée (bleu) -->
+      <nav aria-label="Menu principal" class="bg-[#20344B] text-white border-t border-outline-variant">
+        <div class="max-w-7xl w-full mx-auto px-gutter-md lg:px-gutter-xl py-gutter-sm">
+          <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex flex-wrap items-center justify-center gap-gutter-xs lg:gap-gutter-sm">
+            <li>
+              <a href="../accueil-desktop/AccueilDesktop.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+                <span data-design-text-token="body-md">Accueil</span>
+              </a>
+            </li>
+            <li>
+              <a href="#stock" aria-current="page" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+                <span data-design-text-token="label-lg">Gestion du stock</span>
+              </a>
+            </li>
+            <li>
+              <a href="../commandes/Commandes.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+                <span data-design-text-token="body-md">Commandes</span>
+              </a>
+            </li>
+            <li>
+              <a href="../caisse-depenses/CaisseDepenses.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_balance_wallet</span>
+                <span data-design-text-token="body-md">Caisse et dépenses</span>
+              </a>
+            </li>
+            <li>
+              <a href="../fournisseurs/Fournisseurs.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>
+                <span data-design-text-token="body-md">Fournisseurs</span>
+              </a>
+            </li>
+            <li>
+              <a href="../historique-rapports/HistoriqueRapports.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+                <span data-design-text-token="body-md">Historique et rapports</span>
+              </a>
+            </li>
+            <li>
+              <a href="../parametres/Parametres.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-white hover:bg-white/10 font-body text-body-md transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+                <span data-design-text-token="body-md">Paramètres</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="flex-1 p-gutter-md lg:p-gutter-xl flex flex-col gap-gutter-lg max-w-7xl w-full mx-auto">
+      <section class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Gestion du stock</h1>
+          <p id="stock-summary-subtitle" class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Suivi des produits à vendre, matières premières, inventaires et mouvements.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <button id="btn-stock-restock" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm bg-surface text-secondary border border-outline-variant px-gutter-md py-gutter-sm min-h-[40px] rounded font-label text-label-lg transition-colors duration-state-change hover:bg-secondary-container">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>
+            <span data-design-text-token="label-lg">Approvisionner</span>
+          </button>
+          <button id="btn-stock-add-product" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary px-gutter-md py-gutter-sm min-h-[40px] rounded font-label text-label-lg transition-colors duration-state-change hover:bg-on-primary-container">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_box</span>
+            <span data-design-text-token="label-lg">Ajouter un article</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Bandeau d'alerte de stock (produits à vendre & matières premières) -->
+      <section id="stock-alert-banner" role="status" class="hidden rounded-md border border-warning bg-[#FDF2F2] px-gutter-md py-gutter-sm flex-wrap items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">warning</span>
+          <p id="stock-alert-text" class="font-label text-label-lg text-on-surface"></p>
+        </div>
+        <button id="btn-filter-alerts" type="button" class="font-label text-label-md text-primary hover:underline">Voir les articles en alerte</button>
+      </section>
+
+      <!-- Rubriques du module Gestion des stocks -->
+      <nav aria-label="Rubriques de gestion du stock" class="flex flex-wrap items-center gap-gutter-xs border-b border-outline-variant pb-2">
+        <button type="button" data-stock-tab="sellable" class="stock-tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-lg transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">storefront</span>
+          <span>Produits à vendre</span>
+        </button>
+        <button type="button" data-stock-tab="raw" class="stock-tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded bg-surface border border-outline-variant text-on-surface font-label text-label-lg hover:bg-secondary-container transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">science</span>
+          <span>Matières premières</span>
+        </button>
+        <button type="button" data-stock-tab="inventory" class="stock-tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded bg-surface border border-outline-variant text-on-surface font-label text-label-lg hover:bg-secondary-container transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+          <span>Inventaire des stocks</span>
+        </button>
+        <button type="button" data-stock-tab="movements" class="stock-tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded bg-surface border border-outline-variant text-on-surface font-label text-label-lg hover:bg-secondary-container transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+          <span>Historique des mouvements</span>
+        </button>
+      </nav>
+
+      <!-- Vue 1 & 2 : Produits à vendre / Matières premières -->
+      <div id="panel-articles" class="flex flex-col gap-gutter-md">
+        <section class="bg-surface border border-outline-variant rounded-md p-gutter-md grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center">
+          <div class="md:col-span-6 relative flex items-center">
+            <span class="material-symbols-outlined text-[18px] text-outline absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input id="stock-search" type="search" placeholder="Rechercher un article, un code ou une catégorie..." class="w-full rounded border border-outline-variant bg-surface pl-10 pr-3 py-2 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </div>
+          <div class="md:col-span-3">
+            <select id="category-filter" aria-label="Filtrer par catégorie" class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+              <option value="all">Toutes les catégories</option>
+              <option value="Alimentation">Alimentation</option>
+              <option value="Boissons">Boissons</option>
+              <option value="Ingrédients">Ingrédients</option>
+              <option value="Hygiène">Hygiène</option>
+            </select>
+          </div>
+          <div class="md:col-span-3">
+            <select id="status-filter" aria-label="Filtrer par statut" class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+              <option value="all">Tous les statuts</option>
+              <option value="Rupture de stock">Rupture de stock</option>
+              <option value="Critique">Critique</option>
+              <option value="Stock faible">Stock faible</option>
+              <option value="En stock">En stock</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container border-b border-outline-variant">
+                  <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Code</th>
+                  <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Article</th>
+                  <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Catégorie</th>
+                  <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Stock actuel</th>
+                  <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Seuil</th>
+                  <th id="th-price-col" class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Prix unitaire</th>
+                  <th id="th-extra-col" class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Composition</th>
+                  <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">État</th>
+                  <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="stock-table-body" class="divide-y divide-outline-variant"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Vue 3 : Inventaire des stocks -->
+      <div id="panel-inventory" class="hidden flex-col gap-gutter-lg">
+        <div class="bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-headline-sm text-on-surface">Inventaire physique et contrôle des stocks</h2>
+            <p class="font-body text-body-md text-on-surface-variant">Saisissez les quantités réellement comptées pour calculer automatiquement les écarts et régulariser les stocks.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <button id="btn-reset-inventory" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded border border-outline-variant bg-surface text-secondary font-label text-label-lg hover:bg-secondary-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>
+              <span>Réinitialiser les comptages</span>
+            </button>
+            <button id="btn-validate-inventory" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+              <span>Valider l&#39;inventaire</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- A. Inventaire des produits à vendre -->
+        <section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+          <div class="px-gutter-md py-gutter-sm bg-[#FDF2F2] border-b border-outline-variant">
+            <h3 class="font-headline text-title-md text-primary">A. Inventaire des produits à vendre</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container border-b border-outline-variant">
+                  <th class="px-gutter-md py-2.5 font-label text-label-md text-on-surface-variant uppercase">Nom du produit</th>
+                  <th class="px-gutter-md py-2.5 font-label text-label-md text-on-surface-variant uppercase">Code</th>
+                  <th class="px-gutter-md py-2.5 font-label text-label-md text-on-surface-variant uppercase">Catégorie</th>
+                  <th class="px-gutter-md py-2.5 font-label text-label-md text-on-surface-variant uppercase">Qté théorique</th>
+                  <th class="px-gutter-md py-2.5 font-label text-label-md text-on-surface-variant uppercase">Unité</th>
+                  <th class="px-gutter-md py-2.5 font-label text-label-md text-on-surface-variant uppercase">Seuil</th>
+                  <th class="px-gutter-md py-2.5 font-label text-label-md text-on-surface-variant uppercase">État</th>
+                  <th class="px-gutter-md py-2.5 font-label text-label-md text-on-surface-variant uppercase">Qté physique</th>
+                  <th class="px-gutter-md py-2.5 font-label text-label-md text-on-surface-variant uppercase text-right">Écart</th>
+                </tr>
+              </thead>
+              <tbody id="inv-sellable-body" class="divide-y divide-outline-variant"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- B. Inventaire des matières premières -->
+        <section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+          <div class="px-gutter-md py-gutter-sm bg-[#FDF2F2] border-b border-outline-variant">
+            <h3 class="font-headline text-title-md text-primary">B. Inventaire des matières premières</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container border-b border-outline-variant">
+                  <th class="px-gutter-md py-2.5 font-label text-label-md text-on-surface-variant uppercase">Nom de la matière première</th>
+                  <th class="px-gutter-md py-2.5 font-label text-label-md text-on-surface-variant uppercase">Catégorie</th>
+                  <th class="px-gutter-md py-2.5 font-label text-label-md text-on-surface-variant uppercase">Qté théorique</th>
+                  <th class="px-gutter-md py-2.5 font-label text-label-md text-on-surface-variant uppercase">Unité</th>
+                  <th class="px-gutter-md py-2.5 font-label text-label-md text-on-surface-variant uppercase">Seuil</th>
+                  <th class="px-gutter-md py-2.5 font-label text-label-md text-on-surface-variant uppercase">État</th>
+                  <th class="px-gutter-md py-2.5 font-label text-label-md text-on-surface-variant uppercase">Qté physique</th>
+                  <th class="px-gutter-md py-2.5 font-label text-label-md text-on-surface-variant uppercase text-right">Écart</th>
+                </tr>
+              </thead>
+              <tbody id="inv-raw-body" class="divide-y divide-outline-variant"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Vue 4 : Historique des mouvements de stock -->
+      <div id="panel-movements" class="hidden flex-col gap-gutter-md">
+        <section class="bg-surface border border-outline-variant rounded-md p-gutter-md grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center">
+          <div class="md:col-span-5 relative flex items-center">
+            <span class="material-symbols-outlined text-[18px] text-outline absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input id="mov-search" type="search" placeholder="Rechercher par article ou motif..." class="w-full rounded border border-outline-variant bg-surface pl-10 pr-3 py-2 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </div>
+          <div class="md:col-span-4">
+            <select id="mov-type-filter" aria-label="Filtrer par type de mouvement" class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+              <option value="all">Tous les types de mouvements</option>
+              <option value="Approvisionnement matière première">Approvisionnement matière première</option>
+              <option value="Fabrication / entrée produit fini">Fabrication / entrée produit fini</option>
+              <option value="Vente produit fini">Vente produit fini</option>
+              <option value="Ajustement d&#39;inventaire">Ajustement d&#39;inventaire</option>
+              <option value="Perte ou détérioration">Perte ou détérioration</option>
+            </select>
+          </div>
+          <div class="md:col-span-3">
+            <select id="mov-stocktype-filter" aria-label="Filtrer par type d&#39;article" class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+              <option value="all">Tous les articles</option>
+              <option value="Produit à vendre">Produits à vendre</option>
+              <option value="Matière première">Matières premières</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container border-b border-outline-variant">
+                  <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Date</th>
+                  <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Article</th>
+                  <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Type d&#39;article</th>
+                  <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Mouvement</th>
+                  <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider text-right">Entrée</th>
+                  <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider text-right">Sortie</th>
+                  <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider text-right">Restant</th>
+                  <th class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Motif / Observation</th>
+                </tr>
+              </thead>
+              <tbody id="mov-table-body" class="divide-y divide-outline-variant"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast-notification" role="status" aria-live="polite" class="hidden fixed bottom-6 right-6 z-[60] flex items-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md border shadow-lg max-w-md">
+    <span id="toast-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+    <span id="toast-message" class="font-body text-body-md"></span>
+  </div>
+
+  <!-- Modale Ajouter / Modifier un article -->
+  <div id="modal-add-product" role="dialog" aria-modal="true" aria-labelledby="modal-product-title" class="jestock-modal fixed inset-0 z-50 hidden items-start justify-center bg-black/50 p-4 pt-6 overflow-y-auto">
+    <div class="bg-surface border border-outline-variant rounded-md shadow-xl w-full max-w-2xl max-h-[870px] flex flex-col overflow-hidden" data-stitch-vh="max-h-[870px]===max-h-[85vh]">
+      <header class="px-gutter-lg py-gutter-sm border-b border-outline-variant flex items-center justify-between gap-gutter-md shrink-0">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_box</span>
+          </div>
+          <h2 id="modal-product-title" class="font-headline text-headline-sm text-on-surface">Ajouter un article</h2>
+        </div>
+        <button type="button" data-close-modal="modal-add-product" aria-label="Fermer" class="w-9 h-9 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <form id="form-add-product" class="flex-1 min-h-0 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md">
+        <div id="product-modal-error" data-modal-error class="hidden rounded border border-danger bg-danger-container px-gutter-md py-gutter-sm text-on-danger-container font-body text-body-md"></div>
+
+        <!-- Type de stock obligatoire -->
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface">Type de stock *</span>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <label class="flex items-center gap-gutter-sm border border-outline-variant rounded p-2.5 cursor-pointer hover:bg-surface-container-low">
+              <input type="radio" name="prod-stock-type" value="sellable" checked class="text-primary focus:ring-primary">
+              <div>
+                <p class="font-label text-label-lg text-on-surface">Produit à vendre</p>
+                <p class="font-body text-label-sm text-on-surface-variant">Commercialisé aux clients</p>
+              </div>
+            </label>
+            <label class="flex items-center gap-gutter-sm border border-outline-variant rounded p-2.5 cursor-pointer hover:bg-surface-container-low">
+              <input type="radio" name="prod-stock-type" value="raw" class="text-primary focus:ring-primary">
+              <div>
+                <p class="font-label text-label-lg text-on-surface">Matière première</p>
+                <p class="font-body text-label-sm text-on-surface-variant">Ingrédient de fabrication</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs sm:col-span-2">
+            <span id="prod-name-label" class="font-label text-label-md text-on-surface">Nom du produit *</span>
+            <input id="prod-name" type="text" required placeholder="Ex. Gnomi de riz" class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span id="prod-code-label" class="font-label text-label-md text-on-surface">Code article *</span>
+            <input id="prod-code" type="text" placeholder="PRD-007" class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-mono text-mono-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">Catégorie *</span>
+            <select id="prod-category" required class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+              <option value="Alimentation">Alimentation</option>
+              <option value="Boissons">Boissons</option>
+              <option value="Ingrédients">Ingrédients</option>
+              <option value="Hygiène">Hygiène</option>
+              <option value="Autres">Autres</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">Unité de mesure *</span>
+            <select id="prod-unit" required class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+              <option value="unité">Unité (unité)</option>
+              <option value="kg">Kilogramme (kg)</option>
+              <option value="g">Gramme (g)</option>
+              <option value="L">Litre (L)</option>
+              <option value="ml">Millilitre (ml)</option>
+              <option value="paquet">Paquet (paquet)</option>
+            </select>
+          </label>
+          <div id="prod-packet-wrapper" class="hidden flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">Contenu d&#39;un paquet (facultatif)</span>
+            <div class="flex gap-gutter-xs">
+              <input id="prod-packet-qty" type="number" step="any" min="0" placeholder="Ex. 1" class="w-1/2 rounded border border-outline-variant bg-surface px-2.5 py-2 font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none">
+              <select id="prod-packet-unit" class="w-1/2 rounded border border-outline-variant bg-surface px-2 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none">
+                <option value>Unité libre</option>
+                <option value="kg">kg</option>
+                <option value="g">g</option>
+                <option value="L">L</option>
+                <option value="ml">ml</option>
+                <option value="unité">unité(s)</option>
+              </select>
+            </div>
+          </div>
+          <label class="flex flex-col gap-gutter-xs">
+            <span id="prod-buy-label" class="font-label text-label-md text-on-surface">Prix d&#39;achat / Coût (FCFA) *</span>
+            <input id="prod-buy-price" type="number" min="0" required placeholder="1000" class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </label>
+          <label id="prod-sell-wrapper" class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">Prix de vente (FCFA) *</span>
+            <input id="prod-sell-price" type="number" min="1" placeholder="1500" class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">Quantité disponible *</span>
+            <input id="prod-stock" type="number" step="any" min="0" required placeholder="20" class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">Seuil d&#39;alerte *</span>
+            <input id="prod-threshold" type="number" step="any" min="0" required placeholder="5" class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </label>
+          <label class="flex flex-col gap-gutter-xs sm:col-span-2">
+            <span class="font-label text-label-md text-on-surface">Fournisseur (facultatif)</span>
+            <input id="prod-supplier" type="text" placeholder="Ex. Grossiste Central Dakar" class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </label>
+        </div>
+
+        <!-- Composition / Recette du produit (uniquement pour Produit à vendre) -->
+        <section id="prod-recipe-section" class="flex flex-col gap-gutter-sm border border-outline-variant rounded-md p-gutter-md bg-[#FDF2F2]">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div>
+              <h3 class="font-label text-label-lg text-primary">Composition / Recette du produit (pour 1 unité)</h3>
+              <p class="font-body text-label-sm text-on-surface-variant">Matières premières consommées lors de la fabrication d&#39;une unité.</p>
+            </div>
+            <button id="btn-add-recipe-line" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-primary bg-surface text-primary font-label text-label-md hover:bg-primary hover:text-on-primary transition-colors">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+              <span>Ajouter une matière première</span>
+            </button>
+          </div>
+          <div id="recipe-lines-container" class="flex flex-col gap-gutter-xs"></div>
+        </section>
+
+        <footer class="pt-gutter-md border-t border-outline-variant flex flex-wrap items-center justify-end gap-gutter-sm">
+          <button type="button" data-close-modal="modal-add-product" class="inline-flex items-center justify-center px-gutter-md py-2 rounded border border-outline-variant bg-surface text-secondary font-label text-label-lg hover:bg-secondary-container">Annuler</button>
+          <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+            <span id="prod-submit-label">Enregistrer l&#39;article</span>
+          </button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale Approvisionner (Fabrication produit à vendre ou Achat matière première) -->
+  <div id="modal-restock" role="dialog" aria-modal="true" aria-labelledby="modal-restock-title" class="jestock-modal fixed inset-0 z-50 hidden items-start justify-center bg-black/50 p-4 pt-6 overflow-y-auto">
+    <div class="bg-surface border border-outline-variant rounded-md shadow-xl w-full max-w-2xl max-h-[870px] flex flex-col overflow-hidden" data-stitch-vh="max-h-[870px]===max-h-[85vh]">
+      <header class="px-gutter-lg py-gutter-sm border-b border-outline-variant flex items-center justify-between gap-gutter-md shrink-0">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded bg-secondary text-on-secondary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_shipping</span>
+          </div>
+          <h2 id="modal-restock-title" class="font-headline text-headline-sm text-on-surface">Approvisionner le stock</h2>
+        </div>
+        <button type="button" data-close-modal="modal-restock" aria-label="Fermer" class="w-9 h-9 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <form id="form-restock" class="flex-1 min-h-0 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md">
+        <div id="restock-modal-error" data-modal-error class="hidden rounded border border-danger bg-danger-container px-gutter-md py-gutter-sm text-on-danger-container font-body text-body-md"></div>
+
+        <!-- Choix du type d'approvisionnement -->
+        <div class="grid grid-cols-2 gap-gutter-xs p-1 rounded border border-outline-variant bg-surface-container">
+          <button type="button" id="btn-restock-mode-sellable" class="px-3 py-2 rounded bg-primary text-on-primary font-label text-label-md transition-colors">
+            Produit à vendre (Fabrication)
+          </button>
+          <button type="button" id="btn-restock-mode-raw" class="px-3 py-2 rounded text-on-surface font-label text-label-md hover:bg-surface transition-colors">
+            Matière première (Achat)
+          </button>
+        </div>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span id="restock-select-label" class="font-label text-label-md text-on-surface">Produit à fabriquer / approvisionner *</span>
+          <select id="restock-product-select" required class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"></select>
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span id="restock-qty-label" class="font-label text-label-md text-on-surface">Quantité à fabriquer *</span>
+            <input id="restock-qty-input" type="number" step="any" min="0.001" value="10" required class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span id="restock-date-label" class="font-label text-label-md text-on-surface">Date de fabrication *</span>
+            <input id="restock-date-input" type="date" required class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </label>
+          <label id="restock-buy-wrapper" class="hidden flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">Prix d&#39;achat unitaire (FCFA) *</span>
+            <input id="restock-buy-input" type="number" min="0" value="0" class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </label>
+          <label id="restock-supplier-wrapper" class="hidden flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">Nom du fournisseur *</span>
+            <input id="restock-supplier-input" type="text" placeholder="Ex. Grossiste Central Dakar" class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+          </label>
+        </div>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface">Observation (facultative)</span>
+          <textarea id="restock-note-input" rows="2" placeholder="Ex. Production du matin ou livraison complète..." class="w-full rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"></textarea>
+        </label>
+
+        <!-- Récapitulatif des matières premières consommées (mode Fabrication) -->
+        <section id="restock-recipe-preview" class="flex flex-col gap-gutter-xs border border-outline-variant rounded-md p-gutter-md bg-[#FDF2F2]">
+          <h3 class="font-label text-label-lg text-primary">Matières premières qui seront consommées</h3>
+          <div id="restock-recipe-table-wrap" class="overflow-x-auto"></div>
+        </section>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm bg-surface-container border border-outline-variant rounded-md p-gutter-md">
+          <div class="flex flex-col">
+            <span class="font-label text-label-md text-on-surface-variant">Stock actuel</span>
+            <span id="restock-current-stock" class="font-headline text-headline-sm text-on-surface tabular-nums">0 unité</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-label text-label-md text-on-surface-variant">Nouveau stock</span>
+            <span id="restock-new-stock" class="font-headline text-headline-sm text-success tabular-nums">0 unité</span>
+          </div>
+          <div class="flex flex-col">
+            <span id="restock-third-label" class="font-label text-label-md text-on-surface-variant">Statut fabrication</span>
+            <span id="restock-total-cost" class="font-headline text-headline-sm text-primary tabular-nums">Prêt</span>
+          </div>
+        </div>
+
+        <footer class="pt-gutter-md border-t border-outline-variant flex flex-wrap items-center justify-end gap-gutter-sm">
+          <button type="button" data-close-modal="modal-restock" class="inline-flex items-center justify-center px-gutter-md py-2 rounded border border-outline-variant bg-surface text-secondary font-label text-label-lg hover:bg-secondary-container">Annuler</button>
+          <button id="btn-submit-restock" type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+            <span>Confirmer l&#39;approvisionnement</span>
+          </button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var STORE_KEY = 'jestock_app_state_v1';
+
+      function todayISO() {
+        var d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function roundQty(n) {
+        return Math.round((Number(n) || 0) * 1000) / 1000;
+      }
+
+      function fmtQty(n) {
+        var v = roundQty(n);
+        return v.toString().replace('.', ',');
+      }
+
+      var defaultRawMaterials = [
+        { id: 'raw-riz', code: 'MP-001', name: 'Riz', stockType: 'raw', category: 'Ingrédients', unit: 'kg', buyPrice: 600, price: 0, stock: 20, threshold: 5, supplier: 'Grossiste Central Dakar' },
+        { id: 'raw-sucre', code: 'MP-002', name: 'Sucre', stockType: 'raw', category: 'Ingrédients', unit: 'kg', buyPrice: 800, price: 0, stock: 8, threshold: 3, supplier: 'Grossiste Central Dakar' },
+        { id: 'raw-huile', code: 'MP-003', name: 'Huile', stockType: 'raw', category: 'Ingrédients', unit: 'L', buyPrice: 1200, price: 0, stock: 4, threshold: 2, supplier: 'Sénégal Distribution' },
+        { id: 'raw-farine', code: 'MP-004', name: 'Farine', stockType: 'raw', category: 'Ingrédients', unit: 'kg', buyPrice: 550, price: 0, stock: 12, threshold: 4, supplier: 'Grands Moulins' },
+        { id: 'raw-lait', code: 'MP-005', name: 'Lait', stockType: 'raw', category: 'Ingrédients', unit: 'L', buyPrice: 900, price: 0, stock: 1.5, threshold: 3, supplier: 'Laiterie du Berger' }
+      ];
+
+      var defaultProducts = [
+        {
+          id: 'prod-1', code: 'PRD-001', name: 'Gnomi de riz', stockType: 'sellable', category: 'Alimentation', unit: 'unité',
+          buyPrice: 450, price: 1000, stock: 25, threshold: 10, supplier: '',
+          recipe: [
+            { materialId: 'raw-riz', qty: 0.5, unit: 'kg' },
+            { materialId: 'raw-sucre', qty: 0.1, unit: 'kg' },
+            { materialId: 'raw-huile', qty: 0.05, unit: 'L' }
+          ]
+        },
+        { id: 'prod-2', code: 'PRD-002', name: 'Jus de bissap 1 L', stockType: 'sellable', category: 'Boissons', unit: 'L', buyPrice: 500, price: 1000, stock: 8, threshold: 10, supplier: '', recipe: [] },
+        { id: 'prod-3', code: 'PRD-003', name: 'Eau minérale 1,5 L', stockType: 'sellable', category: 'Boissons', unit: 'unité', buyPrice: 250, price: 400, stock: 0, threshold: 12, supplier: 'Kirène', recipe: [] },
+        { id: 'prod-4', code: 'PRD-004', name: 'Savon de ménage 250 g', stockType: 'sellable', category: 'Hygiène', unit: 'unité', buyPrice: 280, price: 400, stock: 38, threshold: 12, supplier: 'Grossiste Central Dakar', recipe: [] }
+      ];
+
+      var defaultMovements = [
+        { id: 'MOV-001', date: todayISO(), itemId: 'raw-riz', itemName: 'Riz', stockType: 'Matière première', movementType: 'Approvisionnement matière première', qtyIn: 20, qtyOut: 0, unit: 'kg', remainingStock: 20, reason: 'Stock initial / Approvisionnement Grossiste Central' },
+        { id: 'MOV-002', date: todayISO(), itemId: 'prod-1', itemName: 'Gnomi de riz', stockType: 'Produit à vendre', movementType: 'Fabrication / entrée produit fini', qtyIn: 25, qtyOut: 0, unit: 'unité', remainingStock: 25, reason: 'Production initiale' }
+      ];
+
+      function loadState() {
+        var state = null;
+        try {
+          var raw = window.localStorage.getItem(STORE_KEY);
+          if (raw) state = JSON.parse(raw);
+        } catch (err) {}
+        if (!state || typeof state !== 'object' || !Array.isArray(state.products) || !state.products.length) {
+          state = {
+            products: defaultProducts.concat(defaultRawMaterials),
+            orders: [],
+            expenses: [],
+            stockMovements: defaultMovements.slice(),
+            inventories: [],
+            cashBalance: 342000
+          };
+          saveState(state);
+          return state;
+        }
+        // Migration douce des données existantes
+        var hasRaw = state.products.some(function (p) { return p.stockType === 'raw'; });
+        state.products.forEach(function (p) {
+          if (!p.stockType) p.stockType = 'sellable';
+          if (p.stockType === 'sellable' && !Array.isArray(p.recipe)) p.recipe = [];
+        });
+        if (!hasRaw) {
+          defaultRawMaterials.forEach(function (rm) {
+            if (!state.products.some(function (p) { return p.id === rm.id; })) {
+              state.products.push(rm);
+            }
+          });
+        }
+        if (!Array.isArray(state.stockMovements)) state.stockMovements = defaultMovements.slice();
+        if (!Array.isArray(state.inventories)) state.inventories = [];
+        saveState(state);
+        return state;
+      }
+
+      function saveState(state) {
+        try {
+          window.localStorage.setItem(STORE_KEY, JSON.stringify(state));
+        } catch (err) {}
+      }
+
+      var appState = loadState();
+      var activeTab = 'sellable'; // sellable | raw | inventory | movements
+      var editingItemId = null;
+      var restockMode = 'sellable'; // sellable | raw
+
+      var tbody = document.getElementById('stock-table-body');
+      var search = document.getElementById('stock-search');
+      var cat = document.getElementById('category-filter');
+      var status = document.getElementById('status-filter');
+      var subtitle = document.getElementById('stock-summary-subtitle');
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, function (m) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+        });
+      }
+
+      function formatFCFA(n) {
+        return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
+      }
+
+      function getStatus(p) {
+        var qty = roundQty(p.stock);
+        var th = roundQty(typeof p.threshold === 'number' ? p.threshold : 5);
+        if (qty <= 0) return 'Rupture de stock';
+        if (qty <= Math.max(0.5, th / 2)) return 'Critique';
+        if (qty <= th) return 'Stock faible';
+        return 'En stock';
+      }
+
+      function renderStatusBadge(st) {
+        if (st === 'Rupture de stock') {
+          return '<span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-danger text-on-danger font-label text-label-md"><span class="material-symbols-outlined text-[14px]">block</span><span>Rupture de stock</span></span>';
+        }
+        if (st === 'Critique') {
+          return '<span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-danger-container text-on-danger-container font-label text-label-md"><span class="material-symbols-outlined text-[14px]">error</span><span>Critique</span></span>';
+        }
+        if (st === 'Stock faible') {
+          return '<span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-md"><span class="material-symbols-outlined text-[14px]">warning</span><span>Stock faible</span></span>';
+        }
+        return '<span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-md"><span class="material-symbols-outlined text-[14px]">check_circle</span><span>En stock</span></span>';
+      }
+
+      // --- Conversions d'unités compatibles (1 kg = 1000 g, 1 L = 1000 ml) ---
+      function convertUnitQty(qty, fromUnit, toUnit, material) {
+        var q = Number(qty) || 0;
+        if (!fromUnit || !toUnit || fromUnit === toUnit) return q;
+        if (fromUnit === 'g' && toUnit === 'kg') return q / 1000;
+        if (fromUnit === 'kg' && toUnit === 'g') return q * 1000;
+        if (fromUnit === 'ml' && toUnit === 'L') return q / 1000;
+        if (fromUnit === 'L' && toUnit === 'ml') return q * 1000;
+        // Paquet avec contenu explicitement défini
+        if (material && material.unit === 'paquet' && Number(material.packageContentQty) > 0 && material.packageContentUnit) {
+          var inBase = convertUnitQty(q, fromUnit, material.packageContentUnit, null);
+          if (inBase !== null) return inBase / Number(material.packageContentQty);
+        }
+        return null; // Unités incompatibles
+      }
+
+      function getCompatibleUnitsForMaterial(mat) {
+        if (!mat) return ['kg', 'g', 'L', 'ml', 'unité', 'paquet'];
+        if (mat.unit === 'kg' || mat.unit === 'g') return ['kg', 'g'];
+        if (mat.unit === 'L' || mat.unit === 'ml') return ['L', 'ml'];
+        if (mat.unit === 'paquet' && Number(mat.packageContentQty) > 0 && mat.packageContentUnit) {
+          if (mat.packageContentUnit === 'kg' || mat.packageContentUnit === 'g') return ['paquet', 'kg', 'g'];
+          if (mat.packageContentUnit === 'L' || mat.packageContentUnit === 'ml') return ['paquet', 'L', 'ml'];
+          return ['paquet', mat.packageContentUnit];
+        }
+        return [mat.unit || 'unité'];
+      }
+
+      function recordMovement(item, movementType, qtyIn, qtyOut, reason, customDate) {
+        appState.stockMovements.unshift({
+          id: 'MOV-' + String(appState.stockMovements.length + 1).padStart(3, '0') + '-' + Math.floor(Math.random() * 90 + 10),
+          date: customDate || todayISO(),
+          itemId: item.id,
+          itemName: item.name,
+          stockType: item.stockType === 'raw' ? 'Matière première' : 'Produit à vendre',
+          movementType: movementType,
+          qtyIn: roundQty(qtyIn),
+          qtyOut: roundQty(qtyOut),
+          unit: item.unit || 'unité',
+          remainingStock: roundQty(item.stock),
+          reason: reason || ''
+        });
+      }
+
+      var toastTimer = null;
+      function showToast(message, type) {
+        var toast = document.getElementById('toast-notification');
+        var toastIcon = document.getElementById('toast-icon');
+        var toastMsg = document.getElementById('toast-message');
+        if (!toast || !toastIcon || !toastMsg) return;
+        toastMsg.textContent = message;
+        toast.className = type === 'error'
+          ? 'fixed bottom-6 right-6 z-[60] flex items-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md border border-danger bg-danger-container text-on-danger-container shadow-lg max-w-md'
+          : 'fixed bottom-6 right-6 z-[60] flex items-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md border border-success bg-success-container text-on-success-container shadow-lg max-w-md';
+        toastIcon.textContent = type === 'error' ? 'error' : 'check_circle';
+        toast.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.add('hidden'); }, 4500);
+      }
+
+      function updateAlertsBanner() {
+        var sellables = appState.products.filter(function (p) { return p.stockType !== 'raw'; });
+        var raws = appState.products.filter(function (p) { return p.stockType === 'raw'; });
+        var alertSell = sellables.filter(function (p) { return getStatus(p) !== 'En stock'; }).length;
+        var alertRaw = raws.filter(function (p) { return getStatus(p) !== 'En stock'; }).length;
+        var ruptures = appState.products.filter(function (p) { return getStatus(p) === 'Rupture de stock'; }).length;
+
+        if (subtitle) {
+          subtitle.textContent = sellables.length + ' produit(s) à vendre · ' + raws.length + ' matière(s) première(s) · ' + (alertSell + alertRaw) + ' alerte(s)';
+        }
+        var banner = document.getElementById('stock-alert-banner');
+        var textEl = document.getElementById('stock-alert-text');
+        if (!banner || !textEl) return;
+        if (alertSell + alertRaw > 0) {
+          textEl.textContent = 'Alertes de stock : ' + alertSell + ' produit(s) à vendre et ' + alertRaw + ' matière(s) première(s) sous le seuil' + (ruptures > 0 ? ' (dont ' + ruptures + ' en rupture de stock)' : '') + '.';
+          banner.classList.remove('hidden');
+          banner.classList.add('flex');
+        } else {
+          banner.classList.add('hidden');
+          banner.classList.remove('flex');
+        }
+      }
+
+      function renderArticlesTable() {
+        if (!tbody) return;
+        var isRawTab = activeTab === 'raw';
+        var list = appState.products.filter(function (p) {
+          return isRawTab ? p.stockType === 'raw' : p.stockType !== 'raw';
+        });
+
+        document.getElementById('th-price-col').textContent = isRawTab ? "Prix d'achat" : 'Prix de vente';
+        document.getElementById('th-extra-col').textContent = isRawTab ? 'Fournisseur' : 'Composition';
+
+        var q = (search && search.value ? search.value : '').toLowerCase();
+        var c = cat ? cat.value : 'all';
+        var s = status ? status.value : 'all';
+        tbody.innerHTML = '';
+
+        var filtered = list.filter(function (p) {
+          var st = getStatus(p);
+          var text = ((p.code || '') + ' ' + (p.name || '') + ' ' + (p.category || '')).toLowerCase();
+          return (!q || text.indexOf(q) !== -1) && (c === 'all' || p.category === c) && (s === 'all' || st === s);
+        });
+
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="9" class="px-gutter-md py-8 text-center font-body text-body-md text-on-surface-variant">Aucun article trouvé pour ces critères.</td></tr>';
+          return;
+        }
+
+        filtered.forEach(function (p) {
+          var st = getStatus(p);
+          var extraCell = isRawTab
+            ? escapeHtml(p.supplier || '—')
+            : (Array.isArray(p.recipe) && p.recipe.length
+                ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FDF2F2] text-primary font-label text-label-md">' + p.recipe.length + ' ingrédient' + (p.recipe.length > 1 ? 's' : '') + '</span>'
+                : '<span class="text-on-surface-variant font-body text-label-md">Aucune recette</span>');
+
+          var priceVal = isRawTab ? formatFCFA(p.buyPrice) : formatFCFA(p.price);
+
+          var tr = document.createElement('tr');
+          tr.className = 'stock-row hover:bg-surface-container-low';
+          tr.innerHTML =
+            '<td class="px-gutter-md py-3.5 font-mono text-mono-sm text-on-surface-variant">' + escapeHtml(p.code || '—') + '</td>' +
+            '<td class="px-gutter-md py-3.5 font-label text-label-lg text-on-surface">' + escapeHtml(p.name) + '</td>' +
+            '<td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant">' + escapeHtml(p.category) + '</td>' +
+            '<td class="px-gutter-md py-3.5 font-label text-label-lg text-on-surface tabular-nums">' + fmtQty(p.stock) + ' ' + escapeHtml(p.unit || 'unité') + '</td>' +
+            '<td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant tabular-nums">' + fmtQty(p.threshold) + ' ' + escapeHtml(p.unit || 'unité') + '</td>' +
+            '<td class="px-gutter-md py-3.5 font-label text-label-lg text-on-surface tabular-nums">' + priceVal + '</td>' +
+            '<td class="px-gutter-md py-3.5">' + extraCell + '</td>' +
+            '<td class="px-gutter-md py-3.5">' + renderStatusBadge(st) + '</td>' +
+            '<td class="px-gutter-md py-3.5 text-right whitespace-nowrap">' +
+              '<button type="button" data-edit-id="' + escapeHtml(p.id) + '" class="font-label text-label-md text-secondary hover:underline mr-3">Modifier</button>' +
+              '<button type="button" data-restock-id="' + escapeHtml(p.id) + '" class="font-label text-label-md text-primary hover:underline">' + (isRawTab ? 'Approvisionner' : 'Fabriquer / Entrée') + '</button>' +
+            '</td>';
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll('[data-restock-id]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openRestockModal(btn.getAttribute('data-restock-id'));
+          });
+        });
+        tbody.querySelectorAll('[data-edit-id]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openArticleModal(btn.getAttribute('data-edit-id'));
+          });
+        });
+      }
+
+      // --- Inventaire des stocks ---
+      function renderInventoryTables() {
+        var sellBody = document.getElementById('inv-sellable-body');
+        var rawBody = document.getElementById('inv-raw-body');
+        if (!sellBody || !rawBody) return;
+
+        function buildRow(p, includeCode) {
+          var st = getStatus(p);
+          var tr = document.createElement('tr');
+          tr.className = 'hover:bg-surface-container-low';
+          tr.innerHTML =
+            '<td class="px-gutter-md py-3 font-label text-label-lg text-on-surface">' + escapeHtml(p.name) + '</td>' +
+            (includeCode ? '<td class="px-gutter-md py-3 font-mono text-mono-sm text-on-surface-variant">' + escapeHtml(p.code || '—') + '</td>' : '') +
+            '<td class="px-gutter-md py-3 font-body text-body-md text-on-surface-variant">' + escapeHtml(p.category) + '</td>' +
+            '<td class="px-gutter-md py-3 font-label text-label-lg text-on-surface tabular-nums">' + fmtQty(p.stock) + '</td>' +
+            '<td class="px-gutter-md py-3 font-body text-body-md text-on-surface-variant">' + escapeHtml(p.unit || 'unité') + '</td>' +
+            '<td class="px-gutter-md py-3 font-body text-body-md text-on-surface-variant tabular-nums">' + fmtQty(p.threshold) + '</td>' +
+            '<td class="px-gutter-md py-3">' + renderStatusBadge(st) + '</td>' +
+            '<td class="px-gutter-md py-3"><input type="number" step="any" min="0" data-inv-id="' + escapeHtml(p.id) + '" data-theo="' + roundQty(p.stock) + '" value="' + roundQty(p.stock) + '" class="inv-phys-input w-24 rounded border border-outline-variant bg-surface px-2.5 py-1.5 font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none"></td>' +
+            '<td class="px-gutter-md py-3 text-right font-label text-label-lg tabular-nums inv-diff-cell" data-diff-for="' + escapeHtml(p.id) + '">0 ' + escapeHtml(p.unit || 'unité') + '</td>';
+          return tr;
+        }
+
+        sellBody.innerHTML = '';
+        rawBody.innerHTML = '';
+        appState.products.filter(function (p) { return p.stockType !== 'raw'; }).forEach(function (p) {
+          sellBody.appendChild(buildRow(p, true));
+        });
+        appState.products.filter(function (p) { return p.stockType === 'raw'; }).forEach(function (p) {
+          rawBody.appendChild(buildRow(p, false));
+        });
+
+        document.querySelectorAll('.inv-phys-input').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            var id = inp.getAttribute('data-inv-id');
+            var theo = parseFloat(inp.getAttribute('data-theo')) || 0;
+            var phys = parseFloat(inp.value);
+            var item = appState.products.find(function (p) { return p.id === id; });
+            var unit = item ? (item.unit || 'unité') : '';
+            var cell = document.querySelector('[data-diff-for="' + id + '"]');
+            if (!cell) return;
+            if (isNaN(phys) || phys < 0) {
+              cell.textContent = '—';
+              cell.className = 'px-gutter-md py-3 text-right font-label text-label-lg text-on-surface-variant inv-diff-cell';
+              return;
+            }
+            var diff = roundQty(phys - theo);
+            cell.textContent = (diff > 0 ? '+' : '') + fmtQty(diff) + ' ' + unit;
+            cell.className = 'px-gutter-md py-3 text-right font-label text-label-lg tabular-nums inv-diff-cell ' +
+              (diff < 0 ? 'text-danger' : (diff > 0 ? 'text-success' : 'text-on-surface-variant'));
+          });
+        });
+      }
+
+      document.getElementById('btn-reset-inventory').addEventListener('click', function () {
+        renderInventoryTables();
+        showToast('Comptages réinitialisés aux quantités théoriques.', 'success');
+      });
+
+      document.getElementById('btn-validate-inventory').addEventListener('click', function () {
+        var inputs = Array.prototype.slice.call(document.querySelectorAll('.inv-phys-input'));
+        var adjustments = 0;
+        var invDate = todayISO();
+
+        for (var i = 0; i < inputs.length; i++) {
+          var val = parseFloat(inputs[i].value);
+          if (isNaN(val) || val < 0) {
+            showToast('Veuillez saisir des quantités physiques valides (>= 0) pour tous les articles.', 'error');
+            return;
+          }
+        }
+
+        inputs.forEach(function (inp) {
+          var id = inp.getAttribute('data-inv-id');
+          var item = appState.products.find(function (p) { return p.id === id; });
+          if (!item) return;
+          var oldQty = roundQty(item.stock);
+          var newQty = roundQty(parseFloat(inp.value));
+          var diff = roundQty(newQty - oldQty);
+          if (diff !== 0) {
+            adjustments += 1;
+            item.stock = newQty;
+            appState.inventories.unshift({
+              id: 'INV-' + Date.now() + '-' + adjustments,
+              date: invDate,
+              itemId: item.id,
+              itemName: item.name,
+              stockType: item.stockType === 'raw' ? 'Matière première' : 'Produit à vendre',
+              theoreticalQty: oldQty,
+              physicalQty: newQty,
+              diff: diff,
+              unit: item.unit || 'unité'
+            });
+            recordMovement(
+              item,
+              "Ajustement d'inventaire",
+              diff > 0 ? diff : 0,
+              diff < 0 ? Math.abs(diff) : 0,
+              'Inventaire physique du ' + invDate + ' (théorique : ' + fmtQty(oldQty) + ' → physique : ' + fmtQty(newQty) + ')',
+              invDate
+            );
+          }
+        });
+
+        saveState(appState);
+        renderAll();
+        showToast(adjustments > 0
+          ? 'Inventaire validé : ' + adjustments + ' ajustement(s) enregistré(s) dans l\'historique.'
+          : 'Inventaire validé : aucun écart constaté.', 'success');
+      });
+
+      // --- Historique des mouvements ---
+      function renderMovementsTable() {
+        var movBody = document.getElementById('mov-table-body');
+        if (!movBody) return;
+        var q = (document.getElementById('mov-search').value || '').toLowerCase();
+        var mt = document.getElementById('mov-type-filter').value;
+        var st = document.getElementById('mov-stocktype-filter').value;
+
+        var list = (appState.stockMovements || []).filter(function (m) {
+          var text = ((m.itemName || '') + ' ' + (m.reason || '') + ' ' + (m.movementType || '')).toLowerCase();
+          return (!q || text.indexOf(q) !== -1) &&
+            (mt === 'all' || m.movementType === mt) &&
+            (st === 'all' || m.stockType === st);
+        });
+
+        if (!list.length) {
+          movBody.innerHTML = '<tr><td colspan="8" class="px-gutter-md py-8 text-center font-body text-body-md text-on-surface-variant">Aucun mouvement enregistré pour ces critères.</td></tr>';
+          return;
+        }
+
+        movBody.innerHTML = list.map(function (m) {
+          return '<tr class="hover:bg-surface-container-low">' +
+            '<td class="px-gutter-md py-3 font-body text-body-md text-on-surface-variant tabular-nums">' + escapeHtml(m.date) + '</td>' +
+            '<td class="px-gutter-md py-3 font-label text-label-lg text-on-surface">' + escapeHtml(m.itemName) + '</td>' +
+            '<td class="px-gutter-md py-3 font-body text-body-md text-on-surface-variant">' + escapeHtml(m.stockType) + '</td>' +
+            '<td class="px-gutter-md py-3"><span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-label text-label-md">' + escapeHtml(m.movementType) + '</span></td>' +
+            '<td class="px-gutter-md py-3 text-right font-label text-label-lg text-success tabular-nums">' + (m.qtyIn > 0 ? '+' + fmtQty(m.qtyIn) + ' ' + escapeHtml(m.unit) : '—') + '</td>' +
+            '<td class="px-gutter-md py-3 text-right font-label text-label-lg text-danger tabular-nums">' + (m.qtyOut > 0 ? '-' + fmtQty(m.qtyOut) + ' ' + escapeHtml(m.unit) : '—') + '</td>' +
+            '<td class="px-gutter-md py-3 text-right font-label text-label-lg text-on-surface tabular-nums">' + fmtQty(m.remainingStock) + ' ' + escapeHtml(m.unit) + '</td>' +
+            '<td class="px-gutter-md py-3 font-body text-body-md text-on-surface-variant">' + escapeHtml(m.reason || '—') + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      document.getElementById('mov-search').addEventListener('input', renderMovementsTable);
+      document.getElementById('mov-type-filter').addEventListener('change', renderMovementsTable);
+      document.getElementById('mov-stocktype-filter').addEventListener('change', renderMovementsTable);
+
+      // --- Navigation par onglets ---
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.stock-tab-btn').forEach(function (btn) {
+          var isTarget = btn.getAttribute('data-stock-tab') === tab;
+          btn.className = isTarget
+            ? 'stock-tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-lg transition-colors'
+            : 'stock-tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded bg-surface border border-outline-variant text-on-surface font-label text-label-lg hover:bg-secondary-container transition-colors';
+        });
+        document.getElementById('panel-articles').classList.toggle('hidden', tab !== 'sellable' && tab !== 'raw');
+        document.getElementById('panel-inventory').classList.toggle('hidden', tab !== 'inventory');
+        document.getElementById('panel-inventory').classList.toggle('flex', tab === 'inventory');
+        document.getElementById('panel-movements').classList.toggle('hidden', tab !== 'movements');
+        document.getElementById('panel-movements').classList.toggle('flex', tab === 'movements');
+        renderAll();
+      }
+
+      document.querySelectorAll('.stock-tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-stock-tab'));
+        });
+      });
+
+      document.getElementById('btn-filter-alerts').addEventListener('click', function () {
+        if (activeTab !== 'sellable' && activeTab !== 'raw') switchTab('sellable');
+        status.value = 'Critique';
+        renderArticlesTable();
+      });
+
+      function renderAll() {
+        updateAlertsBanner();
+        if (activeTab === 'sellable' || activeTab === 'raw') renderArticlesTable();
+        else if (activeTab === 'inventory') renderInventoryTables();
+        else if (activeTab === 'movements') renderMovementsTable();
+      }
+
+      // --- Gestion générique des modales ---
+      var activeModalId = null;
+      var modalDirtyMap = {};
+
+      function setModalError(errorId, msg) {
+        var el = document.getElementById(errorId);
+        if (!el) return;
+        if (msg) {
+          el.textContent = msg;
+          el.classList.remove('hidden');
+        } else {
+          el.textContent = '';
+          el.classList.add('hidden');
+        }
+      }
+
+      function openModal(modalId) {
+        var modal = document.getElementById(modalId);
+        if (!modal) return;
+        activeModalId = modalId;
+        modalDirtyMap[modalId] = false;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.classList.add('overflow-hidden');
+      }
+
+      function closeModal(modalId) {
+        var modal = document.getElementById(modalId);
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        modalDirtyMap[modalId] = false;
+        if (activeModalId === modalId) activeModalId = null;
+        document.body.classList.remove('overflow-hidden');
+      }
+
+      document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          closeModal(btn.getAttribute('data-close-modal'));
+        });
+      });
+
+      document.querySelectorAll('.jestock-modal').forEach(function (backdrop) {
+        var id = backdrop.id;
+        var form = backdrop.querySelector('form');
+        if (form) {
+          form.addEventListener('input', function () { modalDirtyMap[id] = true; });
+          form.addEventListener('change', function () { modalDirtyMap[id] = true; });
+        }
+        backdrop.addEventListener('click', function (e) {
+          if (e.target === backdrop) {
+            if (modalDirtyMap[id]) {
+              var errEl = backdrop.querySelector('[data-modal-error]');
+              if (errEl) {
+                errEl.textContent = 'Saisie en cours : utilisez Annuler ou × pour fermer sans enregistrer.';
+                errEl.classList.remove('hidden');
+              }
+              return;
+            }
+            closeModal(id);
+          }
+        });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && activeModalId) closeModal(activeModalId);
+      });
+
+      // --- Modale Ajouter / Modifier un article + Recette ---
+      var formAddProduct = document.getElementById('form-add-product');
+      var recipeContainer = document.getElementById('recipe-lines-container');
+      var unitSelect = document.getElementById('prod-unit');
+      var packetWrapper = document.getElementById('prod-packet-wrapper');
+
+      function syncArticleTypeUI() {
+        var stockType = document.querySelector('input[name="prod-stock-type"]:checked').value;
+        var isRaw = stockType === 'raw';
+        document.getElementById('prod-name-label').textContent = isRaw ? 'Nom de la matière première *' : 'Nom du produit *';
+        document.getElementById('prod-code-label').textContent = isRaw ? 'Code article (facultatif)' : 'Code article *';
+        document.getElementById('prod-code').required = !isRaw;
+        document.getElementById('prod-sell-wrapper').classList.toggle('hidden', isRaw);
+        document.getElementById('prod-sell-price').required = !isRaw;
+        document.getElementById('prod-recipe-section').classList.toggle('hidden', isRaw);
+        document.getElementById('prod-recipe-section').classList.toggle('flex', !isRaw);
+        packetWrapper.classList.toggle('hidden', unitSelect.value !== 'paquet');
+        packetWrapper.classList.toggle('flex', unitSelect.value === 'paquet');
+      }
+
+      document.querySelectorAll('input[name="prod-stock-type"]').forEach(function (r) {
+        r.addEventListener('change', syncArticleTypeUI);
+      });
+      unitSelect.addEventListener('change', syncArticleTypeUI);
+
+      function addRecipeLine(materialId, qty, unit) {
+        var raws = appState.products.filter(function (p) { return p.stockType === 'raw'; });
+        if (!raws.length) {
+          showToast('Ajoutez d\'abord au moins une matière première.', 'error');
+          return;
+        }
+        var chosenMat = raws.find(function (r) { return r.id === materialId; }) || raws[0];
+        var row = document.createElement('div');
+        row.className = 'recipe-line-row grid grid-cols-1 sm:grid-cols-12 gap-gutter-xs items-center bg-surface border border-outline-variant rounded p-2';
+
+        var matOptions = raws.map(function (r) {
+          return '<option value="' + escapeHtml(r.id) + '"' + (r.id === chosenMat.id ? ' selected' : '') + '>' + escapeHtml(r.name) + ' (' + escapeHtml(r.unit) + ')</option>';
+        }).join('');
+
+        var compatUnits = getCompatibleUnitsForMaterial(chosenMat);
+        var chosenUnit = (unit && compatUnits.indexOf(unit) !== -1) ? unit : chosenMat.unit;
+        var unitOptions = compatUnits.map(function (u) {
+          return '<option value="' + escapeHtml(u) + '"' + (u === chosenUnit ? ' selected' : '') + '>' + escapeHtml(u) + '</option>';
+        }).join('');
+
+        row.innerHTML =
+          '<div class="sm:col-span-6"><select class="rec-mat w-full rounded border border-outline-variant bg-surface px-2 py-1.5 font-body text-body-md text-on-surface">' + matOptions + '</select></div>' +
+          '<div class="sm:col-span-3"><input type="number" step="any" min="0.001" value="' + (qty || 0.5) + '" placeholder="Qté" class="rec-qty w-full rounded border border-outline-variant bg-surface px-2 py-1.5 font-body text-body-md text-on-surface tabular-nums"></div>' +
+          '<div class="sm:col-span-2"><select class="rec-unit w-full rounded border border-outline-variant bg-surface px-2 py-1.5 font-body text-body-md text-on-surface">' + unitOptions + '</select></div>' +
+          '<div class="sm:col-span-1 flex justify-end"><button type="button" class="rec-del w-8 h-8 rounded flex items-center justify-center text-danger hover:bg-danger-container"><span class="material-symbols-outlined text-[18px]">delete</span></button></div>';
+
+        var matSel = row.querySelector('.rec-mat');
+        var unitSel = row.querySelector('.rec-unit');
+        matSel.addEventListener('change', function () {
+          var m = appState.products.find(function (p) { return p.id === matSel.value; });
+          var units = getCompatibleUnitsForMaterial(m);
+          unitSel.innerHTML = units.map(function (u) { return '<option value="' + escapeHtml(u) + '">' + escapeHtml(u) + '</option>'; }).join('');
+        });
+        row.querySelector('.rec-del').addEventListener('click', function () {
+          row.remove();
+        });
+        recipeContainer.appendChild(row);
+      }
+
+      document.getElementById('btn-add-recipe-line').addEventListener('click', function () {
+        addRecipeLine(null, 0.5, null);
+      });
+
+      function openArticleModal(editId) {
+        editingItemId = editId || null;
+        formAddProduct.reset();
+        recipeContainer.innerHTML = '';
+        setModalError('product-modal-error', '');
+
+        if (editingItemId) {
+          var item = appState.products.find(function (p) { return p.id === editingItemId; });
+          if (!item) return;
+          document.getElementById('modal-product-title').textContent = 'Modifier ' + item.name;
+          document.getElementById('prod-submit-label').textContent = 'Mettre à jour';
+          var radio = document.querySelector('input[name="prod-stock-type"][value="' + (item.stockType || 'sellable') + '"]');
+          if (radio) radio.checked = true;
+          document.getElementById('prod-name').value = item.name || '';
+          document.getElementById('prod-code').value = item.code || '';
+          document.getElementById('prod-category').value = item.category || 'Alimentation';
+          unitSelect.value = item.unit || 'unité';
+          document.getElementById('prod-packet-qty').value = item.packageContentQty || '';
+          document.getElementById('prod-packet-unit').value = item.packageContentUnit || '';
+          document.getElementById('prod-buy-price').value = Number(item.buyPrice) || 0;
+          document.getElementById('prod-sell-price').value = Number(item.price) || '';
+          document.getElementById('prod-stock').value = roundQty(item.stock);
+          document.getElementById('prod-threshold').value = roundQty(item.threshold);
+          document.getElementById('prod-supplier').value = item.supplier || '';
+          if (item.stockType !== 'raw' && Array.isArray(item.recipe)) {
+            item.recipe.forEach(function (r) { addRecipeLine(r.materialId, r.qty, r.unit); });
+          }
+        } else {
+          document.getElementById('modal-product-title').textContent = 'Ajouter un article';
+          document.getElementById('prod-submit-label').textContent = "Enregistrer l'article";
+          var defaultType = activeTab === 'raw' ? 'raw' : 'sellable';
+          document.querySelector('input[name="prod-stock-type"][value="' + defaultType + '"]').checked = true;
+          unitSelect.value = defaultType === 'raw' ? 'kg' : 'unité';
+        }
+        syncArticleTypeUI();
+        openModal('modal-add-product');
+      }
+
+      document.getElementById('btn-stock-add-product').addEventListener('click', function () {
+        openArticleModal(null);
+      });
+
+      formAddProduct.addEventListener('submit', function (e) {
+        e.preventDefault();
+        setModalError('product-modal-error', '');
+        var stockType = document.querySelector('input[name="prod-stock-type"]:checked').value;
+        var name = document.getElementById('prod-name').value.trim();
+        var code = document.getElementById('prod-code').value.trim();
+        var category = document.getElementById('prod-category').value;
+        var unit = unitSelect.value;
+        var packetQty = parseFloat(document.getElementById('prod-packet-qty').value);
+        var packetUnit = document.getElementById('prod-packet-unit').value;
+        var buyPrice = parseFloat(document.getElementById('prod-buy-price').value);
+        var price = stockType === 'raw' ? 0 : parseFloat(document.getElementById('prod-sell-price').value);
+        var stock = roundQty(parseFloat(document.getElementById('prod-stock').value));
+        var threshold = roundQty(parseFloat(document.getElementById('prod-threshold').value));
+        var supplier = document.getElementById('prod-supplier').value.trim();
+
+        if (!name || (stockType === 'sellable' && !code)) {
+          setModalError('product-modal-error', 'Le nom et le code article (pour un produit à vendre) sont obligatoires.');
+          return;
+        }
+        if (isNaN(buyPrice) || buyPrice < 0 || (stockType === 'sellable' && (isNaN(price) || price <= 0)) || isNaN(stock) || stock < 0 || isNaN(threshold) || threshold < 0) {
+          setModalError('product-modal-error', 'Veuillez saisir des prix, quantités et seuils valides.');
+          return;
+        }
+        if (code) {
+          var dup = appState.products.some(function (p) {
+            return p.id !== editingItemId && (p.code || '').toLowerCase() === code.toLowerCase();
+          });
+          if (dup) {
+            setModalError('product-modal-error', 'Ce code article existe déjà dans le stock.');
+            return;
+          }
+        }
+
+        var recipe = [];
+        if (stockType === 'sellable') {
+          var rows = Array.prototype.slice.call(recipeContainer.querySelectorAll('.recipe-line-row'));
+          for (var i = 0; i < rows.length; i++) {
+            var matId = rows[i].querySelector('.rec-mat').value;
+            var rQty = roundQty(parseFloat(rows[i].querySelector('.rec-qty').value));
+            var rUnit = rows[i].querySelector('.rec-unit').value;
+            if (!matId || isNaN(rQty) || rQty <= 0) {
+              setModalError('product-modal-error', 'Chaque ligne de la recette doit avoir une quantité supérieure à zéro.');
+              return;
+            }
+            recipe.push({ materialId: matId, qty: rQty, unit: rUnit });
+          }
+        }
+
+        if (editingItemId) {
+          var existing = appState.products.find(function (p) { return p.id === editingItemId; });
+          if (existing) {
+            existing.stockType = stockType;
+            existing.name = name;
+            existing.code = code || existing.code;
+            existing.category = category;
+            existing.unit = unit;
+            existing.packageContentQty = (!isNaN(packetQty) && packetQty > 0) ? packetQty : null;
+            existing.packageContentUnit = packetUnit || '';
+            existing.buyPrice = buyPrice;
+            existing.price = price;
+            existing.stock = stock;
+            existing.threshold = threshold;
+            existing.supplier = supplier;
+            existing.recipe = recipe;
+          }
+          showToast('Article « ' + name + ' » mis à jour.', 'success');
+        } else {
+          var newItem = {
+            id: (stockType === 'raw' ? 'raw-' : 'prod-') + Date.now(),
+            stockType: stockType,
+            code: code || ((stockType === 'raw' ? 'MP-' : 'PRD-') + String(appState.products.length + 1).padStart(3, '0')),
+            name: name,
+            category: category,
+            unit: unit,
+            packageContentQty: (!isNaN(packetQty) && packetQty > 0) ? packetQty : null,
+            packageContentUnit: packetUnit || '',
+            buyPrice: buyPrice,
+            price: price,
+            stock: stock,
+            threshold: threshold,
+            supplier: supplier,
+            recipe: recipe
+          };
+          appState.products.push(newItem);
+          if (stock > 0) {
+            recordMovement(
+              newItem,
+              stockType === 'raw' ? 'Approvisionnement matière première' : 'Fabrication / entrée produit fini',
+              stock,
+              0,
+              'Création de l\'article avec stock initial'
+            );
+          }
+          showToast((stockType === 'raw' ? 'Matière première « ' : 'Produit « ') + name + ' » enregistré.', 'success');
+        }
+
+        saveState(appState);
+        closeModal('modal-add-product');
+        switchTab(stockType === 'raw' ? 'raw' : 'sellable');
+      });
+
+      // --- Modale Approvisionner (Fabrication produit fini vs Achat matière première) ---
+      var formRestock = document.getElementById('form-restock');
+      var restockProdSel = document.getElementById('restock-product-select');
+      var restockQtyInput = document.getElementById('restock-qty-input');
+      var restockBuyInput = document.getElementById('restock-buy-input');
+
+      function computeRecipeNeeds(prod, qtyToBuild) {
+        var needs = [];
+        var hasInsufficient = false;
+        if (!prod || !Array.isArray(prod.recipe)) return { needs: needs, hasInsufficient: false };
+
+        prod.recipe.forEach(function (line) {
+          var mat = appState.products.find(function (p) { return p.id === line.materialId; });
+          if (!mat) return;
+          var reqInRecipeUnit = roundQty((Number(line.qty) || 0) * qtyToBuild);
+          var reqInMatUnit = convertUnitQty(reqInRecipeUnit, line.unit || mat.unit, mat.unit, mat);
+          var avail = roundQty(mat.stock);
+          var missing = reqInMatUnit === null ? reqInRecipeUnit : roundQty(Math.max(0, reqInMatUnit - avail));
+          var ok = reqInMatUnit !== null && avail >= reqInMatUnit;
+          if (!ok) hasInsufficient = true;
+          needs.push({
+            material: mat,
+            reqDisplay: fmtQty(reqInRecipeUnit) + ' ' + (line.unit || mat.unit),
+            reqInMatUnit: reqInMatUnit,
+            availDisplay: fmtQty(avail) + ' ' + mat.unit,
+            missingDisplay: reqInMatUnit === null ? 'Unités incompatibles' : (missing > 0 ? fmtQty(missing) + ' ' + mat.unit : '0'),
+            ok: ok
+          });
+        });
+        return { needs: needs, hasInsufficient: hasInsufficient };
+      }
+
+      function syncRestockModeUI(preselectId) {
+        var isRaw = restockMode === 'raw';
+        document.getElementById('btn-restock-mode-sellable').className = !isRaw
+          ? 'px-3 py-2 rounded bg-primary text-on-primary font-label text-label-md transition-colors'
+          : 'px-3 py-2 rounded text-on-surface font-label text-label-md hover:bg-surface transition-colors';
+        document.getElementById('btn-restock-mode-raw').className = isRaw
+          ? 'px-3 py-2 rounded bg-primary text-on-primary font-label text-label-md transition-colors'
+          : 'px-3 py-2 rounded text-on-surface font-label text-label-md hover:bg-surface transition-colors';
+
+        document.getElementById('restock-select-label').textContent = isRaw ? 'Matière première à approvisionner *' : 'Produit à vendre à fabriquer *';
+        document.getElementById('restock-qty-label').textContent = isRaw ? 'Quantité achetée *' : 'Quantité à fabriquer *';
+        document.getElementById('restock-date-label').textContent = isRaw ? "Date d'approvisionnement *" : 'Date de fabrication *';
+        document.getElementById('restock-buy-wrapper').classList.toggle('hidden', !isRaw);
+        document.getElementById('restock-buy-wrapper').classList.toggle('flex', isRaw);
+        document.getElementById('restock-supplier-wrapper').classList.toggle('hidden', !isRaw);
+        document.getElementById('restock-supplier-wrapper').classList.toggle('flex', isRaw);
+        document.getElementById('restock-buy-input').required = isRaw;
+        document.getElementById('restock-supplier-input').required = isRaw;
+        document.getElementById('restock-recipe-preview').classList.toggle('hidden', isRaw);
+        document.getElementById('restock-recipe-preview').classList.toggle('flex', !isRaw);
+        document.getElementById('restock-third-label').textContent = isRaw ? 'Montant total' : 'Statut fabrication';
+
+        var items = appState.products.filter(function (p) {
+          return isRaw ? p.stockType === 'raw' : p.stockType !== 'raw';
+        });
+        restockProdSel.innerHTML = items.map(function (p) {
+          return '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.name) + ' (stock : ' + fmtQty(p.stock) + ' ' + escapeHtml(p.unit) + ')</option>';
+        }).join('');
+        if (preselectId && items.some(function (p) { return p.id === preselectId; })) {
+          restockProdSel.value = preselectId;
+        }
+        var chosen = items.find(function (p) { return p.id === restockProdSel.value; }) || items[0];
+        if (chosen && isRaw) {
+          restockBuyInput.value = Number(chosen.buyPrice) || 0;
+          document.getElementById('restock-supplier-input').value = chosen.supplier || '';
+        }
+        updateRestockPreview();
+      }
+
+      function updateRestockPreview() {
+        var prod = appState.products.find(function (p) { return p.id === restockProdSel.value; });
+        var current = prod ? roundQty(prod.stock) : 0;
+        var added = Math.max(0, roundQty(parseFloat(restockQtyInput.value) || 0));
+        var unit = prod ? (prod.unit || 'unité') : 'unité';
+        document.getElementById('restock-current-stock').textContent = fmtQty(current) + ' ' + unit;
+        document.getElementById('restock-new-stock').textContent = fmtQty(current + added) + ' ' + unit;
+
+        if (restockMode === 'raw') {
+          var buyUnit = Math.max(0, parseFloat(restockBuyInput.value) || 0);
+          document.getElementById('restock-total-cost').textContent = formatFCFA(added * buyUnit);
+          document.getElementById('restock-total-cost').className = 'font-headline text-headline-sm text-primary tabular-nums';
+          document.getElementById('btn-submit-restock').disabled = false;
+        } else {
+          var wrap = document.getElementById('restock-recipe-table-wrap');
+          var analysis = computeRecipeNeeds(prod, added);
+          if (!analysis.needs.length) {
+            wrap.innerHTML = '<p class="font-body text-body-md text-on-surface-variant">Aucune matière première liée à ce produit. Le stock sera simplement incrémenté.</p>';
+            document.getElementById('restock-total-cost').textContent = 'Prêt';
+            document.getElementById('restock-total-cost').className = 'font-headline text-headline-sm text-success';
+            document.getElementById('btn-submit-restock').disabled = false;
+          } else {
+            var rowsHtml = analysis.needs.map(function (n) {
+              return '<tr class="border-b border-outline-variant">' +
+                '<td class="py-1.5 font-label text-label-md text-on-surface">' + escapeHtml(n.material.name) + '</td>' +
+                '<td class="py-1.5 font-body text-body-md text-on-surface tabular-nums text-right">' + escapeHtml(n.reqDisplay) + '</td>' +
+                '<td class="py-1.5 font-body text-body-md text-on-surface-variant tabular-nums text-right">' + escapeHtml(n.availDisplay) + '</td>' +
+                '<td class="py-1.5 text-right font-label text-label-md ' + (n.ok ? 'text-success' : 'text-danger') + '">' + (n.ok ? 'Suffisant' : 'Manque ' + escapeHtml(n.missingDisplay)) + '</td>' +
+              '</tr>';
+            }).join('');
+            wrap.innerHTML = '<table class="w-full text-left border-collapse text-sm"><thead><tr class="border-b border-outline-variant text-on-surface-variant"><th class="py-1">Matière</th><th class="py-1 text-right">Nécessaire</th><th class="py-1 text-right">Disponible</th><th class="py-1 text-right">Statut</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>';
+            document.getElementById('restock-total-cost').textContent = analysis.hasInsufficient ? 'Stock insuffisant' : 'Prêt';
+            document.getElementById('restock-total-cost').className = 'font-headline text-headline-sm ' + (analysis.hasInsufficient ? 'text-danger' : 'text-success');
+            document.getElementById('btn-submit-restock').disabled = analysis.hasInsufficient;
+          }
+        }
+      }
+
+      function openRestockModal(preselectId) {
+        formRestock.reset();
+        setModalError('restock-modal-error', '');
+        document.getElementById('restock-date-input').value = todayISO();
+        document.getElementById('restock-qty-input').value = 10;
+        var target = preselectId ? appState.products.find(function (p) { return p.id === preselectId; }) : null;
+        restockMode = target ? (target.stockType === 'raw' ? 'raw' : 'sellable') : (activeTab === 'raw' ? 'raw' : 'sellable');
+        syncRestockModeUI(preselectId);
+        openModal('modal-restock');
+      }
+
+      document.getElementById('btn-stock-restock').addEventListener('click', function () { openRestockModal(null); });
+      document.getElementById('btn-restock-mode-sellable').addEventListener('click', function () {
+        restockMode = 'sellable';
+        setModalError('restock-modal-error', '');
+        syncRestockModeUI(null);
+      });
+      document.getElementById('btn-restock-mode-raw').addEventListener('click', function () {
+        restockMode = 'raw';
+        setModalError('restock-modal-error', '');
+        syncRestockModeUI(null);
+      });
+      restockProdSel.addEventListener('change', function () {
+        if (restockMode === 'raw') {
+          var chosen = appState.products.find(function (p) { return p.id === restockProdSel.value; });
+          if (chosen) {
+            restockBuyInput.value = Number(chosen.buyPrice) || 0;
+            document.getElementById('restock-supplier-input').value = chosen.supplier || '';
+          }
+        }
+        updateRestockPreview();
+      });
+      restockQtyInput.addEventListener('input', updateRestockPreview);
+      restockBuyInput.addEventListener('input', updateRestockPreview);
+
+      formRestock.addEventListener('submit', function (e) {
+        e.preventDefault();
+        setModalError('restock-modal-error', '');
+        var prodId = restockProdSel.value;
+        var qty = roundQty(parseFloat(restockQtyInput.value));
+        var opDate = document.getElementById('restock-date-input').value || todayISO();
+        var note = (document.getElementById('restock-note-input').value || '').trim();
+        var target = appState.products.find(function (p) { return p.id === prodId; });
+
+        if (!target || isNaN(qty) || qty <= 0) {
+          setModalError('restock-modal-error', 'La quantité doit être supérieure à zéro.');
+          return;
+        }
+
+        if (restockMode === 'raw') {
+          var buyUnit = parseFloat(restockBuyInput.value);
+          var supplier = document.getElementById('restock-supplier-input').value.trim();
+          if (isNaN(buyUnit) || buyUnit < 0 || !supplier) {
+            setModalError('restock-modal-error', "Veuillez renseigner un prix d'achat valide et le fournisseur.");
+            return;
+          }
+          target.stock = roundQty((Number(target.stock) || 0) + qty);
+          if (buyUnit > 0) target.buyPrice = buyUnit;
+          target.supplier = supplier;
+          recordMovement(
+            target,
+            'Approvisionnement matière première',
+            qty,
+            0,
+            'Achat auprès de ' + supplier + (note ? ' — ' + note : ''),
+            opDate
+          );
+          saveState(appState);
+          closeModal('modal-restock');
+          renderAll();
+          showToast('Matière première « ' + target.name + ' » approvisionnée (+' + fmtQty(qty) + ' ' + target.unit + ').', 'success');
+        } else {
+          // Fabrication atomique : vérifier d'abord toutes les matières premières
+          var analysis = computeRecipeNeeds(target, qty);
+          if (analysis.hasInsufficient) {
+            var missingMsg = analysis.needs.filter(function (n) { return !n.ok; }).map(function (n) {
+              return n.material.name + ' (manque ' + n.missingDisplay + ')';
+            }).join(', ');
+            setModalError('restock-modal-error', 'Stock de matières premières insuffisant : ' + missingMsg + '. Opération annulée.');
+            return;
+          }
+          // Décrémenter chaque matière première puis incrémenter le produit fini
+          analysis.needs.forEach(function (n) {
+            n.material.stock = roundQty((Number(n.material.stock) || 0) - n.reqInMatUnit);
+            recordMovement(
+              n.material,
+              'Fabrication / entrée produit fini',
+              0,
+              n.reqInMatUnit,
+              'Consommé pour fabrication de ' + fmtQty(qty) + ' ' + target.name + (note ? ' — ' + note : ''),
+              opDate
+            );
+          });
+          target.stock = roundQty((Number(target.stock) || 0) + qty);
+          recordMovement(
+            target,
+            'Fabrication / entrée produit fini',
+            qty,
+            0,
+            'Fabrication / approvisionnement produit fini' + (note ? ' — ' + note : ''),
+            opDate
+          );
+          saveState(appState);
+          closeModal('modal-restock');
+          renderAll();
+          showToast('Fabrication confirmée : +' + fmtQty(qty) + ' ' + target.name + ' et matières premières déduites.', 'success');
+        }
+      });
+
+      if (search && cat && status) {
+        search.addEventListener('input', renderArticlesTable);
+        cat.addEventListener('change', renderArticlesTable);
+        status.addEventListener('change', renderArticlesTable);
+      }
+      renderAll();
+    })();
+  </script>
+
+
+
+</body></html>

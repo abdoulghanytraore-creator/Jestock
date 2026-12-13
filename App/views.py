@@ -438,3 +438,6 @@ def mot_de_passe(request):
         'section': 'parametre',
         'retour': reverse('parametre'),
     })
+
+def index(request):
+    return render(request, 'index.html')
