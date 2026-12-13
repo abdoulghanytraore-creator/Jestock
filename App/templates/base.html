@@ -36,13 +36,11 @@
         <ul class="flex flex-wrap items-center justify-center gap-gutter-xs lg:gap-gutter-sm">
           {% with page=request.resolver_match.url_name %}
           {% include "partials/lien_menu.html" with cible="page" actif=page icone="home" libelle="Accueil" %}
-          {% include "partials/lien_menu.html" with cible="produit" actif=page icone="inventory_2" libelle="Produits vendus" badge=nb_stock_faible %}
-          {% include "partials/lien_menu.html" with cible="ingredients" actif=page icone="grocery" libelle="Ingrédients" badge=nb_ingredients_faibles %}
-          {% include "partials/lien_menu.html" with cible="commande" actif=page icone="shopping_cart" libelle="Commandes" %}
-          {% include "partials/lien_menu.html" with cible="clients" actif=page icone="group" libelle="Clients" %}
+          {% include "partials/lien_menu.html" with cible="produit" actif=page icone="inventory_2" libelle="Gestion du stock" badge=nb_alertes %}
+          {% include "partials/lien_menu.html" with cible="commande" actif=page icone="shopping_bag" libelle="Commandes" %}
           {% include "partials/lien_menu.html" with cible="caisse" actif=page icone="account_balance_wallet" libelle="Caisse et dépenses" %}
           {% include "partials/lien_menu.html" with cible="fournisseur" actif=page icone="local_shipping" libelle="Fournisseurs" %}
-          {% include "partials/lien_menu.html" with cible="historique" actif=page icone="receipt_long" libelle="Bilans" %}
+          {% include "partials/lien_menu.html" with cible="historique" actif=page icone="receipt_long" libelle="Historique et rapports" %}
           {% include "partials/lien_menu.html" with cible="parametre" actif=page icone="settings" libelle="Paramètres" %}
           {% endwith %}
         </ul>
@@ -57,8 +55,10 @@
   </main>
 </div>
 {% block modales %}{% endblock %}
+{% if donnees_produits is not None %}{{ donnees_produits|json_script:"donnees-produits" }}{{ donnees_matieres|json_script:"donnees-matieres" }}{% endif %}
 {% if etat_formulaire %}{{ etat_formulaire|json_script:"etat-formulaire" }}{% endif %}
 {% endblock %}
+<div id="zone-impression"></div>
 <script src="{% static 'App/js/app.js' %}"></script>
 </body>
 </html>

@@ -19,16 +19,16 @@ class LigneRecetteInline(admin.TabularInline):
 
 @admin.register(Produit)
 class ProduitAdmin(admin.ModelAdmin):
-    list_display = ('code', 'nom', 'categorie', 'commerce', 'fabrique', 'quantite', 'prix_achat', 'prix_vente')
+    list_display = ('code', 'nom', 'categorie', 'commerce', 'quantite', 'prix_achat', 'prix_vente')
     search_fields = ('code', 'nom')
-    list_filter = ('fabrique', 'categorie', 'commerce')
-    readonly_fields = ('code', 'date_creation')
+    list_filter = ('categorie', 'commerce')
+    readonly_fields = ('date_creation',)
     inlines = [LigneRecetteInline]
 
 
 @admin.register(Ingredient)
 class IngredientAdmin(admin.ModelAdmin):
-    list_display = ('nom', 'produit', 'quantite', 'unite', 'commerce')
+    list_display = ('code', 'nom', 'categorie', 'quantite', 'unite', 'commerce')
     search_fields = ('nom',)
     list_filter = ('commerce',)
 

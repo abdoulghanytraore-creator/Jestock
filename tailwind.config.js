@@ -62,6 +62,7 @@ module.exports = {
         'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
         'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
         'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', fontWeight: '600' }],
         'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
         'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
       },

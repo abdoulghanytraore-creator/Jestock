@@ -1,83 +1,261 @@
 {% extends "base.html" %}
 {% load jestock l10n %}
-{% block titre %}Produits vendus{% endblock %}
+{% block titre %}Gestion du stock{% endblock %}
 
 {% block contenu %}
 <section class="flex flex-wrap items-center justify-between gap-gutter-md">
   <div class="flex flex-col gap-gutter-xs">
-    <h1 class="font-headline text-headline-lg text-on-surface">Produits vendus</h1>
-    <p class="font-body text-body-md text-on-surface-variant">{{ produits|length }} produit(s) · {{ nb_stock_faible }} sous le seuil d'alerte · Les achats pour fabriquer sont dans <a href="{% url 'ingredients' %}" class="text-primary underline">Ingrédients</a>.</p>
+    <h1 class="font-headline text-headline-lg text-on-surface">Gestion du stock</h1>
+    <p class="font-body text-body-md text-on-surface-variant">{{ produits|length }} produit(s) à vendre · {{ matieres|length }} matière(s) première(s) · {{ alertes_produits|add:alertes_matieres }} alerte(s)</p>
   </div>
   <div class="flex flex-wrap items-center gap-gutter-sm">
     <button type="button" data-open-modal="modal-restock" class="btn-secondaire">
       <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>Approvisionner
     </button>
-    <button type="button" data-open-modal="modal-add-product" class="btn-principal">
-      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_box</span>Ajouter un produit
+    <button type="button" data-open-modal="modal-article" class="btn-principal">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_box</span>Ajouter un article
     </button>
   </div>
 </section>
 
-<div data-filtrable class="flex flex-col gap-gutter-lg">
-  <section class="bg-surface border border-outline-variant rounded-md p-gutter-md grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center">
-    <input type="search" data-filtre="texte" placeholder="Rechercher un produit ou un code..." aria-label="Rechercher" class="champ md:col-span-6">
-    <select data-filtre="categorie" aria-label="Filtrer par catégorie" class="champ md:col-span-3">
-      <option value="all">Toutes les catégories</option>
-      {% for categorie in categories %}<option value="{{ categorie }}">{{ categorie }}</option>{% endfor %}
-    </select>
-    <select data-filtre="statut" aria-label="Filtrer par statut" class="champ md:col-span-3">
-      <option value="all">Tous les statuts</option>
-      <option value="Critique">Critique</option>
-      <option value="Stock faible">Stock faible</option>
-      <option value="En stock">En stock</option>
-      <option value="Fabriqué">Fabriqué</option>
-    </select>
-  </section>
+{% if commerce.alertes_stock and alertes_produits|add:alertes_matieres %}
+<section role="status" class="rounded-md border border-warning bg-primary-container px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+  <div class="flex items-center gap-gutter-sm">
+    <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">warning</span>
+    <p class="font-label text-label-lg text-on-surface">Alertes de stock : {{ alertes_produits }} produit(s) à vendre et {{ alertes_matieres }} matière(s) première(s) sous le seuil{% if ruptures %} (dont {{ ruptures }} en rupture de stock){% endif %}.</p>
+  </div>
+  <button type="button" data-voir-alertes="{% if alertes_produits %}produits{% else %}matieres{% endif %}" class="font-label text-label-md text-primary hover:underline">Voir les articles en alerte</button>
+</section>
+{% endif %}
 
-  <section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
-    <div class="overflow-x-auto">
-      <table class="tableau">
-        <thead><tr>
-          <th>Code</th><th>Produit</th><th>Catégorie</th><th>Stock actuel</th><th>Seuil</th><th>Prix de vente</th><th>Statut</th><th class="text-right">Actions</th>
-        </tr></thead>
-        <tbody>
-          {% for p in produits %}
-          <tr data-ligne data-categorie="{{ p.categorie }}" data-statut="{{ p.statut }}" data-texte="{{ p.code }} {{ p.nom }} {{ p.fournisseur.nom|default:'' }}">
-            <td class="font-mono text-mono-sm text-on-surface-variant">{{ p.code }}</td>
-            <td class="font-label text-label-lg">{{ p.nom }}{% if p.fournisseur %}<span class="block font-body text-body-md text-on-surface-variant">{{ p.fournisseur.nom }}</span>{% endif %}</td>
-            <td class="text-on-surface-variant">{{ p.categorie }}</td>
-            {% if p.fabrique %}
-            <td colspan="2" class="text-on-surface-variant">{% with nb=p.recette.all|length %}{% if nb %}Recette : {{ nb }} ingrédient(s){% else %}<span class="text-warning">Recette à compléter</span>{% endif %}{% endwith %}</td>
-            {% else %}
-            <td class="font-label text-label-lg tabular-nums">{{ p.quantite }} {{ p.unite }}</td>
-            <td class="text-on-surface-variant tabular-nums">{{ p.seuil_alerte }}</td>
-            {% endif %}
-            <td class="font-label text-label-lg tabular-nums whitespace-nowrap">{{ p.prix_vente|montant:devise }}</td>
-            <td>{% include "partials/badge_stock.html" with statut=p.statut %}</td>
-            <td class="text-right whitespace-nowrap">
-              {% if p.fabrique %}
-              <a href="{% url 'recette' p.pk %}" class="lien-action">Recette</a>
-              {% else %}
-              <button type="button" data-open-modal="modal-restock" data-produit="{{ p.pk|unlocalize }}" class="lien-action">Réapprovisionner</button>
-              {% endif %}
-              <a href="{% url 'produit_modifier' p.pk %}" class="lien-action ml-3">Modifier</a>
-              <form method="POST" action="{% url 'produit_supprimer' p.pk %}" class="inline" data-confirm="Supprimer le produit « {{ p.nom }} » ?">
-                {% csrf_token %}<button type="submit" class="lien-action text-danger ml-3">Supprimer</button>
-              </form>
-            </td>
-          </tr>
-          {% empty %}
-          <tr><td colspan="8" class="py-8 text-center text-on-surface-variant">Aucun produit enregistré pour le moment.</td></tr>
-          {% endfor %}
-          <tr data-aucun-resultat class="hidden"><td colspan="8" class="py-8 text-center text-on-surface-variant">Aucun produit ne correspond à la recherche.</td></tr>
-        </tbody>
-      </table>
+<div data-onglets="{{ onglet }}" class="flex flex-col gap-gutter-lg">
+  <nav aria-label="Rubriques de gestion du stock" class="flex flex-wrap items-center gap-gutter-xs border-b border-outline-variant pb-2">
+    <button type="button" data-tab="produits" class="rubrique{% if onglet == 'produits' %} rubrique-active{% endif %}"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">storefront</span>Produits à vendre</button>
+    <button type="button" data-tab="matieres" class="rubrique{% if onglet == 'matieres' %} rubrique-active{% endif %}"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">science</span>Matières premières</button>
+    <button type="button" data-tab="inventaire" class="rubrique{% if onglet == 'inventaire' %} rubrique-active{% endif %}"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>Inventaire des stocks</button>
+    <button type="button" data-tab="mouvements" class="rubrique{% if onglet == 'mouvements' %} rubrique-active{% endif %}"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>Historique des mouvements</button>
+  </nav>
+
+  {# Produits à vendre #}
+  <div data-panneau="produits" data-filtrable class="flex flex-col gap-gutter-md{% if onglet != 'produits' %} hidden{% endif %}">
+    <section class="bg-surface border border-outline-variant rounded-md p-gutter-md grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center">
+      <input type="search" data-filtre="texte" placeholder="Rechercher un article, un code ou une catégorie..." aria-label="Rechercher" class="champ md:col-span-6">
+      <select data-filtre="categorie" aria-label="Filtrer par catégorie" class="champ md:col-span-3">
+        <option value="all">Toutes les catégories</option>
+        {% for c in categories_produits %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+      </select>
+      <select data-filtre="statut" aria-label="Filtrer par statut" class="champ md:col-span-3">
+        <option value="all">Tous les statuts</option>
+        <option value="alerte">En alerte</option>
+        <option value="Rupture de stock">Rupture de stock</option><option value="Critique">Critique</option>
+        <option value="Stock faible">Stock faible</option><option value="En stock">En stock</option>
+      </select>
+    </section>
+    <section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="tableau">
+          <thead><tr><th>Code</th><th>Article</th><th>Catégorie</th><th>Stock actuel</th><th>Seuil</th><th>Prix de vente</th><th>Composition</th><th>État</th><th class="text-right">Actions</th></tr></thead>
+          <tbody>
+            {% for p in produits %}
+            <tr data-ligne data-categorie="{{ p.categorie }}" data-statut="{{ p.statut }}" data-texte="{{ p.code }} {{ p.nom }} {{ p.categorie }}">
+              <td class="font-mono text-mono-sm text-on-surface-variant whitespace-nowrap">{{ p.code }}</td>
+              <td class="font-label text-label-lg">{{ p.nom }}</td>
+              <td class="text-on-surface-variant">{{ p.categorie }}</td>
+              <td class="font-label text-label-lg tabular-nums whitespace-nowrap">{{ p.quantite }} {{ p.unite }}</td>
+              <td class="text-on-surface-variant tabular-nums whitespace-nowrap">{{ p.seuil_alerte }} {{ p.unite }}</td>
+              <td class="font-label text-label-lg tabular-nums whitespace-nowrap">{{ p.prix_vente|montant:devise }}</td>
+              <td class="whitespace-nowrap">{% with nb=p.recette.all|length %}{% if nb %}<span class="badge bg-primary-container text-primary">{{ nb }} ingrédient{{ nb|pluralize }}</span>{% else %}<span class="font-body text-label-md text-on-surface-variant">Aucune recette</span>{% endif %}{% endwith %}</td>
+              <td>{% include "partials/badge_stock.html" with statut=p.statut %}</td>
+              <td class="text-right whitespace-nowrap">
+                <button type="button" data-open-modal="modal-article" data-type="produit" data-id="{{ p.pk|unlocalize }}" class="lien-action text-secondary">Modifier</button>
+                <button type="button" data-open-modal="modal-restock" data-type="produit" data-id="{{ p.pk|unlocalize }}" class="lien-action ml-3">Fabriquer / Entrée</button>
+                <form method="POST" action="{% url 'produit_supprimer' p.pk %}" class="inline" data-confirm="Supprimer le produit « {{ p.nom }} » ?">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button type="submit" aria-label="Supprimer {{ p.nom }}" class="bouton-icone text-danger ml-2"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span></button></form>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="9" class="py-8 text-center text-on-surface-variant">Aucun produit enregistré pour le moment.</td></tr>
+            {% endfor %}
+            <tr data-aucun-resultat class="hidden"><td colspan="9" class="py-8 text-center text-on-surface-variant">Aucun article trouvé pour ces critères.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  {# Matières premières #}
+  <div data-panneau="matieres" data-filtrable class="flex flex-col gap-gutter-md{% if onglet != 'matieres' %} hidden{% endif %}">
+    <section class="bg-surface border border-outline-variant rounded-md p-gutter-md grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center">
+      <input type="search" data-filtre="texte" placeholder="Rechercher un article, un code ou une catégorie..." aria-label="Rechercher" class="champ md:col-span-3">
+      <select data-filtre="produits" data-contient aria-label="Filtrer par produit fabriqué" class="champ md:col-span-3">
+        <option value="all">Pour tous les produits</option>
+        {% for p in produits_avec_recette %}<option value="|{{ p.pk|unlocalize }}|">Pour {{ p.nom }}</option>{% endfor %}
+      </select>
+      <select data-filtre="categorie" aria-label="Filtrer par catégorie" class="champ md:col-span-3">
+        <option value="all">Toutes les catégories</option>
+        {% for c in categories_matieres %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+      </select>
+      <select data-filtre="statut" aria-label="Filtrer par statut" class="champ md:col-span-3">
+        <option value="all">Tous les statuts</option>
+        <option value="alerte">En alerte</option>
+        <option value="Rupture de stock">Rupture de stock</option><option value="Critique">Critique</option>
+        <option value="Stock faible">Stock faible</option><option value="En stock">En stock</option>
+      </select>
+    </section>
+    <section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="tableau">
+          <thead><tr><th>Code</th><th>Article</th><th>Catégorie</th><th>Stock actuel</th><th>Seuil</th><th>Prix d'achat</th><th>Fournisseur</th><th>État</th><th class="text-right">Actions</th></tr></thead>
+          <tbody>
+            {% for m in matieres %}
+            <tr data-ligne data-categorie="{{ m.categorie }}" data-statut="{{ m.statut }}" data-produits="{{ m.cles_produits }}" data-texte="{{ m.code }} {{ m.nom }} {{ m.categorie }}">
+              <td class="font-mono text-mono-sm text-on-surface-variant whitespace-nowrap">{{ m.code }}</td>
+              <td class="font-label text-label-lg">{{ m.nom }}</td>
+              <td class="text-on-surface-variant">{{ m.categorie }}</td>
+              <td class="font-label text-label-lg tabular-nums whitespace-nowrap">{{ m.quantite|qte }} {{ m.unite }}</td>
+              <td class="text-on-surface-variant tabular-nums whitespace-nowrap">{{ m.seuil_alerte|qte }} {{ m.unite }}</td>
+              <td class="font-label text-label-lg tabular-nums whitespace-nowrap">{{ m.prix_unitaire|montant:devise }}</td>
+              <td class="text-on-surface-variant">{{ m.fournisseur.nom|default:"—" }}</td>
+              <td>{% include "partials/badge_stock.html" with statut=m.statut %}</td>
+              <td class="text-right whitespace-nowrap">
+                <button type="button" data-open-modal="modal-article" data-type="matiere" data-id="{{ m.pk|unlocalize }}" class="lien-action text-secondary">Modifier</button>
+                <button type="button" data-open-modal="modal-restock" data-type="matiere" data-id="{{ m.pk|unlocalize }}" class="lien-action ml-3">Approvisionner</button>
+                <form method="POST" action="{% url 'matiere_supprimer' m.pk %}" class="inline" data-confirm="Supprimer la matière première « {{ m.nom }} » ? Elle sera retirée des recettes.">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button type="submit" aria-label="Supprimer {{ m.nom }}" class="bouton-icone text-danger ml-2"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span></button></form>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="9" class="py-8 text-center text-on-surface-variant">Aucune matière première enregistrée pour le moment.</td></tr>
+            {% endfor %}
+            <tr data-aucun-resultat class="hidden"><td colspan="9" class="py-8 text-center text-on-surface-variant">Aucun article trouvé pour ces critères.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  {# Inventaire #}
+  <form method="POST" action="{% url 'inventaire_valider' %}" data-panneau="inventaire" data-inventaire class="flex flex-col gap-gutter-lg{% if onglet != 'inventaire' %} hidden{% endif %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.path }}">
+    <div class="bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+      <div>
+        <h2 class="font-headline text-headline-sm text-on-surface">Inventaire physique et contrôle des stocks</h2>
+        <p class="font-body text-body-md text-on-surface-variant">Saisissez les quantités réellement comptées pour calculer automatiquement les écarts et régulariser les stocks.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <a href="{% url 'rapport' 'stocks' 'pdf' %}" class="btn-secondaire"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span>Fiche PDF</a>
+        <button type="reset" class="btn-secondaire"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>Réinitialiser les comptages</button>
+        <button type="submit" class="btn-principal"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>Valider l'inventaire</button>
+      </div>
     </div>
-  </section>
+
+    <section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+      <div class="px-gutter-md py-gutter-sm bg-primary-container border-b border-outline-variant"><h3 class="font-headline text-title-md text-primary">A. Inventaire des produits à vendre</h3></div>
+      <div class="overflow-x-auto">
+        <table class="tableau">
+          <thead><tr><th>Nom du produit</th><th>Code</th><th>Catégorie</th><th>Qté théorique</th><th>Unité</th><th>Seuil</th><th>État</th><th>Qté physique</th><th class="text-right">Écart</th></tr></thead>
+          <tbody>
+            {% for p in produits %}
+            <tr>
+              <td class="font-label text-label-lg">{{ p.nom }}</td>
+              <td class="font-mono text-mono-sm text-on-surface-variant whitespace-nowrap">{{ p.code }}</td>
+              <td class="text-on-surface-variant">{{ p.categorie }}</td>
+              <td class="font-label text-label-lg tabular-nums">{{ p.quantite }}</td>
+              <td class="text-on-surface-variant">{{ p.unite }}</td>
+              <td class="text-on-surface-variant tabular-nums">{{ p.seuil_alerte }}</td>
+              <td>{% include "partials/badge_stock.html" with statut=p.statut %}</td>
+              <td>
+                <input type="hidden" name="affiche-produit-{{ p.pk|unlocalize }}" value="{{ p.quantite|unlocalize }}">
+                <input type="number" name="compte-produit-{{ p.pk|unlocalize }}" min="0" step="1" required value="{{ p.quantite|unlocalize }}" data-theorique="{{ p.quantite|unlocalize }}" data-unite="{{ p.unite }}" aria-label="Quantité comptée de {{ p.nom }}" class="champ w-28 py-1.5 tabular-nums">
+              </td>
+              <td data-ecart class="text-right font-label text-label-lg tabular-nums whitespace-nowrap text-on-surface-variant">0 {{ p.unite }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="9" class="py-6 text-center text-on-surface-variant">Aucun produit.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section data-filtrable class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+      <div class="px-gutter-md py-gutter-sm bg-primary-container border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+        <h3 class="font-headline text-title-md text-primary">B. Inventaire des matières premières</h3>
+        <select data-filtre="produits" data-contient aria-label="Voir l'inventaire d'un produit" class="champ w-auto py-1.5">
+          <option value="all">Pour tous les produits</option>
+          {% for p in produits_avec_recette %}<option value="|{{ p.pk|unlocalize }}|">Pour {{ p.nom }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="tableau">
+          <thead><tr><th>Nom de la matière première</th><th>Catégorie</th><th>Qté théorique</th><th>Unité</th><th>Seuil</th><th>État</th><th>Qté physique</th><th class="text-right">Écart</th></tr></thead>
+          <tbody>
+            {% for m in matieres %}
+            <tr data-ligne data-produits="{{ m.cles_produits }}">
+              <td class="font-label text-label-lg">{{ m.nom }}</td>
+              <td class="text-on-surface-variant">{{ m.categorie }}</td>
+              <td class="font-label text-label-lg tabular-nums">{{ m.quantite|qte }}</td>
+              <td class="text-on-surface-variant">{{ m.unite }}</td>
+              <td class="text-on-surface-variant tabular-nums">{{ m.seuil_alerte|qte }}</td>
+              <td>{% include "partials/badge_stock.html" with statut=m.statut %}</td>
+              <td>
+                <input type="hidden" name="affiche-matiere-{{ m.pk|unlocalize }}" value="{{ m.quantite|unlocalize }}">
+                <input type="number" name="compte-matiere-{{ m.pk|unlocalize }}" min="0" step="0.001" required value="{{ m.quantite|unlocalize }}" data-theorique="{{ m.quantite|unlocalize }}" data-unite="{{ m.unite }}" aria-label="Quantité comptée de {{ m.nom }}" class="champ w-28 py-1.5 tabular-nums">
+              </td>
+              <td data-ecart class="text-right font-label text-label-lg tabular-nums whitespace-nowrap text-on-surface-variant">0 {{ m.unite }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8" class="py-6 text-center text-on-surface-variant">Aucune matière première.</td></tr>
+            {% endfor %}
+            <tr data-aucun-resultat class="hidden"><td colspan="8" class="py-6 text-center text-on-surface-variant">Aucune matière première pour ce produit.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </form>
+
+  {# Historique des mouvements #}
+  <div data-panneau="mouvements" data-filtrable class="flex flex-col gap-gutter-md{% if onglet != 'mouvements' %} hidden{% endif %}">
+    <section class="bg-surface border border-outline-variant rounded-md p-gutter-md grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center">
+      <input type="search" data-filtre="texte" placeholder="Rechercher par article ou motif..." aria-label="Rechercher" class="champ md:col-span-5">
+      <select data-filtre="mouvement" aria-label="Filtrer par type de mouvement" class="champ md:col-span-4">
+        <option value="all">Tous les types de mouvements</option>
+        {% for t in types_mouvement %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+      </select>
+      <select data-filtre="genre" aria-label="Filtrer par type d'article" class="champ md:col-span-3">
+        <option value="all">Tous les articles</option>
+        <option value="Produit à vendre">Produits à vendre</option>
+        <option value="Matière première">Matières premières</option>
+      </select>
+    </section>
+    <section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="tableau">
+          <thead><tr><th>Date</th><th>Article</th><th>Type d'article</th><th>Mouvement</th><th class="text-right">Entrée</th><th class="text-right">Sortie</th><th class="text-right">Restant</th><th>Motif / Observation</th></tr></thead>
+          <tbody>
+            {% for m in mouvements %}
+            <tr data-ligne data-mouvement="{{ m.type }}" data-genre="{{ m.genre }}" data-texte="{{ m.article }} {{ m.motif }} {{ m.type }}">
+              <td class="text-on-surface-variant tabular-nums">{{ m.date|date:"d/m/Y" }}</td>
+              <td class="font-label text-label-lg">{{ m.article }}</td>
+              <td class="text-on-surface-variant">{{ m.genre }}</td>
+              <td><span class="badge bg-surface-container text-on-surface">{{ m.type }}</span></td>
+              <td class="text-right font-label text-label-lg text-success tabular-nums whitespace-nowrap">{% if m.quantite > 0 %}+{{ m.quantite|qte }} {{ m.unite }}{% else %}—{% endif %}</td>
+              <td class="text-right font-label text-label-lg text-danger tabular-nums whitespace-nowrap">{% if m.quantite < 0 %}{{ m.quantite|qte }} {{ m.unite }}{% else %}—{% endif %}</td>
+              <td class="text-right font-label text-label-lg tabular-nums whitespace-nowrap">{% if m.restant is not None %}{{ m.restant|qte }} {{ m.unite }}{% else %}—{% endif %}</td>
+              <td class="text-on-surface-variant">{{ m.motif|default:"—" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8" class="py-8 text-center text-on-surface-variant">Aucun mouvement enregistré.</td></tr>
+            {% endfor %}
+            <tr data-aucun-resultat class="hidden"><td colspan="8" class="py-8 text-center text-on-surface-variant">Aucun mouvement enregistré pour ces critères.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
 </div>
 {% endblock %}
 
 {% block modales %}
-{% include "partials/modale_produit.html" %}
+{% include "partials/modale_article.html" %}
 {% include "partials/modale_appro.html" %}
 {% endblock %}

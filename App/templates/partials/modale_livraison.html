@@ -1,0 +1,16 @@
+<div id="modal-livraison" role="dialog" aria-modal="true" class="jestock-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+  <div class="bg-surface border border-outline-variant rounded-md shadow-xl w-full max-w-md flex flex-col overflow-hidden">
+    {% include "partials/modale_debut.html" with icone="local_shipping" titre_modale="Statut de livraison" %}
+    <form method="POST" action="{% url 'commande_livraison' 0 %}" data-livraison class="p-gutter-lg flex flex-col gap-gutter-md">
+      {% csrf_token %}
+      <p data-livraison-commande class="font-body text-body-md text-on-surface-variant"></p>
+      <label class="etiquette"><span>Statut de livraison</span>
+        <select name="statut" class="champ"><option value="livree">Livrée</option><option value="non-livree">Non livrée</option></select>
+      </label>
+      <label class="etiquette" data-si-livree><span>Date réelle de livraison *</span>
+        <input name="date_livraison" type="date" required value="{{ aujourdhui }}" max="{{ aujourdhui }}" class="champ">
+      </label>
+      {% include "partials/modale_fin.html" with valider="Confirmer" %}
+    </form>
+  </div>
+</div>

@@ -9,13 +9,15 @@ from django.urls import reverse
 from django.utils import timezone
 
 from . import periodes, stats
-from .models import ESPECES, Commande, Commerce, Depense, Fournisseur, MouvementStock, Produit
+from .models import (
+    ESPECES, MOBILE_MONEY, Client, Commande, Commerce, Depense, Fournisseur, Ingredient, MouvementStock,
+    Produit,
+)
 from .templatetags.jestock import montant
 
 MOT_DE_PASSE = 'Cheval-Pile-Agrafe-42'
 PAGES = [
-    'page', 'produit', 'ingredients', 'commande', 'clients', 'caisse', 'fournisseur',
-    'historique', 'parametre', 'mot_de_passe',
+    'page', 'produit', 'commande', 'caisse', 'fournisseur', 'historique', 'parametre', 'mot_de_passe',
 ]
 
 
@@ -38,7 +40,7 @@ class Base(TestCase):
 
     def produit_valide(self, **champs):
         donnees = {
-            'nom': 'Huile', 'categorie': 'Alimentation', 'unite': 'bouteille', 'prix_achat': '900',
+            'type_stock': 'produit', 'nom': 'Huile', 'categorie': 'Alimentation', 'unite': 'bouteille', 'prix_achat': '900',
             'prix_vente': '1200', 'quantite': '8', 'seuil_alerte': '2', 'fournisseur_nom': 'Grossiste Élan',
         }
         donnees.update(champs)
@@ -47,10 +49,11 @@ class Base(TestCase):
     def commander(self, lignes, **champs):
         donnees = {
             'nom_client': 'Client', 'date_commande': self.aujourdhui, 'statut_paiement': 'payee',
-            'produit_id': [str(p.pk) for p, _ in lignes], 'quantite': [str(q) for _, q in lignes],
+            'mode_paiement': ESPECES, 'produit_id': [str(p.pk) for p, _ in lignes],
+            'quantite': [str(q) for _, q in lignes], 'prix': ['' for _ in lignes],
         }
         donnees.update(champs)
-        return self.client.post(reverse('commande_ajouter'), donnees, follow=True)
+        return self.client.post(reverse('commande_enregistrer'), donnees, follow=True)
 
     def messages(self, reponse):
         return [str(m) for m in reponse.context['messages']]
@@ -129,7 +132,7 @@ class PagesTests(Base):
 
     def test_pages_avec_donnees(self):
         produit = creer_produit(self.commerce, quantite=5, seuil_alerte=5)
-        self.client.post(reverse('produit_ajouter'), self.produit_valide())
+        self.client.post(reverse('article_enregistrer'), self.produit_valide())
         self.commander([(produit, 2)], statut_paiement='avoir', nom_client='Moussa')
         self.client.post(reverse('depense_ajouter'), {
             'libelle': 'Taxi', 'categorie': 'Transport', 'montant': '500',
@@ -146,16 +149,19 @@ class PagesTests(Base):
                 with self.subTest(page=page, texte=texte):
                     self.assertContains(reponse, texte)
 
-    def test_valeurs_numeriques_non_localisees_pour_le_javascript(self):
+    def test_donnees_transmises_au_javascript(self):
         creer_produit(self.commerce, prix_vente=Decimal('1500.50'), quantite=1500)
-        reponse = self.client.get(reverse('commande'))
-        self.assertContains(reponse, 'data-price="1500.50"')
-        self.assertContains(reponse, 'data-stock="1500"')
+        for page in ['page', 'produit', 'commande']:
+            with self.subTest(page=page):
+                reponse = self.client.get(reverse(page))
+                produit = reponse.context['donnees_produits'][0]
+                self.assertEqual((produit['prix_vente'], produit['quantite']), (1500.5, 1500))
+                self.assertContains(reponse, 'id="donnees-produits"')
 
 
 class StockTests(Base):
     def test_ajout_produit(self):
-        reponse = self.client.post(reverse('produit_ajouter'), self.produit_valide(), follow=True)
+        reponse = self.client.post(reverse('article_enregistrer'), self.produit_valide(), follow=True)
         produit = Produit.objects.get()
         self.assertEqual(produit.code, 'PRD-00001')
         self.assertEqual(produit.fournisseur.nom, 'Grossiste Élan')
@@ -170,12 +176,12 @@ class StockTests(Base):
 
     def test_saisie_refusee_reaffichee_une_seule_fois(self):
         reponse = self.client.post(
-            reverse('produit_ajouter'),
+            reverse('article_enregistrer'),
             {**self.produit_valide(prix_vente='-4'), 'next': reverse('page')}, follow=True,
         )
         self.assertEqual(reponse.redirect_chain[-1][0], reverse('page'))
         etat = reponse.context['etat_formulaire']
-        self.assertEqual(etat['modale'], 'modal-add-product')
+        self.assertEqual(etat['modale'], 'modal-article')
         self.assertEqual(etat['donnees']['nom'], ['Huile'])
         self.assertTrue(etat['erreurs'])
         self.assertFalse(Produit.objects.exists())
@@ -183,17 +189,17 @@ class StockTests(Base):
 
     def test_redirection_externe_ignoree(self):
         reponse = self.client.post(
-            reverse('produit_ajouter'), {**self.produit_valide(), 'next': 'https://exemple.com/piege'},
+            reverse('article_enregistrer'), {**self.produit_valide(), 'next': 'https://exemple.com/piege'},
         )
         self.assertEqual(reponse.url, reverse('produit'))
 
-    def test_modification_et_correction_inventaire(self):
+    def test_modification_applique_un_ecart_de_stock(self):
         produit = creer_produit(self.commerce, quantite=10)
-        url = reverse('produit_modifier', args=[produit.pk])
-        self.assertContains(self.client.get(url), 'name="quantite_affichee" value="10"')
         # Une vente de 4 arrive pendant que le formulaire est ouvert
         Produit.objects.filter(pk=produit.pk).update(quantite=6)
-        reponse = self.client.post(url, self.produit_valide(nom='Riz parfumé', quantite='12', quantite_affichee='10'))
+        reponse = self.client.post(reverse('article_enregistrer'), self.produit_valide(
+            id=produit.pk, nom='Riz parfumé', quantite='12', quantite_affichee='10',
+        ))
         self.assertRedirects(reponse, reverse('produit'))
         produit.refresh_from_db()
         self.assertEqual((produit.nom, produit.quantite, produit.code), ('Riz parfumé', 8, 'PRD-00001'))
@@ -204,21 +210,22 @@ class StockTests(Base):
         self.commander([(produit, 1)])
         self.client.post(reverse('produit_supprimer', args=[produit.pk]))
         self.assertFalse(Produit.objects.exists())
-        self.assertContains(self.client.get(reverse('commande')), '1 × Riz')
+        commandes = self.client.get(reverse('commande')).context['donnees_commandes']
+        self.assertEqual((commandes[0]['lignes'][0]['nom'], commandes[0]['lignes'][0]['quantite']), ('Riz', 1))
 
-    def test_approvisionnement(self):
+    def test_entree_d_un_produit_sans_recette(self):
         produit = creer_produit(self.commerce, quantite=2)
         self.commerce.fond_de_caisse = 10000
         self.commerce.save()
         donnees = {
-            'produit': produit.pk, 'quantite': '5', 'prix_achat': '1100', 'fournisseur_nom': 'Sodim',
-            'date': self.aujourdhui, 'observation': '', 'mode_paiement': ESPECES,
+            'type_stock': 'produit', 'produit': produit.pk, 'quantite': '5', 'prix_achat': '1100',
+            'fournisseur_nom': 'Sodim', 'date': self.aujourdhui, 'observation': '', 'mode_paiement': ESPECES,
         }
         self.client.post(reverse('produit_approvisionner'), donnees)
         produit.refresh_from_db()
         self.assertEqual((produit.quantite, produit.prix_achat, produit.fournisseur.nom), (7, 1100, 'Sodim'))
         self.assertEqual(stats.solde_caisse(self.commerce), Decimal('4500'))
-        # À crédit : le stock augmente mais la caisse ne bouge pas
+        # Pas encore payé : le stock augmente mais la caisse ne bouge pas
         donnees['mode_paiement'] = ''
         self.client.post(reverse('produit_approvisionner'), donnees)
         self.assertEqual(stats.solde_caisse(self.commerce), Decimal('4500'))
@@ -244,20 +251,37 @@ class CloisonnementTests(Base):
                 self.assertNotContains(self.client.get(reverse(page)), 'ecret')
 
     def test_actions_sur_les_objets_d_un_autre(self):
+        matiere = Ingredient.objects.create(commerce=self.autre, nom='Matière secrète')
         for nom, objet in [
-            ('produit_modifier', self.produit), ('produit_supprimer', self.produit),
+            ('produit_supprimer', self.produit), ('matiere_supprimer', matiere),
             ('fournisseur_modifier', self.fournisseur), ('fournisseur_supprimer', self.fournisseur),
-            ('commande_payer', self.commande_autre), ('commande_livrer', self.commande_autre),
-            ('commande_annuler', self.commande_autre), ('depense_supprimer', self.depense),
+            ('commande_livraison', self.commande_autre), ('commande_annuler', self.commande_autre),
+            ('depense_supprimer', self.depense),
         ]:
             with self.subTest(action=nom):
                 self.assertEqual(self.client.post(reverse(nom, args=[objet.pk])).status_code, 404)
+        for type_, objet in [('produit', self.produit), ('matiere', matiere)]:
+            with self.subTest(modification=type_):
+                reponse = self.client.post(reverse('article_enregistrer'), {'type_stock': type_, 'id': objet.pk})
+                self.assertEqual(reponse.status_code, 404)
+        reponse = self.client.post(reverse('commande_enregistrer'), {'id': self.commande_autre.pk})
+        self.assertEqual(reponse.status_code, 404)
+
+    def test_documents_d_un_autre(self):
+        client = Client.objects.create(commerce=self.autre, nom='Client secret')
+        for nom, parametres in [('facture', {'commande': self.commande_autre.pk}), ('releve', {'client': client.pk})]:
+            for format_ in ['html', 'pdf', 'csv']:
+                with self.subTest(nom=nom, format=format_):
+                    reponse = self.client.get(reverse('rapport', args=[nom, format_]), parametres)
+                    self.assertEqual(reponse.status_code, 404)
+        for nom in ['stocks', 'commandes', 'depenses', 'caisse', 'general', 'approvisionnements']:
+            with self.subTest(nom=nom):
+                self.assertNotContains(self.client.get(reverse('rapport', args=[nom, 'html'])), 'ecret')
 
     def test_commande_et_approvisionnement_avec_un_produit_d_un_autre(self):
         self.commander([(self.produit, 1)])
         self.client.post(reverse('produit_approvisionner'), {
-            'produit': self.produit.pk, 'quantite': '5', 'prix_achat': '1', 'fournisseur_nom': 'X',
-            'date': self.aujourdhui,
+            'type_stock': 'produit', 'produit': self.produit.pk, 'quantite': '5', 'date': self.aujourdhui,
         })
         self.produit.refresh_from_db()
         self.assertEqual(self.produit.quantite, 10)
@@ -293,25 +317,71 @@ class CommandeTests(Base):
         self.assertEqual(Commande.objects.get().reference, 'CMD-0001')
 
     def test_lignes_invalides(self):
-        for ids, quantites in [([], []), (['abc'], ['1']), ([str(self.riz.pk)], ['0']), (['999999'], ['1'])]:
-            with self.subTest(ids=ids, quantites=quantites):
-                self.commander([], produit_id=ids, quantite=quantites)
+        riz = str(self.riz.pk)
+        for ids, quantites, prix in [
+            ([], [], []), (['abc'], ['1'], ['']), ([riz], ['0'], ['']), (['999999'], ['1'], ['']),
+            ([riz], ['1'], ['-5']), ([riz], ['1'], ['NaN']), ([riz], ['1'], []),
+        ]:
+            with self.subTest(ids=ids, quantites=quantites, prix=prix):
+                self.commander([], produit_id=ids, quantite=quantites, prix=prix)
         self.assertFalse(Commande.objects.exists())
 
-    def test_paiement_livraison_annulation(self):
-        self.commander([(self.riz, 4)], statut_paiement='avoir')
+    def test_prix_unitaire_modifiable(self):
+        self.commander([(self.riz, 2)], prix=['1400'])
+        self.assertEqual(Commande.objects.get().total, 2800)
+
+    def test_le_mode_de_paiement_est_obligatoire(self):
+        self.commander([(self.riz, 1)], mode_paiement='')
+        self.assertFalse(Commande.objects.exists())
+
+    def test_modification_ajuste_stock_et_paiement(self):
+        self.commander([(self.riz, 4)], statut_paiement='avoir', mode_paiement=MOBILE_MONEY)
         commande = Commande.objects.get()
+        self.assertEqual((commande.mode_paiement, commande.date_paiement), (MOBILE_MONEY, None))
         self.assertEqual(stats.solde_caisse(self.commerce), 0)
-        self.client.post(reverse('commande_payer', args=[commande.pk]), {'mode_paiement': ESPECES})
-        self.client.post(reverse('commande_livrer', args=[commande.pk]))
+        self.commander([(self.riz, 1), (self.sucre, 2)], id=commande.pk, mode_paiement=MOBILE_MONEY)
         commande.refresh_from_db()
-        self.assertEqual((commande.statut_paiement, commande.livree), ('payee', True))
-        self.assertEqual(stats.solde_caisse(self.commerce), Decimal('6000'))
-        for _ in range(2):  # la seconde annulation ne doit pas remettre le stock deux fois
+        self.assertEqual(self.stocks(), (9, 0))
+        self.assertEqual((commande.total, commande.date_paiement), (2700, timezone.localdate()))
+        self.assertEqual(Commande.objects.count(), 1)
+        self.assertEqual(stats.solde_caisse(self.commerce), Decimal('2700'))
+
+    def test_modification_refusee_si_stock_insuffisant(self):
+        self.commander([(self.sucre, 1)])
+        commande = Commande.objects.get()
+        self.commander([(self.sucre, 5)], id=commande.pk)
+        commande.refresh_from_db()
+        self.assertEqual((commande.total, commande.lignes.get().quantite), (600, 1))
+        self.assertEqual(self.stocks(), (10, 1))
+
+    def test_modification_garde_les_articles_d_un_produit_supprime(self):
+        self.commander([(self.riz, 1), (self.sucre, 1)])
+        commande = Commande.objects.get()
+        self.client.post(reverse('produit_supprimer', args=[self.sucre.pk]))
+        self.commander([(self.riz, 2)], id=commande.pk)
+        commande.refresh_from_db()
+        self.assertEqual((commande.lignes.count(), commande.total), (2, 3600))
+
+    def test_livraison_et_suppression(self):
+        self.commander([(self.riz, 4)])
+        commande = Commande.objects.get()
+        url = reverse('commande_livraison', args=[commande.pk])
+        demain = (timezone.localdate() + timedelta(days=1)).isoformat()
+        self.client.post(url, {'statut': 'livree', 'date_livraison': demain})
+        commande.refresh_from_db()
+        self.assertFalse(commande.livree)
+        self.client.post(url, {'statut': 'livree', 'date_livraison': self.aujourdhui})
+        commande.refresh_from_db()
+        self.assertEqual((commande.livree, commande.date_livraison), (True, timezone.localdate()))
+        self.client.post(url, {'statut': 'non-livree'})
+        commande.refresh_from_db()
+        self.assertEqual((commande.livree, commande.date_livraison), (False, None))
+        for _ in range(2):  # la seconde suppression ne doit pas remettre le stock deux fois
             self.client.post(reverse('commande_annuler', args=[commande.pk]))
         self.assertEqual(self.stocks(), (10, 2))
         self.assertEqual(stats.solde_caisse(self.commerce), 0)
         self.assertEqual(stats.bilan(self.commerce, periodes.creer('today'))['ventes'], 0)
+        self.assertNotContains(self.client.get(reverse('commande')), 'CMD-0001 ?')
 
     def test_actions_en_post_seulement(self):
         self.commander([(self.riz, 1)])
@@ -340,8 +410,8 @@ class CaisseEtRapportsTests(Base):
         self.assertEqual(jour['benefice'], 1800)
         reponse = self.client.get(reverse('page'))
         self.assertContains(reponse, montant(4800))
-        categories = self.client.get(reverse('historique')).context['categories_vendues']
-        self.assertEqual(categories[0]['pourcentage'], 100)
+        meilleurs = self.client.get(reverse('historique')).context['meilleurs_produits']
+        self.assertEqual(meilleurs[0]['vendus'], 6)
 
     def test_depenses_invalides(self):
         demain = (timezone.localdate() + timedelta(days=1)).isoformat()
@@ -399,8 +469,8 @@ class FournisseursEtParametresTests(Base):
         self.commerce.refresh_from_db()
         self.assertEqual((self.commerce.nom, self.commerce.devise, self.commerce.alertes_stock), ('Nouveau nom', 'EUR', False))
         self.assertContains(self.client.get(reverse('produit')), 'EUR')
-        self.assertContains(self.client.get(reverse('produit')), 'value="7"')
-        self.assertNotContains(self.client.get(reverse('page')), 'Produits et ingrédients sous le seuil')
+        self.assertContains(self.client.get(reverse('produit')), 'data-seuil="7"')
+        self.assertNotContains(self.client.get(reverse('page')), 'Produits et matières premières sous le seuil')
         self.assertEqual(creer_produit(self.commerce).code, 'PRD-00002')
 
     def test_parametres_invalides(self):
@@ -442,7 +512,7 @@ class RepriseDesDonneesTests(TransactionTestCase):
                 commerce=commerce, code=code, nom=code, categorie='Alimentation', fournisseur=fournisseur,
             )
 
-        self.migrer('0010_retrait_paye_en_caisse')
+        self.migrer('0014_libelles')
 
         self.assertEqual(Fournisseur.objects.get().nom, 'Sodim')
         self.assertEqual(Produit.objects.filter(fournisseur__nom='Sodim').count(), 2)

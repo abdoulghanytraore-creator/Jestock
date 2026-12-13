@@ -1,10 +1,10 @@
-{% load l10n %}
 <div id="modal-new-order" role="dialog" aria-modal="true" data-devise="{{ devise }}" class="jestock-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
-  <div class="bg-surface border border-outline-variant rounded-md shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+  <div class="bg-surface border border-outline-variant rounded-md shadow-xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
     {% include "partials/modale_debut.html" with icone="shopping_bag" titre_modale="Nouvelle commande" %}
-    <form method="POST" action="{% url 'commande_ajouter' %}" data-commande class="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md">
+    <form method="POST" action="{% url 'commande_enregistrer' %}" data-commande class="flex-1 min-h-0 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md">
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ request.path }}">
+      <input type="hidden" name="id" value="">
       <div data-modal-error class="modale-erreur hidden"></div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
@@ -15,57 +15,52 @@
         <label class="etiquette"><span>Téléphone (facultatif)</span>
           <input name="telephone_client" type="tel" maxlength="40" class="champ">
         </label>
-        <label class="etiquette"><span>Date de la commande</span>
+        <label class="etiquette"><span>Date de la commande *</span>
           <input name="date_commande" type="date" required value="{{ aujourdhui }}" max="{{ aujourdhui }}" class="champ">
         </label>
       </div>
 
       <div class="flex flex-col gap-gutter-sm">
         <div class="flex items-center justify-between gap-gutter-sm">
-          <span class="font-label text-label-lg text-on-surface">Produits commandés</span>
+          <span class="font-label text-label-lg text-on-surface">Produits commandés *</span>
           <button type="button" data-ajouter-ligne class="inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded border border-outline-variant bg-surface text-primary hover:bg-primary-container font-label text-label-md">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span><span>Ajouter un produit</span>
           </button>
         </div>
-        <div data-lignes class="flex flex-col gap-gutter-sm">
-          <div class="ligne-commande grid grid-cols-[1fr_6rem_auto] gap-gutter-sm items-center">
-            <select name="produit_id" required aria-label="Produit" class="champ">
-              <option value="">Choisir un produit</option>
-              {% for p in liste_produits %}
-              {% if p.fabrique %}
-              <option value="{{ p.pk|unlocalize }}" data-price="{{ p.prix_vente|unlocalize }}">{{ p.nom }} — fabriqué</option>
-              {% else %}
-              <option value="{{ p.pk|unlocalize }}" data-stock="{{ p.quantite|unlocalize }}" data-price="{{ p.prix_vente|unlocalize }}"{% if p.quantite == 0 %} disabled{% endif %}>{{ p.nom }} — Stock : {{ p.quantite }} {{ p.unite }}</option>
-              {% endif %}
-              {% endfor %}
-            </select>
-            <input name="quantite" type="number" min="1" value="1" required aria-label="Quantité" class="champ tabular-nums">
-            <button type="button" data-retirer-ligne aria-label="Retirer la ligne" class="w-9 h-9 rounded flex items-center justify-center text-danger hover:bg-danger-container">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
-            </button>
+        <div data-lignes class="flex flex-col gap-gutter-sm"></div>
+        <template data-ligne-commande>
+          <div class="ligne-commande grid grid-cols-2 sm:grid-cols-[1fr_5rem_7rem_7rem_auto] gap-gutter-sm items-center bg-surface-container-low border border-outline-variant rounded p-gutter-sm">
+            <div class="col-span-2 sm:col-span-1 flex flex-col gap-0.5">
+              <select name="produit_id" required aria-label="Produit" class="champ py-2"></select>
+              <span data-stock class="font-body text-label-sm text-on-surface-variant"></span>
+            </div>
+            <input name="quantite" type="number" min="1" step="1" value="1" required aria-label="Quantité" class="champ py-2 tabular-nums">
+            <input name="prix" type="number" min="0" step="any" required aria-label="Prix unitaire" class="champ py-2 tabular-nums text-right">
+            <span data-sous-total class="font-label text-label-lg text-right tabular-nums"></span>
+            <button type="button" data-retirer-ligne aria-label="Retirer la ligne" class="bouton-icone text-danger justify-self-end"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span></button>
           </div>
-        </div>
-        {% if not liste_produits %}<p class="font-body text-body-md text-warning">Ajoutez d'abord un produit dans « Produits vendus ».</p>{% endif %}
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md items-center pt-gutter-sm border-t border-outline-variant">
-        <div class="flex flex-col gap-gutter-xs">
-          <span class="font-label text-label-md text-on-surface">Statut de paiement</span>
-          <div class="flex items-center gap-gutter-md font-body text-body-md text-on-surface">
-            <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="statut_paiement" value="payee" checked class="text-primary focus:ring-primary"><span>Payée</span></label>
-            <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="statut_paiement" value="avoir" class="text-primary focus:ring-primary"><span>En avoir</span></label>
-          </div>
-        </div>
-        <label class="etiquette" data-si-paye><span>Moyen de paiement</span>
-          <select name="mode_paiement" class="champ">
-            {% for valeur, libelle in modes_paiement %}<option value="{{ valeur }}">{{ libelle }}</option>{% endfor %}
-          </select>
-        </label>
-        <div class="bg-surface-container border border-outline-variant rounded-md px-gutter-md py-gutter-sm flex items-center justify-between sm:col-span-2">
-          <span class="font-label text-label-md text-on-surface-variant">Montant total</span>
+        </template>
+        <div data-alerte-stock class="hidden rounded border border-danger bg-danger-container text-on-danger-container px-gutter-md py-gutter-sm font-label text-label-md">La quantité demandée dépasse le stock disponible pour au moins un produit.</div>
+        {% if not donnees_produits %}<p class="font-body text-body-md text-warning">Ajoutez d'abord un produit dans « Gestion du stock ».</p>{% endif %}
+        <div class="flex items-center justify-between rounded bg-surface-container px-gutter-md py-gutter-sm border border-outline-variant">
+          <span class="font-label text-label-lg text-on-surface">Montant total de la commande</span>
           <span data-total class="font-headline text-headline-md text-primary tabular-nums">0 {{ devise }}</span>
         </div>
       </div>
+
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-md text-on-surface">Statut du paiement (paiement intégral uniquement) *</span>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <label class="flex items-center gap-gutter-sm rounded border border-outline-variant px-gutter-md py-gutter-sm cursor-pointer hover:bg-surface-container-low"><input type="radio" name="statut_paiement" value="payee" checked class="text-primary focus:ring-primary"><span class="font-label text-label-lg">Payée</span></label>
+          <label class="flex items-center gap-gutter-sm rounded border border-outline-variant px-gutter-md py-gutter-sm cursor-pointer hover:bg-surface-container-low"><input type="radio" name="statut_paiement" value="avoir" class="text-primary focus:ring-primary"><span class="font-label text-label-lg">En avoir</span></label>
+        </div>
+      </div>
+      <label class="etiquette"><span>Mode de paiement *</span>
+        <select name="mode_paiement" required class="champ">
+          <option value="">Sélectionner un mode de paiement...</option>
+          {% for valeur, libelle in modes_paiement %}<option value="{{ valeur }}">{{ libelle }}</option>{% endfor %}
+        </select>
+      </label>
       {% include "partials/modale_fin.html" with valider="Enregistrer la commande" %}
     </form>
   </div>

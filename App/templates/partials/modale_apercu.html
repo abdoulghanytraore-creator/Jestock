@@ -1,0 +1,18 @@
+<div id="{{ id_modale }}" role="dialog" aria-modal="true" data-apercu data-base="{{ base }}" data-nom="{{ nom }}" class="jestock-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+  <div class="bg-surface border border-outline-variant rounded-md shadow-xl w-full max-w-4xl h-[92vh] flex flex-col overflow-hidden">
+    <header class="px-gutter-md py-gutter-sm border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded bg-primary-container text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">{{ icone }}</span></div>
+        <h2 class="font-headline text-headline-sm text-on-surface">{{ titre_modale }}</h2>
+      </div>
+      <div class="flex flex-wrap items-center gap-gutter-xs">
+        <button type="button" data-imprimer class="btn-secondaire"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">print</span>Imprimer</button>
+        <a data-telecharger="csv" href="#" class="btn-secondaire"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">table_view</span>Excel</a>
+        <a data-telecharger="pdf" href="#" class="btn-principal"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>Télécharger PDF</a>
+        <button type="button" data-close-modal aria-label="Fermer" class="bouton-icone"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span></button>
+      </div>
+    </header>
+    <form data-apercu-choix class="px-gutter-md py-gutter-sm border-b border-outline-variant bg-surface-container-low empty:hidden" onsubmit="return false">{% include controles %}</form>
+    <div data-apercu-corps class="flex-1 min-h-0 overflow-y-auto p-gutter-md bg-surface-container"></div>
+  </div>
+</div>

@@ -1,0 +1,93 @@
+<div id="modal-article" role="dialog" aria-modal="true" data-seuil="{{ commerce.seuil_alerte_defaut }}" class="jestock-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+  <div class="bg-surface border border-outline-variant rounded-md shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+    {% include "partials/modale_debut.html" with icone="add_box" titre_modale="Ajouter un article" %}
+    <form method="POST" action="{% url 'article_enregistrer' %}" data-article class="flex-1 min-h-0 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <input type="hidden" name="id" value="">
+      <input type="hidden" name="quantite_affichee" value="0">
+      <div data-modal-error class="modale-erreur hidden"></div>
+
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-md text-on-surface">Type de stock *</span>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <label class="flex items-center gap-gutter-sm border border-outline-variant rounded p-2.5 cursor-pointer hover:bg-surface-container-low">
+            <input type="radio" name="type_stock" value="produit" checked class="text-primary focus:ring-primary">
+            <span><span class="block font-label text-label-lg text-on-surface">Produit à vendre</span><span class="block font-body text-label-sm text-on-surface-variant">Commercialisé aux clients</span></span>
+          </label>
+          <label class="flex items-center gap-gutter-sm border border-outline-variant rounded p-2.5 cursor-pointer hover:bg-surface-container-low">
+            <input type="radio" name="type_stock" value="matiere" class="text-primary focus:ring-primary">
+            <span><span class="block font-label text-label-lg text-on-surface">Matière première</span><span class="block font-body text-label-sm text-on-surface-variant">Ingrédient de fabrication</span></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+        <label class="etiquette sm:col-span-2"><span data-libelle-nom>Nom du produit *</span>
+          <input name="nom" type="text" required maxlength="150" placeholder="Ex. Gnomi de riz" class="champ">
+        </label>
+        <label class="etiquette"><span>Code article (facultatif)</span>
+          <input name="code" type="text" maxlength="20" placeholder="Créé automatiquement" class="champ font-mono">
+        </label>
+        <label class="etiquette" data-si-type="produit"><span>Catégorie *</span>
+          <select name="categorie" required class="champ">{% for c in categories_produit %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select>
+        </label>
+        <label class="etiquette" data-si-type="matiere"><span>Catégorie *</span>
+          <select name="categorie" required class="champ">{% for c in categories_matiere %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select>
+        </label>
+        <label class="etiquette"><span>Unité de mesure *</span>
+          <select name="unite" required class="champ">{% for u in unites %}<option value="{{ u }}">{{ u }}</option>{% endfor %}</select>
+        </label>
+        <div class="etiquette" data-si-paquet><span>Contenu d'un paquet (facultatif)</span>
+          <div class="flex gap-gutter-xs">
+            <input name="contenu_paquet" type="number" step="any" min="0" placeholder="Ex. 1" aria-label="Contenu d'un paquet" class="champ w-1/2">
+            <select name="unite_contenu" aria-label="Unité du contenu" class="champ w-1/2"><option value="">Unité libre</option><option value="kg">kg</option><option value="g">g</option><option value="L">L</option><option value="ml">ml</option><option value="unité">unité(s)</option></select>
+          </div>
+        </div>
+        <label class="etiquette" data-si-type="produit"><span>Prix d'achat / Coût ({{ devise }}) *</span>
+          <input name="prix_achat" type="number" min="0" step="any" required class="champ tabular-nums">
+        </label>
+        <label class="etiquette" data-si-type="matiere"><span>Prix d'achat d'une unité ({{ devise }}) *</span>
+          <input name="prix_unitaire" type="number" min="0" step="any" required class="champ tabular-nums">
+        </label>
+        <label class="etiquette" data-si-type="produit"><span>Prix de vente ({{ devise }}) *</span>
+          <input name="prix_vente" type="number" min="1" step="any" required class="champ tabular-nums">
+        </label>
+        <label class="etiquette"><span>Quantité disponible *</span>
+          <input name="quantite" type="number" step="any" min="0" required class="champ tabular-nums">
+        </label>
+        <label class="etiquette"><span>Seuil d'alerte *</span>
+          <input name="seuil_alerte" type="number" step="any" min="0" required class="champ tabular-nums">
+        </label>
+        <label class="etiquette sm:col-span-2"><span>Fournisseur (facultatif)</span>
+          <input name="fournisseur_nom" type="text" maxlength="150" list="noms-fournisseurs-article" autocomplete="off" class="champ">
+          <datalist id="noms-fournisseurs-article">{% for f in liste_fournisseurs %}<option value="{{ f.nom }}"></option>{% endfor %}</datalist>
+        </label>
+      </div>
+
+      <section data-si-type="produit" class="flex flex-col gap-gutter-sm border border-outline-variant rounded-md p-gutter-md bg-primary-container">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div>
+            <h3 class="font-label text-label-lg text-primary">Composition / Recette du produit (pour 1 unité)</h3>
+            <p class="font-body text-label-sm text-on-surface-variant">Matières premières consommées lors de la fabrication d'une unité.</p>
+          </div>
+          <button type="button" data-ajouter-matiere class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-primary bg-surface text-primary font-label text-label-md hover:bg-primary hover:text-on-primary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span><span>Ajouter une matière première</span>
+          </button>
+        </div>
+        <p data-sans-matiere class="hidden font-body text-body-md text-danger">Ajoutez d'abord au moins une matière première.</p>
+        <div data-recette class="flex flex-col gap-gutter-xs"></div>
+        <template data-ligne-recette>
+          <div class="ligne-recette grid grid-cols-[1fr_6rem_5rem_auto] gap-gutter-xs items-center bg-surface border border-outline-variant rounded p-2">
+            <select name="matiere_id" aria-label="Matière première" class="champ py-1.5"></select>
+            <input name="matiere_qte" type="number" step="any" min="0.0001" required aria-label="Quantité" placeholder="Qté" class="champ py-1.5 tabular-nums">
+            <select name="matiere_unite" aria-label="Unité" class="champ py-1.5"></select>
+            <button type="button" data-retirer-matiere aria-label="Retirer" class="bouton-icone text-danger"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span></button>
+          </div>
+        </template>
+      </section>
+
+      {% include "partials/modale_fin.html" with valider="Enregistrer l'article" %}
+    </form>
+  </div>
+</div>

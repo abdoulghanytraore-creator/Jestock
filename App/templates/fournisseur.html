@@ -26,7 +26,7 @@
     <div class="overflow-x-auto">
       <table class="tableau">
         <thead><tr>
-          <th>Fournisseur</th><th>Téléphone</th><th>Ville</th><th>Produits fournis</th><th>Dernière livraison</th><th class="text-right">Actions</th>
+          <th>Fournisseur</th><th>Téléphone</th><th>Ville</th><th>Articles fournis</th><th>Dernière livraison</th><th class="text-right">Actions</th>
         </tr></thead>
         <tbody>
           {% for f in fournisseurs %}
@@ -34,7 +34,7 @@
             <td class="font-label text-label-lg">{{ f.nom }}</td>
             <td class="font-mono text-mono-sm text-on-surface-variant">{{ f.telephone|default:"—" }}</td>
             <td class="text-on-surface-variant">{{ f.ville|default:"—" }}</td>
-            <td>{% for p in f.produits.all %}{{ p.nom }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
+            <td>{% for p in f.produits.all %}{{ p.nom }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if f.produits.all and f.matieres.all %}, {% endif %}{% for m in f.matieres.all %}{{ m.nom }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if not f.produits.all and not f.matieres.all %}—{% endif %}</td>
             <td class="text-on-surface-variant tabular-nums">{{ f.derniere_livraison|date:"d/m/Y"|default:"Aucune livraison" }}</td>
             <td class="text-right whitespace-nowrap">
               <button type="button" data-open-modal="modal-restock" data-fournisseur="{{ f.nom }}" class="lien-action">Approvisionner</button>

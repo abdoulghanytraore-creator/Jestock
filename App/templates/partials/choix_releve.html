@@ -1,0 +1,15 @@
+<div class="flex flex-col gap-gutter-sm">
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-sm">
+    <label class="etiquette"><span>Rechercher un client</span><input type="search" data-chercher-client placeholder="Nom du client..." class="champ py-1.5"></label>
+    <label class="etiquette"><span>Client sélectionné</span>
+      <select name="client" class="champ py-1.5">{% for c in liste_clients %}<option value="{{ c.pk }}">{{ c.nom }}</option>{% empty %}<option value="">Aucun client</option>{% endfor %}</select>
+    </label>
+    <label class="etiquette"><span>Période du relevé</span>
+      <select name="periode" class="champ py-1.5">
+        <option value="all">Global (toutes les commandes)</option><option value="today">Aujourd'hui</option><option value="week">Cette semaine</option>
+        <option value="month">Ce mois (mensuel)</option><option value="year">Cette année (annuel)</option><option value="custom">Période personnalisée</option>
+      </select>
+    </label>
+  </div>
+  {% include "partials/dates_perso.html" %}
+</div>

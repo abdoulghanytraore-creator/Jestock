@@ -8,27 +8,24 @@
     <h1 class="font-headline text-headline-lg text-on-surface">Caisse et dépenses</h1>
     <p class="font-body text-body-md text-on-surface-variant">Suivi de la trésorerie et des sorties d'argent du magasin.</p>
   </div>
-  <button type="button" data-open-modal="modal-new-expense" class="btn-principal">
-    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt</span>Nouvelle dépense
-  </button>
+  <div class="flex flex-wrap items-center gap-gutter-sm">
+    <button type="button" data-open-modal="modal-rapport-caisse" class="btn-contour">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">summarize</span>Rapport de caisse
+    </button>
+    <button type="button" data-open-modal="modal-new-expense" class="btn-principal">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt</span>Nouvelle dépense
+    </button>
+  </div>
 </section>
 
-<section aria-label="Argent disponible" class="flex flex-col gap-gutter-md">
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
-    {% for s in soldes %}
-    <article class="carte flex flex-col gap-gutter-xs">
-      <p class="font-body text-body-md text-on-surface-variant">Solde {{ s.libelle }}</p>
-      <p class="font-headline text-display-md tabular-nums {% if s.solde < 0 %}text-danger{% else %}text-on-surface{% endif %}">{{ s.solde|montant:devise }}</p>
-      <p class="font-label text-label-md"><span class="text-success">Reçu : +{{ s.entrees|montant:devise }}</span> · <span class="text-danger">Sorti : -{{ s.sorties|montant:devise }}</span></p>
-      {% if s.initial %}<p class="font-body text-body-md text-on-surface-variant">Solde de départ : {{ s.initial|montant:devise }}</p>{% endif %}
-    </article>
-    {% endfor %}
-  </div>
-  <div class="carte flex flex-wrap items-center justify-between gap-gutter-md">
-    <p class="font-headline text-headline-md">Total disponible : <span class="{% if solde < 0 %}text-danger{% endif %}">{{ solde|montant:devise }}</span></p>
-    <p class="font-label text-label-lg text-danger">Dépenses du jour : {{ bilan.depenses|montant:devise }} ({{ bilan.nombre_depenses }})</p>
-    <a href="{% url 'rapport' 'depenses' 'pdf' %}?periode=month" class="btn-secondaire"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span>Dépenses du mois</a>
-  </div>
+<section aria-label="Résumé de caisse" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+  {% include "partials/carte_kpi.html" with titre="Solde de la caisse" valeur=solde|montant:devise couleur=couleur_solde note="Disponible immédiatement" detail="partials/detail_soldes.html" icone="account_balance_wallet" %}
+  {% with texte=entrees|montant:devise %}
+  {% include "partials/carte_kpi.html" with titre="Entrées enregistrées" valeur="+"|add:texte note="Commandes payées" couleur="text-success" couleur_note="text-success" icone="trending_up" fond="bg-success-container text-on-success-container" %}
+  {% endwith %}
+  {% with depenses_texte=bilan.depenses|montant:devise %}
+  {% include "partials/carte_kpi.html" with titre="Dépenses du jour" valeur="-"|add:depenses_texte note=bilan.nombre_depenses|stringformat:"d"|add:" sortie(s) enregistrée(s)" couleur="text-danger" couleur_note="text-danger" icone="trending_down" fond="bg-danger-container text-on-danger-container" %}
+  {% endwith %}
 </section>
 
 <div data-filtrable class="flex flex-col gap-gutter-lg">
@@ -43,20 +40,18 @@
   <section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
     <div class="overflow-x-auto">
       <table class="tableau">
-        <thead><tr>
-          <th>Référence</th><th>Date</th><th>Libellé</th><th>Catégorie</th><th>Mode</th><th class="text-right">Montant</th><th class="text-right">Action</th>
-        </tr></thead>
+        <thead><tr><th>Référence</th><th>Date</th><th>Libellé</th><th>Catégorie</th><th>Mode</th><th class="text-right">Montant</th><th></th></tr></thead>
         <tbody>
           {% for d in depenses %}
           <tr data-ligne data-categorie="{{ d.categorie }}" data-texte="{{ d.reference }} {{ d.libelle }}">
-            <td class="font-mono text-mono-sm text-on-surface-variant">{{ d.reference }}</td>
-            <td class="text-on-surface-variant tabular-nums">{{ d.date|date:"d/m/Y" }}</td>
+            <td class="font-mono text-mono-sm text-on-surface-variant whitespace-nowrap">{{ d.reference }}</td>
+            <td class="text-on-surface-variant tabular-nums whitespace-nowrap">{% if d.date|date:"Y-m-d" == aujourdhui %}Aujourd'hui, {{ d.cree_le|time:"H:i" }}{% else %}{{ d.date|date:"j M Y" }}{% endif %}</td>
             <td class="font-label text-label-lg">{{ d.libelle }}{% if d.observation %}<span class="block font-body text-body-md text-on-surface-variant">{{ d.observation }}</span>{% endif %}</td>
             <td class="text-on-surface-variant">{{ d.categorie }}</td>
             <td class="text-on-surface-variant">{{ d.get_mode_paiement_display }}</td>
             <td class="font-label text-label-lg text-danger tabular-nums text-right whitespace-nowrap">-{{ d.montant|montant:devise }}</td>
             <td class="text-right">
-              <form method="POST" action="{% url 'depense_supprimer' d.pk %}" data-confirm="Supprimer la dépense {{ d.reference }} ?">{% csrf_token %}<button type="submit" class="lien-action text-danger">Supprimer</button></form>
+              <form method="POST" action="{% url 'depense_supprimer' d.pk %}" data-confirm="Supprimer la dépense {{ d.reference }} ?">{% csrf_token %}<button type="submit" aria-label="Supprimer {{ d.reference }}" class="bouton-icone text-danger"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span></button></form>
             </td>
           </tr>
           {% empty %}
@@ -72,4 +67,6 @@
 
 {% block modales %}
 {% include "partials/modale_depense.html" %}
+{% url 'rapport' 'NOM' 'FORMAT' as base_rapport %}
+{% include "partials/modale_apercu.html" with id_modale="modal-rapport-caisse" titre_modale="Rapport de caisse" icone="summarize" base=base_rapport nom="caisse" controles="partials/choix_caisse.html" %}
 {% endblock %}

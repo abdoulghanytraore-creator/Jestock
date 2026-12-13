@@ -1,0 +1,11 @@
+<div id="modal-details" role="dialog" aria-modal="true" data-devise="{{ devise }}" class="jestock-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+  <div class="bg-surface border border-outline-variant rounded-md shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+    {% include "partials/modale_debut.html" with icone="receipt_long" titre_modale="Détails de la commande" %}
+    <div data-details class="flex-1 min-h-0 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md"></div>
+    <footer class="px-gutter-lg py-gutter-md border-t border-outline-variant flex flex-wrap items-center justify-end gap-gutter-sm">
+      <button type="button" data-voir-releve class="btn-secondaire"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_balance</span>Voir le relevé</button>
+      <button type="button" data-voir-facture class="btn-contour"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">description</span>Générer la facture</button>
+      <button type="button" data-close-modal class="btn-secondaire">Fermer</button>
+    </footer>
+  </div>
+</div>

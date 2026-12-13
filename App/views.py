@@ -14,13 +14,14 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from . import documents, periodes, services, stats
+from . import periodes, services, stats
 from .forms import (
-    MODES_ACHAT, ApprovisionnementForm, CommandeForm, CommerceForm, DepenseForm, EncaissementForm,
-    FournisseurForm, InscriptionForm, MotDePasseForm, ParametresForm, ProduitForm, liste_erreurs,
+    MODES_ACHAT, CommandeForm, CommerceForm, DepenseForm, FournisseurForm, InscriptionForm,
+    LivraisonForm, MotDePasseForm, ParametresForm, liste_erreurs,
 )
 from .models import (
-    CATEGORIES_PRODUIT, MODES_PAIEMENT, Commande, Commerce, Depense, MouvementStock,
+    CATEGORIES_MATIERE, CATEGORIES_PRODUIT, MODES_PAIEMENT, UNITES, Commande, Commerce, Depense,
+    MouvementStock,
 )
 
 
@@ -62,14 +63,38 @@ def _echec(request, modale, erreurs, defaut):
 
 
 def _contexte_modales(commerce):
-    """Listes dont les fenêtres de saisie ont besoin."""
+    """Listes et données dont les fenêtres de saisie ont besoin."""
+    produits = [
+        {
+            'id': p.pk, 'nom': p.nom, 'code': p.code, 'categorie': p.categorie, 'unite': p.unite,
+            'prix_achat': float(p.prix_achat), 'prix_vente': float(p.prix_vente), 'quantite': p.quantite,
+            'seuil_alerte': p.seuil_alerte,
+            'fournisseur_nom': p.fournisseur.nom if p.fournisseur else '',
+            'recette': [
+                {'matiere': l.ingredient_id, 'quantite': float(l.quantite), 'unite': l.unite}
+                for l in p.recette.all()
+            ],
+        }
+        for p in commerce.produits.select_related('fournisseur').prefetch_related('recette').order_by('nom')
+    ]
+    matieres = [
+        {
+            'id': m.pk, 'nom': m.nom, 'code': m.code, 'categorie': m.categorie, 'unite': m.unite,
+            'contenu_paquet': float(m.contenu_paquet) if m.contenu_paquet else '',
+            'unite_contenu': m.unite_contenu, 'prix_unitaire': float(m.prix_unitaire),
+            'quantite': float(m.quantite), 'seuil_alerte': float(m.seuil_alerte),
+            'fournisseur_nom': m.fournisseur.nom if m.fournisseur else '', 'unites': m.unites_compatibles,
+        }
+        for m in commerce.ingredients.select_related('fournisseur')
+    ]
     return {
-        'liste_produits': commerce.produits.order_by('nom'),
+        'donnees_produits': produits,
+        'donnees_matieres': matieres,
         'liste_fournisseurs': commerce.fournisseurs.all(),
         'liste_clients': commerce.clients.all(),
-        'liste_ingredients': commerce.ingredients.select_related('produit'),
-        'produits_fabriques': commerce.produits.filter(fabrique=True).order_by('nom'),
-        'categories': [c for c, _ in CATEGORIES_PRODUIT],
+        'categories_produit': [c for c, _ in CATEGORIES_PRODUIT],
+        'categories_matiere': [c for c, _ in CATEGORIES_MATIERE],
+        'unites': UNITES,
         'categories_depense': [c for c, _ in Depense.CATEGORIES],
         'modes_paiement': MODES_PAIEMENT,
         'modes_achat': MODES_ACHAT,
@@ -160,9 +185,7 @@ def commerce_creer(request):
 @commerce_requis
 def Page(request):
     commerce = request.commerce
-    stock = commerce.produits.aggregate(
-        produits=Count('pk'), unites=Sum('quantite', filter=Q(fabrique=False)),
-    )
+    stock = commerce.produits.aggregate(produits=Count('pk'), unites=Sum('quantite'))
     soldes = stats.soldes(commerce)
     return render(request, 'Accueil.html', {
         'total_produits': stock['produits'],
@@ -171,182 +194,95 @@ def Page(request):
         'bilan_mois': stats.bilan(commerce, periodes.creer('month')),
         'soldes': soldes,
         'solde': sum(s['solde'] for s in soldes),
-        'produits_faibles': commerce.produits.filter(
-            fabrique=False, quantite__lte=F('seuil_alerte'),
-        ).order_by('quantite')[:8],
-        'ingredients_faibles': commerce.ingredients.filter(
-            quantite__lte=F('seuil_alerte'),
-        ).select_related('produit')[:8],
-        'activites': stats.operations(commerce, limite=6),
+        'produits_faibles': commerce.produits.filter(quantite__lte=F('seuil_alerte')).order_by('quantite')[:8],
+        'matieres_faibles': commerce.ingredients.filter(quantite__lte=F('seuil_alerte'))[:8],
+        'activites': stats.journal(commerce, limite=6),
         **_contexte_modales(commerce),
     })
-
-
-# --- Stock -----------------------------------------------------------------
-
-@commerce_requis
-def produit(request):
-    contexte = _contexte_modales(request.commerce)
-    contexte['produits'] = request.commerce.produits.select_related('fournisseur').prefetch_related(
-        'recette__ingredient',
-    )
-    return render(request, 'gestion.html', contexte)
-
-
-@require_POST
-@commerce_requis
-def produit_ajouter(request):
-    formulaire = ProduitForm(request.POST, commerce=request.commerce)
-    if not formulaire.is_valid():
-        return _echec(request, 'modal-add-product', liste_erreurs(formulaire), 'produit')
-    nouveau = services.creer_produit(formulaire)
-    messages.success(request, f"Produit « {nouveau.nom} » enregistré ({nouveau.code}).")
-    if nouveau.fabrique:
-        messages.success(request, "Indiquez maintenant les ingrédients qu'il utilise.")
-        return redirect('recette', pk=nouveau.pk)
-    return redirect(_retour(request, 'produit'))
-
-
-@commerce_requis
-def produit_modifier(request, pk):
-    objet = get_object_or_404(request.commerce.produits, pk=pk)
-    quantite_affichee = objet.quantite
-    formulaire = ProduitForm(request.POST or None, instance=objet, commerce=request.commerce)
-    if request.method == 'POST':
-        try:
-            quantite_affichee = int(request.POST.get('quantite_affichee', quantite_affichee))
-        except ValueError:
-            pass
-        if formulaire.is_valid():
-            try:
-                services.modifier_produit(formulaire, quantite_affichee)
-            except services.OperationImpossible as erreur:
-                formulaire.add_error(None, str(erreur))
-            else:
-                messages.success(request, "Produit mis à jour.")
-                return redirect('produit')
-    return render(request, 'formulaire.html', {
-        'form': formulaire,
-        'titre': f"Modifier {objet.code}",
-        'section': 'produit',
-        'retour': reverse('produit'),
-        'champs_caches': {'quantite_affichee': quantite_affichee},
-        'champs_si_revente': ProduitForm.CHAMPS_REVENTE,
-    })
-
-
-@require_POST
-@commerce_requis
-def produit_supprimer(request, pk):
-    objet = get_object_or_404(request.commerce.produits, pk=pk)
-    nom = objet.nom
-    objet.delete()
-    messages.success(request, f"Produit « {nom} » supprimé. L'historique des ventes est conservé.")
-    return redirect('produit')
-
-
-@require_POST
-@commerce_requis
-def produit_approvisionner(request):
-    formulaire = ApprovisionnementForm(request.POST, commerce=request.commerce)
-    if not formulaire.is_valid():
-        return _echec(request, 'modal-restock', liste_erreurs(formulaire), 'produit')
-    objet = services.approvisionner(request.commerce, formulaire.cleaned_data)
-    messages.success(
-        request,
-        f"Stock de « {objet.nom} » mis à jour : {objet.quantite} {objet.unite}.",
-    )
-    return redirect(_retour(request, 'produit'))
 
 
 # --- Commandes -------------------------------------------------------------
 
 @commerce_requis
 def commande(request):
-    commandes = request.commerce.commandes.prefetch_related('lignes')
-    valides = commandes.filter(annulee=False)
+    commandes = list(request.commerce.commandes.filter(annulee=False).prefetch_related('lignes'))
+    donnees = [
+        {
+            'id': c.pk, 'reference': c.reference, 'client': c.nom_client, 'client_id': c.client_id,
+            'date': c.date_commande.isoformat(), 'statut': c.statut_paiement, 'mode': c.mode_paiement,
+            'mode_libelle': c.get_mode_paiement_display(), 'livree': c.livree,
+            'date_livraison': c.date_livraison.isoformat() if c.date_livraison else '',
+            'total': float(c.total),
+            'lignes': [
+                {'produit': l.produit_id, 'nom': l.nom_produit, 'quantite': l.quantite,
+                 'prix': float(l.prix_unitaire)}
+                for l in c.lignes.all()
+            ],
+        }
+        for c in commandes
+    ]
     contexte = _contexte_modales(request.commerce)
-    contexte.update(valides.aggregate(
-        total_commandes=Count('pk'),
-        nb_payees=Count('pk', filter=Q(statut_paiement=Commande.PAYEE)),
-        nb_avoirs=Count('pk', filter=Q(statut_paiement=Commande.AVOIR)),
-        nb_non_livrees=Count('pk', filter=Q(livree=False)),
-    ))
-    contexte['commandes'] = commandes
+    contexte.update({
+        'commandes': commandes,
+        'donnees_commandes': donnees,
+        'total_commandes': len(commandes),
+        'nb_payees': sum(c.statut_paiement == Commande.PAYEE for c in commandes),
+        'nb_avoirs': sum(c.statut_paiement == Commande.AVOIR for c in commandes),
+        'nb_non_livrees': sum(not c.livree for c in commandes),
+    })
     return render(request, 'commande.html', contexte)
 
 
 @require_POST
 @commerce_requis
-def commande_ajouter(request):
+def commande_enregistrer(request):
+    """Crée une commande, ou modifie celle désignée par le champ « id »."""
+    objet = None
+    identifiant = request.POST.get('id', '')
+    if identifiant.isdigit():
+        objet = get_object_or_404(request.commerce.commandes.filter(annulee=False), pk=identifiant)
     formulaire = CommandeForm(request.POST)
     if not formulaire.is_valid():
         return _echec(request, 'modal-new-order', liste_erreurs(formulaire), 'commande')
     try:
         lignes = services.lire_lignes(
             request.commerce, request.POST.getlist('produit_id'), request.POST.getlist('quantite'),
+            request.POST.getlist('prix'),
         )
-        nouvelle = services.creer_commande(request.commerce, formulaire.cleaned_data, lignes)
+        nouvelle = services.enregistrer_commande(request.commerce, formulaire.cleaned_data, lignes, objet)
     except services.OperationImpossible as erreur:
         return _echec(request, 'modal-new-order', [str(erreur)], 'commande')
     messages.success(
-        request, f"Commande {nouvelle.reference} enregistrée.",
-        extra_tags=reverse('commande_recu', args=[nouvelle.pk]),
+        request, f"Commande {nouvelle.reference} {'mise à jour' if objet else 'enregistrée'}.",
+        extra_tags=f"{reverse('rapport', args=['facture', 'pdf'])}?commande={nouvelle.pk}",
     )
-    if nouvelle.sans_recette:
-        messages.error(
-            request,
-            f"Aucun ingrédient déduit pour {', '.join(nouvelle.sans_recette)} : la recette est vide.",
-        )
     return redirect(_retour(request, 'commande'))
 
 
+@require_POST
 @commerce_requis
-def commande_recu(request, pk):
-    objet = get_object_or_404(
-        request.commerce.commandes.select_related('client').prefetch_related('lignes'), pk=pk,
-    )
-    return documents.telechargement(
-        documents.recu_pdf(objet), f'recu-{objet.reference}.pdf', 'application/pdf',
-    )
-
-
-def _action_commande(request, pk, action, reussite, refus):
-    objet = get_object_or_404(request.commerce.commandes, pk=pk)
-    if action(objet):
-        messages.success(request, f"Commande {objet.reference} {reussite}.")
+def commande_livraison(request, pk):
+    objet = get_object_or_404(request.commerce.commandes.filter(annulee=False), pk=pk)
+    formulaire = LivraisonForm(request.POST)
+    if formulaire.is_valid():
+        livree = formulaire.cleaned_data['statut'] == 'livree'
+        services.definir_livraison(objet, livree, formulaire.cleaned_data['date_livraison'])
+        etat = 'livrée' if livree else 'non livrée'
+        messages.success(request, f"Commande {objet.reference} marquée {etat}.")
     else:
-        messages.error(request, f"Commande {objet.reference} : {refus}.")
+        messages.error(request, ' '.join(liste_erreurs(formulaire)))
     return redirect('commande')
 
 
 @require_POST
 @commerce_requis
-def commande_payer(request, pk):
-    formulaire = EncaissementForm(request.POST)
-    if not formulaire.is_valid():
-        get_object_or_404(request.commerce.commandes, pk=pk)
-        messages.error(request, "Choisissez le moyen de paiement.")
-        return redirect('commande')
-    mode = formulaire.cleaned_data['mode_paiement']
-    return _action_commande(
-        request, pk, lambda c: services.marquer_payee(c, mode),
-        'marquée payée', 'paiement impossible',
-    )
-
-
-@require_POST
-@commerce_requis
-def commande_livrer(request, pk):
-    return _action_commande(request, pk, services.marquer_livree, 'marquée livrée', 'livraison impossible')
-
-
-@require_POST
-@commerce_requis
 def commande_annuler(request, pk):
-    return _action_commande(
-        request, pk, services.annuler_commande, 'annulée, articles remis en stock', 'déjà annulée',
-    )
+    objet = get_object_or_404(request.commerce.commandes, pk=pk)
+    if services.annuler_commande(objet):
+        messages.success(request, f"Commande {objet.reference} annulée et stock restitué.")
+    else:
+        messages.error(request, f"Commande {objet.reference} : déjà annulée.")
+    return redirect('commande')
 
 
 # --- Caisse ----------------------------------------------------------------
@@ -359,6 +295,8 @@ def caisse(request):
     contexte.update({
         'soldes': soldes,
         'solde': sum(s['solde'] for s in soldes),
+        'entrees': sum(s['entrees'] for s in soldes),
+        'couleur_solde': 'text-danger' if sum(s['solde'] for s in soldes) < 0 else '',
         'bilan': stats.bilan(commerce, periodes.creer('today')),
         'depenses': commerce.depenses.all(),
     })
@@ -392,11 +330,15 @@ def depense_supprimer(request, pk):
 
 @commerce_requis
 def fournisseur(request):
-    fournisseurs = request.commerce.fournisseurs.prefetch_related('produits').annotate(
-        derniere_livraison=Max(
+    fournisseurs = list(request.commerce.fournisseurs.prefetch_related('produits', 'matieres').annotate(
+        livraison_produits=Max(
             'mouvements__date', filter=Q(mouvements__type=MouvementStock.APPROVISIONNEMENT),
         ),
-    ).order_by(Lower('nom'))
+        livraison_matieres=Max('achats_matieres__date'),
+    ).order_by(Lower('nom')))
+    for f in fournisseurs:
+        dates = [d for d in (f.livraison_produits, f.livraison_matieres) if d]
+        f.derniere_livraison = max(dates) if dates else None
     contexte = _contexte_modales(request.commerce)
     contexte['fournisseurs'] = fournisseurs
     return render(request, 'fournisseur.html', contexte)
@@ -447,16 +389,16 @@ def fournisseur_supprimer(request, pk):
 def historique(request):
     periode = periodes.depuis_requete(request)
     commerce = request.commerce
-    annee = periode.debut.year
+    annee = periodes.annee_activite(periodes.origine(commerce), timezone.localdate())
     mois = stats.chiffre_affaires_mensuel(commerce, annee)
     return render(request, 'historique.html', {
         'periode': periode,
+        'choix_periodes': [(cle, periodes.TYPES[cle]) for cle in ('month', 'week', 'today', 'quarter', 'year')],
         'types_periode': periodes.TYPES.items(),
         'bilan': stats.bilan(commerce, periode),
-        'encaissements': stats.encaissements(commerce, periode),
-        'categories_vendues': stats.ventes_par_categorie(commerce, periode),
-        'meilleurs_produits': stats.ventes_par_produit(commerce, periode, limite=5),
-        'operations': stats.operations(commerce, periode),
+        'matieres_utilisees': stats.matieres_utilisees(commerce, periode, limite=3),
+        'meilleurs_produits': stats.ventes_par_produit(commerce, periode, limite=3),
+        'operations': stats.journal(commerce, periode),
         'annee': annee,
         'mois': mois,
         'total_annee': sum(m['ventes'] for m in mois),
