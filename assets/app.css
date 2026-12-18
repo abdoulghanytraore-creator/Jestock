@@ -21,7 +21,7 @@
   }
   /* Laisse la place aux icônes placées dans le champ */
   .champ.pl-10 { padding-left: 2.5rem; }
-  .champ.pr-10 { padding-right: 2.5rem; }
+  .champ.pr-10, select.champ { padding-right: 2.5rem; }
 
   .etiquette { @apply flex flex-col gap-gutter-xs; }
   .etiquette > span:first-child { @apply font-label text-label-md text-on-surface; }
@@ -59,7 +59,39 @@
   .tableau tbody tr { @apply border-b border-outline-variant last:border-0 hover:bg-surface-container-low; }
   .tableau td { @apply px-gutter-md py-3.5 align-middle; }
 
+  .btn-contour {
+    @apply inline-flex items-center justify-center gap-gutter-sm border border-primary bg-primary-container text-primary
+      px-gutter-md py-gutter-sm min-h-[40px] rounded font-label text-label-lg transition-colors hover:bg-primary hover:text-on-primary;
+  }
+  .bouton-icone {
+    @apply inline-flex items-center justify-center w-8 h-8 rounded border border-outline-variant bg-surface
+      hover:bg-surface-container align-middle;
+  }
+  .rubrique {
+    @apply inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded bg-surface border border-outline-variant
+      text-on-surface font-label text-label-lg transition-colors hover:bg-secondary-container;
+  }
+  .rubrique.rubrique-active { @apply bg-primary border-primary text-on-primary; }
+  .choix-segment > span {
+    @apply block text-center px-3 py-2 rounded font-label text-label-md text-on-surface cursor-pointer hover:bg-surface;
+  }
+  .choix-segment > input:checked + span { @apply bg-primary text-on-primary; }
+  .choix-segment > input:focus-visible + span { @apply ring-2 ring-primary; }
+  .btn-principal:disabled { @apply opacity-50 cursor-not-allowed; }
   .modale-erreur { @apply rounded border border-danger bg-danger-container px-gutter-md py-gutter-sm text-on-danger-container font-body text-body-md; }
 }
 
 @tailwind utilities;
+
+/* Masque un bloc même si une classe d'affichage est aussi présente */
+[data-si-type].hidden, [data-si-paquet].hidden, [data-si-achat].hidden, [data-si-fournisseur].hidden,
+[data-consommation].hidden, [data-si-custom].hidden, [data-si-individuel].hidden, [data-panneau].hidden {
+  display: none;
+}
+
+#zone-impression { display: none; }
+@media print {
+  body.impression > *:not(#zone-impression) { display: none !important; }
+  body.impression { overflow: visible; background: #fff; }
+  body.impression #zone-impression { display: block; }
+}

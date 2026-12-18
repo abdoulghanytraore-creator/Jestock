@@ -1,0 +1,50 @@
+<article class="bg-surface text-on-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+  <header class="flex flex-wrap items-start justify-between gap-gutter-md pb-gutter-md border-b-2 border-primary">
+    <div>
+      <p class="font-label text-title-md">{{ commerce.nom }}</p>
+      {% if commerce.adresse %}<p class="font-body text-body-md text-on-surface-variant">{{ commerce.adresse }}</p>{% endif %}
+      {% if commerce.telephone %}<p class="font-body text-body-md text-on-surface-variant">Tél : {{ commerce.telephone }}</p>{% endif %}
+    </div>
+    <div class="text-right">
+      <h3 class="font-headline text-headline-md text-primary uppercase">{{ document.titre }}</h3>
+      <p class="font-body text-body-md">{{ document.sous_titre }}</p>
+      <p class="font-body text-body-md text-on-surface-variant">Généré le {{ genere_le }}</p>
+    </div>
+  </header>
+
+  {% if document.encadre or document.mention %}
+  <div class="flex flex-wrap items-center justify-between gap-gutter-md bg-primary-container border-l-4 border-primary rounded p-gutter-md">
+    <div>
+      {% for ligne in document.encadre %}<p class="{% if forloop.first %}font-label text-title-md{% else %}font-body text-body-md{% endif %}">{{ ligne }}</p>{% endfor %}
+    </div>
+    {% if document.mention %}<span class="font-label text-label-lg text-primary border border-primary rounded-full px-gutter-md py-1">{{ document.mention }}</span>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if not document.resume_apres %}{% include "partials/totaux.html" %}{% endif %}
+
+  {% for section in sections %}
+  <section class="flex flex-col gap-gutter-xs">
+    {% if section.titre %}<h4 class="font-headline text-title-md text-primary border-b border-primary pb-1">{{ section.titre }}</h4>{% endif %}
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse font-body text-body-md">
+        <thead><tr class="bg-surface-container border-t border-b-2 border-primary">
+          {% for c in section.colonnes %}<th class="px-2 py-1.5 font-label text-label-md {% if c.droite %}text-right{% else %}text-left{% endif %}">{{ c.texte }}</th>{% endfor %}
+        </tr></thead>
+        <tbody>
+          {% for ligne in section.lignes %}
+          <tr class="border-b border-outline-variant">{% for c in ligne %}<td class="px-2 py-1.5 {% if c.droite %}text-right tabular-nums{% endif %}">{{ c.texte }}</td>{% endfor %}</tr>
+          {% empty %}
+          <tr><td colspan="{{ section.colonnes|length }}" class="px-2 py-3 text-center text-on-surface-variant">Aucune donnée sur cette période.</td></tr>
+          {% endfor %}
+          {% if section.total %}<tr class="bg-surface-container font-label text-label-lg">{% for c in section.total %}<td class="px-2 py-1.5 {% if c.droite %}text-right tabular-nums{% endif %}">{{ c.texte }}</td>{% endfor %}</tr>{% endif %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endfor %}
+
+  {% if document.resume_apres %}{% include "partials/totaux.html" %}{% endif %}
+
+  {% if document.note %}<p class="font-body text-body-md text-on-surface-variant border-t border-outline-variant pt-gutter-sm">{{ document.note }}</p>{% endif %}
+</article>

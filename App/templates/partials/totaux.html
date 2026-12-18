@@ -1,0 +1,10 @@
+{% if resume %}
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-gutter-sm">
+    {% for libelle, valeur in resume %}
+    <div class="bg-surface-container border border-outline-variant rounded p-gutter-sm">
+      <p class="font-label text-label-sm text-on-surface-variant uppercase">{{ libelle }}</p>
+      <p class="font-label text-label-lg tabular-nums">{{ valeur }}</p>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}

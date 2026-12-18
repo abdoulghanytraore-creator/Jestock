@@ -8,58 +8,47 @@
     <h1 class="font-headline text-headline-lg text-on-surface">Historique et rapports</h1>
     <p class="font-body text-body-md text-on-surface-variant">Bilan des ventes, des dépenses et journal complet des opérations.</p>
   </div>
-  <form method="get">
-    <select name="periode" data-envoi-auto aria-label="Période du rapport" class="champ">
-      {% for valeur, libelle in periodes %}<option value="{{ valeur }}"{% if periode == valeur %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
-    </select>
-  </form>
+  <div class="flex flex-wrap items-center gap-gutter-sm">
+    <form method="GET">
+      <select name="periode" data-envoi-auto aria-label="Période du rapport" class="champ w-auto">
+        {% for cle, libelle in choix_periodes %}<option value="{{ cle }}"{% if periode.type == cle %} selected{% endif %}>{{ libelle }}{% if periode.type == cle and cle == "month" %} ({{ periode.libelle|lower }}){% endif %}</option>{% endfor %}
+      </select>
+    </form>
+    <button type="button" data-open-modal="modal-rapports" class="btn-principal">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span>Générer un rapport PDF
+    </button>
+  </div>
 </section>
 
 <section aria-label="Bilan de la période" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
-  <article class="carte flex flex-col gap-gutter-xs">
-    <p class="font-body text-body-md text-on-surface-variant">Total des ventes</p>
-    <p class="font-headline text-display-md text-success tabular-nums">{{ bilan.ventes|montant:devise }}</p>
-    <p class="font-label text-label-md text-success">{{ bilan.nombre_ventes }} vente(s) validée(s)</p>
-  </article>
-  <article class="carte flex flex-col gap-gutter-xs">
-    <p class="font-body text-body-md text-on-surface-variant">Total des dépenses</p>
-    <p class="font-headline text-display-md text-danger tabular-nums">{{ bilan.depenses|montant:devise }}</p>
-    <p class="font-body text-body-md text-on-surface-variant">Total des dépenses sur la période</p>
-  </article>
-  <article class="carte flex flex-col gap-gutter-xs">
-    <p class="font-body text-body-md text-on-surface-variant">Résultat net estimé</p>
-    <p class="font-headline text-display-md tabular-nums {% if bilan.benefice < 0 %}text-danger{% else %}text-on-surface{% endif %}">{{ bilan.benefice|montant:devise }}</p>
-    <p class="font-body text-body-md text-on-surface-variant">Ventes − coût des articles vendus − dépenses</p>
-  </article>
+  {% include "partials/carte_kpi.html" with titre="Total des ventes" valeur=bilan.ventes|montant:devise note=bilan.nombre_ventes|stringformat:"d"|add:" vente(s) validée(s)" couleur="text-success" couleur_note="text-success" icone="payments" fond="bg-success-container text-on-success-container" %}
+  {% include "partials/carte_kpi.html" with titre="Total des dépenses" valeur=bilan.depenses|montant:devise note="Loyer, charges et livraisons" icone="receipt" couleur="text-danger" fond="bg-danger-container text-on-danger-container" %}
+  {% include "partials/carte_kpi.html" with titre="Résultat net estimé" valeur=bilan.net|montant:devise note="Ventes moins dépenses" icone="analytics" fond="bg-primary-container text-primary" %}
 </section>
 
 <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
   <article class="carte flex flex-col gap-gutter-md">
-    <h2 class="font-headline text-headline-md text-on-surface">Ventes par catégorie</h2>
-    {% for c in categories_vendues %}
+    <h2 class="font-headline text-headline-md text-on-surface">Produits les plus utilisés</h2>
+    {% for m in matieres_utilisees %}
     <div class="flex flex-col gap-gutter-xs">
       <div class="flex items-center justify-between gap-3">
-        <span class="font-label text-label-lg text-on-surface">{{ c.nom }}</span>
-        <span class="font-label text-label-md text-on-surface-variant tabular-nums">{{ c.montant|montant:devise }} ({{ c.pourcentage }} %)</span>
+        <span class="font-label text-label-lg text-on-surface">{{ m.nom }}</span>
+        <span class="font-label text-label-md text-on-surface-variant tabular-nums">{{ m.fois }} utilisation{{ m.fois|pluralize }} ({{ m.pourcentage }} %) · {{ m.quantite }}</span>
       </div>
       <div class="w-full h-2.5 rounded-full bg-surface-container overflow-hidden">
-        <div class="h-full bg-primary" style="width: {{ c.pourcentage|unlocalize }}%"></div>
+        <div class="h-full rounded-full {% cycle 'bg-primary' 'bg-success' 'bg-warning' %}" style="width: {{ m.pourcentage|unlocalize }}%"></div>
       </div>
     </div>
     {% empty %}
-    <p class="font-body text-body-md text-on-surface-variant py-3">Aucune vente par catégorie pour cette période.</p>
+    <p class="font-body text-body-md text-on-surface-variant">Aucune matière première utilisée sur cette période.</p>
     {% endfor %}
   </article>
-
   <article class="carte flex flex-col gap-gutter-md">
     <h2 class="font-headline text-headline-md text-on-surface">Produits les plus vendus</h2>
     <ul class="divide-y divide-outline-variant">
       {% for p in meilleurs_produits %}
       <li class="py-2.5 flex items-center justify-between gap-gutter-md">
-        <div>
-          <p class="font-label text-label-lg text-on-surface">{{ p.nom_produit }}</p>
-          <p class="font-body text-body-md text-on-surface-variant">{{ p.vendus }} {{ p.unite }} vendu(s)</p>
-        </div>
+        <div><p class="font-label text-label-lg text-on-surface">{{ p.nom_produit }}</p><p class="font-body text-body-md text-on-surface-variant">{{ p.vendus }} {{ p.unite }} vendu(s)</p></div>
         <span class="font-label text-label-lg text-on-surface tabular-nums">{{ p.revenu|montant:devise }}</span>
       </li>
       {% empty %}
@@ -72,7 +61,7 @@
 <section data-filtrable class="bg-surface border border-outline-variant rounded-md overflow-hidden">
   <div class="px-gutter-lg py-gutter-md border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
     <h2 class="font-headline text-headline-md text-on-surface">Journal des opérations</h2>
-    <div class="flex items-center gap-gutter-xs">
+    <div class="flex flex-wrap items-center gap-gutter-xs">
       <button type="button" data-onglet="type" data-valeur="all" class="onglet onglet-actif">Tout</button>
       <button type="button" data-onglet="type" data-valeur="Vente" class="onglet">Commandes</button>
       <button type="button" data-onglet="type" data-valeur="Stock" class="onglet">Stock</button>
@@ -86,9 +75,9 @@
         {% for o in operations %}
         <tr data-ligne data-type="{{ o.type }}">
           <td class="text-on-surface-variant tabular-nums">{{ o.date_affichee }}</td>
-          <td><span class="badge {% if o.ton == 'success' %}bg-success-container text-on-success-container{% elif o.ton == 'danger' %}bg-danger-container text-on-danger-container{% else %}bg-secondary-container text-on-secondary-container{% endif %}">{{ o.type }}</span></td>
+          <td><span class="badge {% if o.ton == 'success' %}bg-success-container text-on-success-container{% elif o.ton == 'danger' %}bg-danger-container text-on-danger-container{% else %}bg-surface-container text-on-surface{% endif %}">{{ o.type }}</span></td>
           <td class="font-label text-label-lg">{{ o.description }}</td>
-          <td class="font-label text-label-lg tabular-nums text-right whitespace-nowrap {% if o.ton == 'success' %}text-success{% elif o.ton == 'danger' %}text-danger{% else %}text-on-surface-variant{% endif %}">{{ o.impact }}</td>
+          <td class="font-label text-label-lg tabular-nums text-right whitespace-nowrap {% if o.ton == 'success' %}text-success{% elif o.ton == 'danger' %}text-danger{% else %}text-on-surface{% endif %}">{{ o.impact }}</td>
         </tr>
         {% empty %}
         <tr><td colspan="4" class="py-6 text-center text-on-surface-variant">Aucune opération enregistrée sur cette période.</td></tr>
@@ -98,4 +87,36 @@
     </table>
   </div>
 </section>
+
+<section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+  <header class="px-gutter-lg py-gutter-md border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+    <h2 class="font-headline text-headline-md text-on-surface">Chiffre d'affaires par mois · {{ annee.libelle }}</h2>
+    <div class="flex flex-wrap items-center gap-gutter-sm">
+      <p class="font-label text-label-lg">Total : {{ total_annee|montant:devise }}</p>
+      <a href="{% url 'rapport' 'chiffre-affaires' 'pdf' %}?periode=year" class="btn-secondaire">PDF</a>
+      <a href="{% url 'rapport' 'chiffre-affaires' 'csv' %}?periode=year" class="btn-secondaire">Excel</a>
+    </div>
+  </header>
+  <div class="overflow-x-auto">
+    <table class="tableau">
+      <thead><tr><th>Mois</th><th>Ventes</th><th>Chiffre d'affaires</th><th>Dépenses</th><th>Bénéfice estimé</th></tr></thead>
+      <tbody>
+        {% for m in mois %}
+        <tr class="{% if not m.nombre and not m.depenses %}text-on-surface-variant{% endif %}">
+          <td>{{ m.nom }}</td>
+          <td class="tabular-nums">{{ m.nombre }}</td>
+          <td class="font-label text-label-lg tabular-nums whitespace-nowrap">{{ m.ventes|montant:devise }}</td>
+          <td class="tabular-nums whitespace-nowrap">{{ m.depenses|montant:devise }}</td>
+          <td class="tabular-nums whitespace-nowrap {% if m.benefice < 0 %}text-danger{% endif %}">{{ m.benefice|montant:devise }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block modales %}
+{% url 'rapport' 'NOM' 'FORMAT' as base_rapport %}
+{% include "partials/modale_apercu.html" with id_modale="modal-rapports" titre_modale="Centre de rapports et bilans PDF" icone="summarize" base=base_rapport nom="stocks" controles="partials/choix_rapports.html" %}
 {% endblock %}

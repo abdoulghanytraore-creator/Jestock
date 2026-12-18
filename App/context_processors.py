@@ -13,6 +13,7 @@ def jestock(request):
         'devise': commerce.devise,
         'initiales': initiales or 'JS',
         'nb_stock_faible': commerce.produits.filter(quantite__lte=F('seuil_alerte')).count(),
+        'nb_matieres_faibles': commerce.ingredients.filter(quantite__lte=F('seuil_alerte')).count(),
         # Saisie à réafficher après une erreur, lue une seule fois
         'etat_formulaire': request.session.pop('etat_formulaire', None),
     }

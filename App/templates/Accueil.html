@@ -17,7 +17,7 @@
       {% include "partials/kpi.html" with titre="Ventes du jour" icone="point_of_sale" couleur="text-success" couleur_note="text-success" fond="bg-success-container text-on-success-container" %}
     {% endwith %}
     {% with valeur=solde|montant:devise %}
-      {% include "partials/kpi.html" with titre="Solde de la caisse" icone="account_balance_wallet" note="Argent disponible en caisse" %}
+      {% include "partials/kpi.html" with titre="Argent disponible" icone="account_balance_wallet" note="Espèces, Mobile Money et virements" %}
     {% endwith %}
   </div>
   <div data-kpi-page="2" class="hidden grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
@@ -41,12 +41,19 @@
   </nav>
 </section>
 
+<section aria-label="Argent par moyen de paiement" class="grid grid-cols-1 sm:grid-cols-4 gap-gutter-md">
+  {% for s in soldes %}
+  <a href="{% url 'caisse' %}" class="carte hover:border-primary"><p class="font-body text-body-md text-on-surface-variant">{{ s.libelle }}</p><p class="font-headline text-headline-md tabular-nums {% if s.solde < 0 %}text-danger{% endif %}">{{ s.solde|montant:devise }}</p></a>
+  {% endfor %}
+  <a href="{% url 'historique' %}" class="carte hover:border-primary"><p class="font-body text-body-md text-on-surface-variant">Chiffre d'affaires du mois</p><p class="font-headline text-headline-md text-success tabular-nums">{{ bilan_mois.ventes|montant:devise }}</p></a>
+</section>
+
 <section aria-labelledby="actions-titre" class="flex flex-col gap-gutter-md">
   <h2 id="actions-titre" class="font-headline text-headline-sm text-on-surface">Actions rapides</h2>
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
-    <button type="button" data-open-modal="modal-add-product" class="action-rapide">
+    <button type="button" data-open-modal="modal-article" class="action-rapide">
       <span class="w-11 h-11 rounded bg-primary-container text-on-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">add_box</span></span>
-      <span>Ajouter un produit</span>
+      <span>Ajouter un article</span>
     </button>
     <button type="button" data-open-modal="modal-new-order" class="action-rapide">
       <span class="w-11 h-11 rounded bg-primary text-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">shopping_bag</span></span>
@@ -68,8 +75,8 @@
   <article class="carte flex flex-col justify-between gap-gutter-md">
     <div class="flex flex-col gap-gutter-md">
       <header>
-        <h2 class="font-headline text-headline-sm text-on-surface">Produits à réapprovisionner</h2>
-        <p class="font-body text-body-md text-on-surface-variant">Articles sous le seuil d'alerte</p>
+        <h2 class="font-headline text-headline-sm text-on-surface">À réapprovisionner</h2>
+        <p class="font-body text-body-md text-on-surface-variant">Produits et matières premières sous le seuil d'alerte</p>
       </header>
       <ul class="divide-y divide-outline-variant">
         {% for p in produits_faibles %}
@@ -81,7 +88,16 @@
           {% include "partials/badge_stock.html" with statut=p.statut %}
         </li>
         {% empty %}
-        <li class="py-gutter-md text-center font-body text-body-md text-on-surface-variant">Aucun produit à réapprovisionner pour le moment.</li>
+        {% if not matieres_faibles %}<li class="py-gutter-md text-center font-body text-body-md text-on-surface-variant">Rien à réapprovisionner pour le moment.</li>{% endif %}
+        {% endfor %}
+        {% for i in matieres_faibles %}
+        <li class="py-gutter-sm flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-lg text-on-surface">{{ i.nom }} <span class="font-body text-body-md text-on-surface-variant">(matière première)</span></span>
+            <span class="font-body text-body-md text-on-surface-variant tabular-nums">Dispo : {{ i.quantite|qte }} {{ i.unite }} · Seuil : {{ i.seuil_alerte|qte }}</span>
+          </div>
+          {% include "partials/badge_stock.html" with statut=i.statut %}
+        </li>
         {% endfor %}
       </ul>
     </div>
@@ -121,7 +137,7 @@
 
 {% block modales %}
 {% include "partials/modale_commande.html" %}
-{% include "partials/modale_produit.html" %}
+{% include "partials/modale_article.html" %}
 {% include "partials/modale_appro.html" %}
 {% include "partials/modale_depense.html" %}
 {% endblock %}

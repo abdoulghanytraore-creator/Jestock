@@ -1,0 +1,3 @@
+{% load jestock %}<ul class="w-full font-body text-body-md text-on-surface-variant">
+  {% for s in soldes %}<li class="flex justify-between gap-gutter-md"><span>{{ s.libelle }}</span><span class="font-label text-label-md tabular-nums {% if s.solde < 0 %}text-danger{% else %}text-on-surface{% endif %}">{{ s.solde|montant:devise }}</span></li>{% endfor %}
+</ul>

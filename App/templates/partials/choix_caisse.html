@@ -1,0 +1,16 @@
+<div class="flex flex-col gap-gutter-sm">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm">
+    <label class="etiquette"><span>Type de rapport</span>
+      <select name="type" class="champ py-1.5">
+        <option value="general">Rapport général de caisse (toutes les activités)</option>
+        <option value="categorie">Rapport par catégorie d'activité</option>
+        <option value="entrees">Rapport des entrées de caisse</option>
+        <option value="sorties">Rapport des sorties de caisse</option>
+      </select>
+    </label>
+    <label class="etiquette"><span>Période analysée</span>
+      <select name="periode" class="champ py-1.5">{% for cle, libelle in types_periode %}<option value="{{ cle }}"{% if cle == "month" %} selected{% endif %}>{{ libelle }}</option>{% endfor %}</select>
+    </label>
+  </div>
+  {% include "partials/dates_perso.html" %}
+</div>

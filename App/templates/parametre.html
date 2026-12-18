@@ -44,10 +44,20 @@
         </select>
         <span class="font-body text-body-md text-on-surface-variant">Change l'affichage uniquement, sans conversion des montants.</span>
       </label>
-      <label class="etiquette"><span>Fond de caisse initial</span>
-        <input type="number" name="fond_de_caisse" min="0" step="any" required value="{{ form.fond_de_caisse.value|unlocalize }}" class="champ tabular-nums">
-        <span class="font-body text-body-md text-on-surface-variant">Argent déjà en caisse quand vous avez commencé à utiliser JeStock.</span>
-      </label>
+    </div>
+    <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+      <p class="font-label text-label-lg text-on-surface">Argent que vous aviez quand vous avez commencé à utiliser JeStock</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+        <label class="etiquette"><span>En espèces</span>
+          <input type="number" name="fond_de_caisse" min="0" step="any" required value="{{ form.fond_de_caisse.value|unlocalize }}" class="champ tabular-nums">
+        </label>
+        <label class="etiquette"><span>Sur Mobile Money</span>
+          <input type="number" name="solde_initial_mobile" min="0" step="any" required value="{{ form.solde_initial_mobile.value|unlocalize }}" class="champ tabular-nums">
+        </label>
+        <label class="etiquette"><span>En banque (virements)</span>
+          <input type="number" name="solde_initial_virement" min="0" step="any" required value="{{ form.solde_initial_virement.value|unlocalize }}" class="champ tabular-nums">
+        </label>
+      </div>
     </div>
     <label class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant cursor-pointer">
       <span>
